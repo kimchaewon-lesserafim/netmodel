@@ -57,6 +57,8 @@ release:
 	$(call install_debuginfo_release,$(COMPONENT).sh,$(CONFIG_SAH_AMX_NETMODEL_ORDER))
 
 doc:
+	$(MAKE) -C doc
+	$(MAKE) -C  doc
 	$(eval ODLFILES += $(STAGINGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl)
 	$(eval ODLFILES += $(STAGINGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl)
 	$(eval ODLFILES += $(STAGINGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl)
