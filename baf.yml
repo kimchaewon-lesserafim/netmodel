@@ -1,0 +1,101 @@
+name: netmodel
+
+short_description: "Network Model plugin"
+long_description: ""
+
+type: plugin
+category: amx
+
+urls:
+  proprietary: "https://gitlab.com/soft.at.home/plugins/netmodel"
+  opensource: "https://gitlab.com/soft.at.home/plugins/netmodel"
+
+licenses:
+- name: "BSD-2-Clause-Patent"
+
+configs:
+  CONFIG_SAH_AMX_NETMODEL:
+    super: True
+    default: y
+    type: bool
+    description: "Build the Network Model plugin"
+  CONFIG_SAH_AMX_NETMODEL_ORDER:
+    depends: CONFIG_SAH_AMX_NETMODEL
+    default: 20
+    type: int
+    description: "Network Model plugin startup order"
+
+makefiles:
+  compile:
+    - directory: "src"
+  clean:
+    - directory: "src"
+    - directory: "test"
+  test:
+    - directory: "test"
+      target: "run"
+    - directory: "test"
+      target: "coverage"
+
+artifacts:
+- source: "output/$(MACHINE)/$(COMPONENT).so"
+  destination: "/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so"
+  permissions: "0755"
+  version: False
+
+- source: "odl/$(COMPONENT).odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT).odl"
+  permissions: "0644"
+- source: "odl/$(COMPONENT)_definition.odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl"
+  permissions: "0644"
+- source: "odl/$(COMPONENT)_defaults.odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl"
+  permissions: "0644"
+
+- source: "odl/netmodel/interface_definition.odl"
+  destination: "/etc/amx/$(COMPONENT)/netmodel/interface_definition.odl"
+  permissions: "0644"
+- source: "odl/netmodel/query_definition.odl"
+  destination: "/etc/amx/$(COMPONENT)/netmodel/query_definition.odl"
+  permissions: "0644"
+
+- source: "$(BINDIR)/amxrt"
+  destination: "$(BINDIR)/$(COMPONENT)"
+  symbolic: "True"
+
+- source: "scripts/$(COMPONENT).sh"
+  destination: "$(INITDIR)/$(COMPONENT)"
+  permissions: "0755"
+  debug:
+    order: $(CONFIG_SAH_AMX_NETMODEL_ORDER)
+  init:
+    start: $(CONFIG_SAH_AMX_NETMODEL_ORDER)
+    stop: $(CONFIG_SAH_AMX_NETMODEL_ORDER)
+
+dependencies:
+  compile:
+  - name: "libamxc"
+    min: "*"
+  - name: "libamxp"
+    min: "*"
+  - name: "libamxd"
+    min: "*"
+  - name: "libamxb"
+    min: "*"
+  - name: "libamxo"
+    min: "*"
+  - name: "libsahtrace"
+    min: "*"
+  - name: "mod-dmext"
+    min: "*"
+
+  runtime:
+  - name: "libamxc"
+  - name: "libamxp"
+  - name: "libamxd"
+  - name: "libamxb"
+  - name: "libamxo"
+  - name: "libsahtrace"
+  - name: "amxrt"
+  - name: "mod-dmext"
