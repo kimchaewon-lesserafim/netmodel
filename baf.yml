@@ -31,6 +31,9 @@ makefiles:
   clean:
     - directory: "src"
     - directory: "test"
+  doc:
+    - directory: "doc"
+    - target: "doc"
   test:
     - directory: "test"
       target: "run"

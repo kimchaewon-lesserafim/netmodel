@@ -1,7 +1,7 @@
 variables:
   BUILD_DEPS: libamxc libamxj libamxd libamxp libamxb libamxo sah-lib-sahtrace-dev
   BUILD_TARGET: netmodel
-  PC_DOC_GEN: "off"
+  PC_DOC_GEN: "on"
 
 include:
   - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/master/ambiorix-default-pipeline.yml'
