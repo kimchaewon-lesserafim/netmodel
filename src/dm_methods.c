@@ -130,3 +130,23 @@ amxd_status_t _unlinkIntfs(UNUSED amxd_object_t* object,
 
     return status;
 }
+
+amxd_status_t _scanMibDir(UNUSED amxd_object_t* object,
+                          UNUSED amxd_function_t* func,
+                          amxc_var_t* args,
+                          UNUSED amxc_var_t* ret) {
+    amxd_status_t status = amxd_status_unknown_error;
+    const char* path = NULL;
+    int retval = 0;
+
+    path = GET_CHAR(args, "path");
+    when_str_empty(path, exit);
+
+    retval = amxo_parser_scan_mib_dir(nm_get_parser(), path);
+    if(retval == 0) {
+        status = amxd_status_ok;
+    }
+
+exit:
+    return status;
+}

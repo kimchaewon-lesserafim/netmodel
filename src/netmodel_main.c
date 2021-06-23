@@ -88,6 +88,8 @@ static void nm_init(amxd_dm_t* dm,
     app.dm = dm;
     app.parser = parser;
 
+    amxo_parser_scan_mib_dir(parser, nm_get_default_mib_dir());
+
     init_intf();
 }
 
@@ -107,6 +109,11 @@ amxd_dm_t* PRIVATE nm_get_dm(void) {
 
 amxo_parser_t* PRIVATE nm_get_parser(void) {
     return app.parser;
+}
+
+const char* nm_get_default_mib_dir(void) {
+    amxc_var_t* setting = amxo_parser_get_config(nm_get_parser(), "default_mib_dir");
+    return amxc_var_constcast(cstring_t, setting);
 }
 
 int _nm_main(int reason,

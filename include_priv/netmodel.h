@@ -58,8 +58,8 @@
 **
 ****************************************************************************/
 
-#if !defined(__NETMODEL_CORE_H__)
-#define __NETMODEL_CORE_H__
+#if !defined(__NETMODEL_H__)
+#define __NETMODEL_H__
 
 #ifdef __cplusplus
 extern "C"
@@ -72,13 +72,16 @@ extern "C"
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_object_event.h>
+#include <amxd/amxd_object_expression.h>
 #include <amxd/amxd_transaction.h>
 #include <amxd/amxd_action.h>
+#include <amxd/amxd_object_parameter.h>
 
 #include <amxb/amxb.h>
 
 #include <amxo/amxo.h>
 #include <amxo/amxo_save.h>
+#include <amxo/amxo_mibs.h>
 
 typedef struct {
     amxd_dm_t* dm;
@@ -93,8 +96,10 @@ amxd_dm_t* PRIVATE nm_get_dm(void);
 
 amxo_parser_t* PRIVATE nm_get_parser(void);
 
+const char* nm_get_default_mib_dir(void);
+
 #ifdef __cplusplus
 }
 #endif
 
-#endif // __NETMODEL_CORE_H__
+#endif // __NETMODEL_H__
