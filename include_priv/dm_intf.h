@@ -72,6 +72,22 @@ extern "C"
 void init_intf(void);
 void cleanup_intf(void);
 
+// Datamodel functions
+amxd_status_t _setFlag(amxd_object_t* object,
+                       amxd_function_t* func,
+                       amxc_var_t* args,
+                       amxc_var_t* ret);
+
+amxd_status_t _clearFlag(amxd_object_t* object,
+                         amxd_function_t* func,
+                         amxc_var_t* args,
+                         amxc_var_t* ret);
+
+amxd_status_t _hasFlag(amxd_object_t* object,
+                       amxd_function_t* func,
+                       amxc_var_t* args,
+                       amxc_var_t* ret);
+
 // Event handlers
 void _interface_added(const char* const sig_name,
                       const amxc_var_t* const data,
@@ -96,6 +112,10 @@ void _ulintf_removed(const char* const sig_name,
 void _llintf_removed(const char* const sig_name,
                      const amxc_var_t* const data,
                      void* const priv);
+
+void _intf_update_mib(const char* const sig_name,
+                      const amxc_var_t* const data,
+                      void* const priv);
 #ifdef __cplusplus
 }
 #endif

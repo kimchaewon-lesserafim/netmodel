@@ -64,6 +64,7 @@
 #include <debug/sahtrace.h>
 
 #include "intf.h"
+#include "flags.h"
 #include "dm_intf.h"
 
 #define ME "netmodel"
@@ -210,4 +211,36 @@ void _llintf_removed(UNUSED const char* const sig_name,
                      const amxc_var_t* const data,
                      UNUSED void* const priv) {
     ul_ll_updated(data, UPPER, UNLINK);
+}
+
+static amxp_expr_status_t nm_custom_field_fetcher(amxp_expr_t* expr,
+                                                  amxc_var_t* value,
+                                                  const char* path,
+                                                  void* priv) {
+    amxp_expr_status_t status = amxp_expr_status_unknown_error;
+    amxd_object_t* intf = (amxd_object_t*) priv;
+
+    if(path[0] == '.') {
+        // Field is object path.
+        status = amxd_object_expr_get_field(expr, value, path, intf);
+    } else {
+        // Field is flag.
+        amxc_var_set(bool, value, intf_has_flag(intf, path));
+        status = amxp_expr_status_ok;
+    }
+
+    return status;
+}
+
+static bool nm_intf_matches(amxd_object_t* intf,
+                            amxp_expr_t* expression) {
+    return amxp_expr_evaluate(expression, nm_custom_field_fetcher, intf, NULL);
+}
+
+void _intf_update_mib(UNUSED const char* const sig_name,
+                      const amxc_var_t* const data,
+                      UNUSED void* const priv) {
+
+    amxd_object_t* object = amxd_dm_signal_get_object(nm_get_dm(), data);
+    amxo_parser_apply_mibs(nm_get_parser(), object, nm_intf_matches);
 }
