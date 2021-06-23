@@ -57,8 +57,8 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#if !defined(__DM_NETMODEL_CORE_H__)
-#define __DM_NETMODEL_CORE_H__
+#if !defined(__DM_NETMODEL_H__)
+#define __DM_NETMODEL_H__
 
 #ifdef __cplusplus
 extern "C"
@@ -80,8 +80,13 @@ amxd_status_t _unlinkIntfs(amxd_object_t* object,
                            amxd_function_t* func,
                            amxc_var_t* args,
                            amxc_var_t* ret);
+
+amxd_status_t _scanMibDir(amxd_object_t* object,
+                          amxd_function_t* func,
+                          amxc_var_t* args,
+                          amxc_var_t* ret);
 #ifdef __cplusplus
 }
 #endif
 
-#endif // __DM_NETMODEL_CORE_H__
+#endif // __DM_NETMODEL_H__

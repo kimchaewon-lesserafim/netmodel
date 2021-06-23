@@ -57,8 +57,8 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#ifndef __NETMODEL_CORE_INTF_H__
-#define __NETMODEL_CORE_INTF_H__
+#ifndef __NETMODEL_INTF_H__
+#define __NETMODEL_INTF_H__
 
 /**
    @ingroup core

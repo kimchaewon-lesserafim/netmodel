@@ -88,6 +88,13 @@
          */
         void unlinkIntfs(%in %mandatory string ulintf,
                          %in %mandatory string llintf);
+
+        /**
+         * Scan a directory for MIBs
+         * @param path the full path of the directory
+         * @version 1.0
+         */
+        void scanMibDir(%in %mandatory string path);
     }
 }
 

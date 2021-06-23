@@ -62,7 +62,8 @@
     name = "netmodel";
     import-dbg = true;
 
-    prefix_ = "X_SOFTATHOME-COM_";
+    // Default MIB directory
+    default_mib_dir = "/etc/amx/netmodel/mibs";
 
     odl = {
         dm-save = true,
