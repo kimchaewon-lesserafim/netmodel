@@ -1,0 +1,9 @@
+Source: netmodel
+Section: devel
+Priority: optional
+Maintainer: jonathan.eeckhout@softathome.com
+
+Package: netmodel
+Architecture: amd64
+Depends: ${shlibs:Depends}
+Description: Network Model plugin
