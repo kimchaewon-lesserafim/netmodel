@@ -64,58 +64,151 @@
 #include <debug/sahtrace.h>
 
 #include "intf.h"
-#include "flags.h"
+#include "arg.h"
 #include "dm_intf.h"
+#include "traverse.h"
 
 #define ME "netmodel"
+
+typedef enum {
+    SET_FLAG,
+    CLEAR_FLAG,
+    HAS_FLAG
+} flag_op_t;
+
+typedef struct _flag_ctx {
+    amxc_set_t* flagset;
+    amxp_expr_t* condition;
+    flag_op_t op;
+} flag_ctx_t;
+
+static void flag_update_dm_intf(intf_t* intf) {
+    amxd_object_t* obj = NULL;
+    char* flag_str = NULL;
+    amxd_trans_t trans;
+
+    amxd_trans_init(&trans);
+
+    obj = amxd_dm_findf(nm_get_dm(), "NetModel.Intf.%s.", intf_name(intf));
+    if(obj == NULL) {
+        SAH_TRACEZ_ERROR(ME, "Could not find datamodel object for intf %s", intf_name(intf));
+        goto exit;
+    }
+
+    flag_str = amxc_set_to_string(intf_flagset(intf));
+    amxd_trans_select_object(&trans, obj);
+    amxd_trans_set_value(cstring_t, &trans, "Flags", flag_str);
+    if(amxd_trans_apply(&trans, nm_get_dm()) != amxd_status_ok) {
+        SAH_TRACEZ_ERROR(ME, "Failed to update flags for intf %s", intf_name(intf));
+    }
+
+exit:
+    free(flag_str);
+    amxd_trans_clean(&trans);
+    return;
+}
+
+static bool flag_step(intf_t* intf, void* data) {
+    bool ret = false;
+    flag_ctx_t* ctx = (flag_ctx_t*) data;
+    amxc_set_t* flagset = intf_flagset(intf);
+
+    if(amxp_expr_eval_set(ctx->condition, flagset, NULL)) {
+        switch(ctx->op) {
+        case SET_FLAG:
+            amxc_set_union(flagset, ctx->flagset);
+            break;
+        case CLEAR_FLAG:
+            amxc_set_subtract(flagset, ctx->flagset);
+            break;
+        case HAS_FLAG:
+            amxc_set_union(ctx->flagset, flagset);
+            break;
+        }
+        if(ctx->op != HAS_FLAG) {
+            flag_update_dm_intf(intf);
+        }
+    }
+
+    return ret;
+}
+
+static amxd_status_t flag_execute_op(amxd_object_t* object,
+                                     amxc_var_t* args,
+                                     amxc_var_t* ret,
+                                     flag_op_t op) {
+    amxd_status_t status = amxd_status_unknown_error;
+    traverse_mode_t mode;
+    intf_t* intf = NULL;
+    traverse_tree_t* tree = NULL;
+    flag_ctx_t ctx;
+    amxp_expr_t flagexp;
+    amxp_expr_t condition;
+    amxc_set_t flagset;
+
+    amxc_set_init(&flagset, false);
+
+    if(op != HAS_FLAG) {
+        when_false(arg_parse_set(&flagset, args, "flag", &status), exit);
+    } else {
+        when_false(arg_parse_expr(&flagexp, args, "flag", &status), exit);
+    }
+    when_false(arg_parse_expr(&condition, args, "condition", &status), exit_exp);
+    when_false(arg_parse_traverse(&mode, args, "traverse", &status), exit_cond);
+
+    intf = (intf_t*) object->priv;
+    if(intf == NULL) {
+        SAH_TRACEZ_ERROR(ME, "failed to get interface");
+        status = amxd_status_parameter_not_found;
+        goto exit_cond;
+    }
+
+    tree = traverse_tree_create(mode, intf);
+    if(tree == NULL) {
+        SAH_TRACEZ_ERROR(ME, "failed to create traverse tree");
+        goto exit_cond;
+    }
+
+    ctx.flagset = &flagset;
+    ctx.condition = &condition;
+    ctx.op = op;
+    traverse_tree_walk(tree, flag_step, &ctx);
+    traverse_tree_destroy(tree);
+
+    if(op == HAS_FLAG) {
+        amxc_var_set(bool, ret, amxp_expr_eval_set(&flagexp, ctx.flagset, NULL));
+    }
+
+    status = amxd_status_ok;
+
+exit_cond:
+    amxp_expr_clean(&condition);
+exit_exp:
+    if(op == HAS_FLAG) {
+        amxp_expr_clean(&flagexp);
+    }
+exit:
+    amxc_set_clean(&flagset);
+    return status;
+}
 
 amxd_status_t _setFlag(amxd_object_t* object,
                        UNUSED amxd_function_t* func,
                        amxc_var_t* args,
-                       UNUSED amxc_var_t* ret) {
-    amxd_status_t status = amxd_status_unknown_error;
-    const char* flag = NULL;
-
-    flag = GET_CHAR(args, "flag");
-    when_str_empty(flag, exit);
-
-    status = intf_set_flag(object, flag);
-
-exit:
-    return status;
+                       amxc_var_t* ret) {
+    return flag_execute_op(object, args, ret, SET_FLAG);
 }
 
 amxd_status_t _clearFlag(amxd_object_t* object,
                          UNUSED amxd_function_t* func,
                          amxc_var_t* args,
-                         UNUSED amxc_var_t* ret) {
-    amxd_status_t status = amxd_status_unknown_error;
-    const char* flag = NULL;
-
-    flag = GET_CHAR(args, "flag");
-    when_str_empty(flag, exit);
-
-    status = intf_clear_flag(object, flag);
-
-exit:
-    return status;
+                         amxc_var_t* ret) {
+    return flag_execute_op(object, args, ret, CLEAR_FLAG);
 }
 
 amxd_status_t _hasFlag(amxd_object_t* object,
                        UNUSED amxd_function_t* func,
                        amxc_var_t* args,
                        amxc_var_t* ret) {
-    amxd_status_t status = amxd_status_unknown_error;
-    const char* flag = NULL;
-    bool retval = false;
-
-    flag = GET_CHAR(args, "flag");
-    when_str_empty(flag, exit);
-
-    retval = intf_has_flag(object, flag);
-    amxc_var_set(bool, ret, retval);
-    status = amxd_status_ok;
-
-exit:
-    return status;
+    return flag_execute_op(object, args, ret, HAS_FLAG);
 }

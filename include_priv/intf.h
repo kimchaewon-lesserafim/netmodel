@@ -153,6 +153,17 @@ intf_t* intf_next(intf_t* intf);
 
 /**
    @brief
+   Get an Intf's flag set.
+
+   @param intf The Intf to get the flag set of.
+   @return Not a copy, but the Intf's internal flag set, (must not be destroyed by the caller!) so it can be used to both query and
+        manipulate the Intf's flag set. When manipulating the flag set, the Intf will notice through its alert handler (please do
+        not overwrite this!) and it will invoke all Intf flag listeners on its turn.
+ */
+amxc_set_t* intf_flagset(intf_t* intf);
+
+/**
+   @brief
    Get an Intf's name.
 
    @param intf The Intf to get the name of.
