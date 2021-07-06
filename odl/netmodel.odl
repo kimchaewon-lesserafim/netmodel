@@ -79,7 +79,8 @@
     // Other options
     // SAHTRACE
     sahtrace = {
-        type = "syslog",
+        type = "file",
+        file = "/home/alexander/workspace/logfile",
         level = 500
     };
     trace-zones = ["netmodel"];
