@@ -149,12 +149,12 @@ static amxd_status_t flag_execute_op(amxd_object_t* object,
     amxc_set_init(&flagset, false);
 
     if(op != HAS_FLAG) {
-        when_false(arg_parse_set(&flagset, args, "flag", &status), exit);
+        when_false(arg_get_set(&flagset, args, "flag", &status), exit);
     } else {
-        when_false(arg_parse_expr(&flagexp, args, "flag", &status), exit);
+        when_false(arg_get_expr(&flagexp, args, "flag", &status), exit);
     }
-    when_false(arg_parse_expr(&condition, args, "condition", &status), exit_exp);
-    when_false(arg_parse_traverse(&mode, args, "traverse", &status), exit_cond);
+    when_false(arg_get_expr(&condition, args, "condition", &status), exit_exp);
+    when_false(arg_get_traverse(&mode, args, "traverse", &status), exit_cond);
 
     intf = (intf_t*) object->priv;
     if(intf == NULL) {

@@ -75,7 +75,7 @@
 typedef enum _traverse_mode {
     traverse_mode_this,           /**< @brief Consider only the starting Intf.*/
     traverse_mode_down,           /**< @brief Consider the entire closure formed by recursively following the LLIntf references.*/
-    traverse_mode_up,             /**< @brief Consider the entire closure formed by recursively following the ULIntf referenes.*/
+    traverse_mode_up,             /**< @brief Consider the entire closure formed by recursively following the ULIntf references.*/
     traverse_mode_down_exclusive, /**< @brief The same as traverse_mode_down, but exclude the starting Intf.*/
     traverse_mode_up_exclusive,   /**< @brief The same as traverse_mode_up, but exclude the starting Intf.*/
     traverse_mode_one_level_down, /**< @brief Consider only direct LLIntfs.*/

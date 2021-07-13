@@ -69,30 +69,30 @@
    @brief
    Translate a string argument holding a written flagset into a flagset.
 
-   @param set The set in which the written flagset will be parsed.
+   @param set The set into which the written flagset will be parsed.
    @param args The argument list to search.
    @param name Name of the string argument to parse.
    @param status If parsing fails, an error code will be set in this variable. This argument may be NULL.
    @return True if the argument could be parsed successfully. False if parsing the argument failed (i.e. syntax error).
  */
-bool arg_parse_set(amxc_set_t* set,
-                   const amxc_var_t* args,
-                   const char* name,
-                   amxd_status_t* status);
+bool arg_get_set(amxc_set_t* set,
+                 const amxc_var_t* args,
+                 const char* name,
+                 amxd_status_t* status);
 /**
    @brief
    Translate a string argument holding a written flag expression into a flag expression.
 
-   @param expr The expression in which the written flag expression will be parsed.
+   @param expr The expression into which the written flag expression will be parsed.
    @param args The argument list to search.
    @param name Name of the string argument to parse.
    @param status If parsing fails, an error code will be set in this variable. This argument may be NULL.
    @return True if the argument could be parsed successfully. False if parsing the argument failed (i.e. syntax error).
  */
-bool arg_parse_expr(amxp_expr_t* expr,
-                    const amxc_var_t* args,
-                    const char* name,
-                    amxd_status_t* status);
+bool arg_get_expr(amxp_expr_t* expr,
+                  const amxc_var_t* args,
+                  const char* name,
+                  amxd_status_t* status);
 /**
    @brief
    Translate a string argument holding a traverse mode into a traverse mode enumeration value.
@@ -103,8 +103,8 @@ bool arg_parse_expr(amxp_expr_t* expr,
    @param status If parsing fails, an error code will be set in this variable. This argument may be NULL.
    @return True if the argument could be parsed successfully. False if parsing the argument failed (i.e. invalid traverse mode).
  */
-bool arg_parse_traverse(traverse_mode_t* mode,
-                        const amxc_var_t* args,
-                        const char* name,
-                        amxd_status_t* status);
+bool arg_get_traverse(traverse_mode_t* mode,
+                      const amxc_var_t* args,
+                      const char* name,
+                      amxd_status_t* status);
 #endif // __NETMODEL_ARG_H__

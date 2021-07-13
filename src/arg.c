@@ -69,10 +69,10 @@
 
 #define ME "netmodel"
 
-bool arg_parse_set(amxc_set_t* set,
-                   const amxc_var_t* args,
-                   const char* name,
-                   amxd_status_t* status) {
+bool arg_get_set(amxc_set_t* set,
+                 const amxc_var_t* args,
+                 const char* name,
+                 amxd_status_t* status) {
     if(amxc_set_parse(set, GET_CHAR(args, name)) != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to parse set arg \"%s\"", name);
         if(status != NULL) {
@@ -84,10 +84,10 @@ bool arg_parse_set(amxc_set_t* set,
     return true;
 }
 
-bool arg_parse_expr(amxp_expr_t* expr,
-                    const amxc_var_t* args,
-                    const char* name,
-                    amxd_status_t* status) {
+bool arg_get_expr(amxp_expr_t* expr,
+                  const amxc_var_t* args,
+                  const char* name,
+                  amxd_status_t* status) {
     if(amxp_expr_init(expr, GET_CHAR(args, name)) != amxp_expr_status_ok) {
         SAH_TRACEZ_ERROR(ME, "Failed to parse expr arg \"%s\"", name);
         if(status != NULL) {
@@ -99,10 +99,10 @@ bool arg_parse_expr(amxp_expr_t* expr,
     return true;
 }
 
-bool arg_parse_traverse(traverse_mode_t* mode,
-                        const amxc_var_t* args,
-                        const char* name,
-                        amxd_status_t* status) {
+bool arg_get_traverse(traverse_mode_t* mode,
+                      const amxc_var_t* args,
+                      const char* name,
+                      amxd_status_t* status) {
     if(!traverse_mode_parse(mode, GET_CHAR(args, name))) {
         SAH_TRACEZ_ERROR(ME, "Failed to parse traverse arg \"%s\"", name);
         if(status != NULL) {
