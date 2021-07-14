@@ -1,19 +1,19 @@
 /****************************************************************************
 **
-** Copyright (c) 2020 SoftAtHome
-** 
+** Copyright (c) 2021 SoftAtHome
+**
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
 ** conditions are met:
-** 
+**
 ** 1. Redistributions of source code must retain the above copyright
 ** notice, this list of conditions and the following disclaimer.
-** 
+**
 ** 2. Redistributions in binary form must reproduce the above
 ** copyright notice, this list of conditions and the following
 ** disclaimer in the documentation and/or other materials provided
 ** with the distribution.
-** 
+**
 ** Subject to the terms and conditions of this license, each
 ** copyright holder and contributor hereby grants to those receiving
 ** rights under this license a perpetual, worldwide, non-exclusive,
@@ -24,24 +24,24 @@
 ** patent claims, already acquired or hereafter acquired, licensable
 ** by such copyright holder or contributor that are necessarily
 ** infringed by:
-** 
+**
 ** (a) their Contribution(s) (the licensed copyrights of copyright
 ** holders and non-copyrightable additions of contributors, in
 ** source or binary form) alone; or
-** 
+**
 ** (b) combination of their Contribution(s) with the work of
 ** authorship to which such Contribution(s) was added by such
 ** copyright holder or contributor, if, at the time the Contribution
 ** is added, such addition causes such combination to be necessarily
 ** infringed. The patent license shall not apply to any other
 ** combinations which include the Contribution.
-** 
+**
 ** Except as expressly stated above, no rights or licenses from any
 ** copyright holder or contributor is granted under this license,
 ** whether expressly, by implication, estoppel or otherwise.
-** 
+**
 ** DISCLAIMER
-** 
+**
 ** THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
 ** CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
 ** INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
@@ -57,8 +57,8 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#ifndef __NEMO_CORE_QUERY_H__
-#define __NEMO_CORE_QUERY_H__
+#ifndef __NETMODEL_QUERY_H__
+#define __NETMODEL_QUERY_H__
 
 /**
 @ingroup core
@@ -72,12 +72,7 @@ functions.
 
 #include <stdbool.h>
 
-#include <pcb/utils/variant.h>
-#include <pcb/core/function.h>
-#include <pcb/core/request.h>
-
-#include "nemo/core/flags.h"
-#include "nemo/core/intf.h"
+#include "intf.h"
 
 typedef struct _query_class query_class_t; /**< @brief Opaque object holding a query class. A query class is a function with
                                                        registered query support. */
@@ -516,5 +511,4 @@ void query_delListener(query_t *q, query_listener_t *l, void *userdata);
 @}
 */
 
-#endif
-
+#endif // __NETMODEL_QUERY_H__
