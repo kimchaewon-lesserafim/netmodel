@@ -74,231 +74,8 @@ functions.
 
 #include "intf.h"
 
-typedef struct _query_class query_class_t; /**< @brief Opaque object holding a query class. A query class is a function with
-                                                       registered query support. */
-
 typedef struct _query query_t; /**< @brief Opaque object holding a single opened query*/
 
-typedef struct _query_args query_args_t; /**< @brief Data type used to reference query arguments in binary form.
-                                                     The exact structure to be defined by the query class implementation. */
-
-/**
-@brief
-Set of information and callback functions to be provided by a query class implementation.
-*/
-typedef struct _query_class_info {
-	const char *name; /**< @brief Name of the query class. It should equal the name of the data model function, e.g. "isUp" */
-	variant_type_t type; /**< @brief Type of the query result. Not strictly necessary, it only causes variants holding the result
-	                                 to be intialized correctly at forehand. */
-	/**
-	@brief
-	Convert an argument list into a binary arguments object of which the layout is to be defined by the implementation.
-
-	@details
-	This function is called whenever a query of this class is opened. It should preprocess the argument list as much as
-	possible and translate it into a ready-to-use implementation specific arguments object. It is the resulting
-	arguments object that is kept by the query instance, rather than the originating argument list, to avoid the overhead of this
-	step during each query recalculation.
-
-	@param cl The query class for which arguments need to be converted.
-	@param args The target to store the binary arguments object into. The pointer should be set to something allocated on the heap,
-	            if parsing the argument list succeeded. If parsing the argument list failed, this function should not leave anything
-	            allocated on the heap and this pointer should be left untouched.
-	@param arglist The argument list.
-	@param attributes Bitwise OR of attributes regarding the arglist argument. Currently the only supported attribute is
-	                  @ref ARG_BYNAME, indicating that the arguments should be processed by name lookup rather than by order.
-	@return True if parsing the argument list succeeded and the resulting binary arguments object has been stored into the args
-	        argument, false otherwise. The relation between producing an args object and returning true is very important because
-	        args_destroy() is guaranteed to be called if and only if this function returns true. If this function returns
-	        false, it should have set the global error code (see arg_setError()) and it should have logged a warning level message
-	        describing the error.
-	*/
-	bool (*args_convert)(query_class_t *cl, query_args_t **args, argument_value_list_t *arglist, uint32_t attributes);
-
-	/**
-	@brief
-	Binary arguments object destructor.
-
-	@details
-	This function is guaranteed to be called exactly once for each args object produced by a successful call to the args_convert()
-	callback.
-
-	@param cl The query class for which arguments need to be destroyed.
-	@param args The binary arguments object to destroy.
-	*/
-	void (*args_destroy)(query_class_t *cl, query_args_t *args);
-
-	/**
-	@brief
-	Compare two binary arguments objects and return true if they are equal.
-
-	@details
-	This function is used to
-	- Check if a query to be opened equals one of the previously opened queries with the intention to multiplex equal queries.
-	- Find an opened query that matches the arguments of a call to closeQuery().
-
-	@param cl The query class for which arguments need to be compared.
-	@param args1 The first binary arguments object.
-	@param args2 The second binary arguments object.
-	@return True if they are equal.
-	*/
-	bool (*args_compare)(query_class_t *cl, query_args_t *args1, query_args_t *args2);
-
-	/**
-	@brief
-	Convert a binary arguments object into a human readable string.
-
-	@details
-	This function is used to present a description of a query in the data model of NeMo, mainly intended for debugging.
-	It should produce a comma-separated list of arguments in pcb_cli syntax, e.g. "arg1=value1, arg2=value2". This string will be
-	included by the query description, surrounded by parentheses and prepended by the path and function of the query, e.g.
-	"NeMo.Intf.i.foo(arg1=value1, arg2=value2)".
-
-	@param cl The query class for which arguments need to be described.
-	@param args The binary arguments object to be described.
-	@return A human readable string describing the arguments, allocated on the heap. It will be released using free() shortly
-	        after calling this function.
-	*/
-	char *(*args_describe)(query_class_t *cl, query_args_t *args);
-
-	/**
-	@brief
-	Optional callback function to be called whenever a query of this class is effectively opened.
-
-	@details
-	Effectively in this context means that this callback function is called only once for several openQuery() calls that are
-	multiplexed to the same Query object.
-
-	@param q The opened query.
-	*/
-	void (*open)(query_t *q);
-
-	/**
-	@brief
-	Optional callback function to be called whenever a query of this class is effectively closed.
-
-	@details
-	Effectively in this context means that this callback function is called only once for a multiplexed query, namely when
-	the last subscriber calls closeQuery().
-
-	@param q The closed query.
-	*/
-	void (*close)(query_t *q);
-
-	/**
-	@brief
-	The query function.
-
-	@param q The query to be (re)calculated.
-	@param result The variant to store the result into.
-	*/
-	void (*run)(query_t *q, variant_t *result);
-
-	void *userdata; /**< @brief Void pointer to be used freely by callback functions. */
-} query_class_info_t;
-
-/**
-@brief
-A set of general event listener callback functions for queries.
-*/
-typedef struct _query_listener {
-	/**
-	@brief
-	A query has been opened.
-
-	@details
-	This function is not called when a call to openQuery() resulted in an existing, multiplexed Query object.
-
-	@param query The opened query.
-	@param userdata Void pointer passed to query_addListener()
-	*/
-	void (*opened)(query_t *query, void *userdata);
-
-	/**
-	@brief
-	A query has been closed.
-
-	@details
-	This function is not called when the caller of closeQuery() was not the last subscriber of the query.
-
-	@param query The closed query.
-	@param userdata Void pointer passed to query_addListener()
-	*/
-	void (*closed)(query_t *query, void *userdata);
-
-	/**
-	@brief
-	The set of subscribers of a query has been changed.
-
-	@param query The altered query.
-	@param userdata Void pointer passed to query_addListener()
-	*/
-	void (*altered)(query_t *query, void *userdata); // set of subscribers changes
-
-	/**
-	@brief
-	The query result has changed.
-
-	@details
-	This is function not always called when the query was recalculated, but only if the result really changed.
-
-	@param query The triggered query.
-	@param userdata Void pointer passed to query_addListener()
-	*/
-	void (*trigger)(query_t *query, void *userdata); // query result has changed
-} query_listener_t;
-
-/**
-@brief
-Register a query class.
-
-@param info A set of query class specific information and callback functions.
-@return An opaque object holding the query class. It should be released again using query_class_unregister().
-*/
-query_class_t *query_class_register(query_class_info_t *info);
-
-/**
-@brief
-Unregister a query class.
-
-@param cl The query class to unregister.
-*/
-void query_class_unregister(query_class_t *cl);
-
-/**
-@brief
-Get the info object of a query class holding the query class specific information and callback functions.
-
-@param cl The query class to get the info object from.
-@return The info object passed to query_class_register().
-*/
-query_class_info_t *query_class_info(query_class_t *cl);
-
-/**
-@brief
-Find a query class by name.
-
-@param name Name of the query class. This should equal the name of the corresponding function with query support, e.g. "isUp".
-@return The query class if it was found. NULL otherwise.
-*/
-query_class_t *query_class_find(const char *name);
-
-/**
-@brief
-Start iterating over all registered query classes.
-
-@return The first registered query class.
-*/
-query_class_t *query_class_first();
-
-/**
-@brief
-Iterate over all registered query classes.
-
-@param cl The current registered query class.
-@return The next registered query class.
-*/
-query_class_t *query_class_next(query_class_t *cl);
 
 /**
 @brief
@@ -318,7 +95,12 @@ Open a query of the specified query class.
         query failed, a NULL pointer is returned, the global error code will have been set and a warning level message is
         logged.
 */
-query_t *query_open(uint32_t uid, const char *subscriber, intf_t *intf, query_class_t *cl, argument_value_list_t *arglist, uint32_t attributes);
+//query_t *query_open(uint32_t uid, const char *subscriber, intf_t *intf, query_class_t *cl, argument_value_list_t *arglist, uint32_t attributes);
+query_t* query_open(const char* subscriber,
+                    const char* function,
+                    amxd_object_t* intf,
+                    amxc_var_t* args,
+                    amxd_status_t* status);
 
 /**
 @brief
@@ -435,44 +217,6 @@ query_class_t *query_class(query_t *q);
 
 /**
 @brief
-Get the query class name of a query.
-
-@param q The query to get the class name of.
-@return The query class name of the query.
-*/
-const char *query_classname(query_t *q);
-
-/**
-@brief
-Get the return type of a query.
-
-@param q The query to get the return type of.
-@return The return type of the query.
-*/
-variant_type_t query_type(query_t *q);
-
-/**
-@brief
-Get the user id of a query.
-
-@param q The query to get the user id of.
-@return The user id of the query.
-*/
-uint32_t query_uid(query_t *q);
-
-/**
-@brief
-Trigger the recalculation of all query instances of a given query class at once.
-
-@details
-This function calls query_invalidate() for each instance of the provided query class.
-
-@param cl The query class to invalidate.
-*/
-void query_class_invalidate(query_class_t *cl);
-
-/**
-@brief
 Trigger the recalculation of a query.
 
 @details
@@ -486,26 +230,6 @@ performance, but false negatives (not recalculating the query result while it ch
 @param q The query to be invalidated.
 */
 void query_invalidate(query_t *q);
-
-/**
-@brief
-Register a general query listener.
-
-@param q The query to register a listener for. NULL means register for events for all queries.
-@param l The set of callback functions to be called upon different events.
-@param userdata A void pointer to pass to the callback functions.
-*/
-void query_addListener(query_t *q, query_listener_t *l, void *userdata);
-
-/**
-@brief
-Unregister a general query listener.
-
-@param q Should match the q argument of the corresponding call to query_addListener() exactly.
-@param l Should match the l argument of the corresponding call to query_addListener() exactly.
-@param userdata Should match the userdata argument of the corresponding call to query_addListener() exactly.
-*/
-void query_delListener(query_t *q, query_listener_t *l, void *userdata);
 
 /**
 @}

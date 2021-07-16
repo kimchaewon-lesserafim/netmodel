@@ -64,124 +64,48 @@
 
 #include <debug/sahtrace.h>
 
-#include <pcb/utils/linked_list.h>
-#include <pcb/utils/variant.h>
-#include <pcb/core/function.h>
+#include "query.h"
 
-#include "nemo/core/flags.h"
-#include "nemo/core/intf.h"
-#include "nemo/core/query.h"
-
-struct _query_class {
-	llist_iterator_t it;
-	query_class_info_t info;
-	llist_t queries;
-};
+#define ME "netmodel"
 
 struct _query {
-	llist_iterator_t it;
+	amxc_llist_it_t it;
 	unsigned int id;
-	intf_t *intf;
-	query_class_t *class;
-	flagset_t *subscribers;
-	variant_t result;
-	query_args_t *args;
-	llist_t listeners;
-	uint32_t uid;
-};
-
-typedef struct _listener_list listener_list_t;
-
-struct _listener_list {
-	llist_iterator_t it;
-	query_t *q;
-	query_listener_t listener;
-	void *userdata;
+	amxd_object_t* intf;
+    const char* function;
+	amxc_set_t* subscribers;
+	amxc_var_t result;
+	amxc_var_t* args;
 };
 
 static llist_t classes = {NULL, NULL};
-static llist_t listeners = {NULL, NULL};
 
 static unsigned int query_id_counter = 0;
 
-static bool intf_subscribed = false;
+query_t* query_open(const char* subscriber,
+                    const char* function,
+                    amxd_object_t* intf,
+                    amxc_var_t* args,
+                    amxd_status_t* status) {
+    query_t* query = NULL;
 
-static void query_intfDestroyHandler(intf_t *intf, void *userdata) {
-	(void)intf; (void)userdata;
-	query_t *q, *qnext;
-	query_class_t *cl;
-	for (cl = query_class_first(); cl; cl = query_class_next(cl)) {
-		for (q = (query_t *)llist_first(&cl->queries); q; q = qnext) {
-			qnext = (query_t *)llist_iterator_next(&q->it);
-			if (q->intf == intf)
-				query_destroy(q);	
-		}
-	}
-}
+    // Check input?
+    if(subscriber == NULL) {
+        SAH_TRACEZ_ERROR(ME, "subscriber is NULL");
+        goto exit;
+    }
 
-query_class_t *query_class_register(query_class_info_t *info) {
-	if (!info) {
-		SAH_TRACE_ERROR("nemo - info is NULL");
-		return NULL;
-	}
-	query_class_t *cl = calloc(1, sizeof(query_class_t));
-	if (!cl) {
-		SAH_TRACE_ERROR("nemo - calloc failed");
-		return NULL;
-	}
-	llist_append(&classes, &cl->it);
-	cl->info = *info;
-	if (!intf_subscribed) {
-		intf_addMgmtListener(NULL, NULL, NULL, query_intfDestroyHandler, NULL, false);
-		intf_subscribed = true;
-	}
-	return cl;
-}
+    // Check if query exists
 
-void query_class_unregister(query_class_t *cl) {
-	if (!cl)
-		return;
-	while (!llist_isEmpty(&cl->queries))
-		query_destroy((query_t *)llist_first(&cl->queries));
-	llist_iterator_take(&cl->it);
-	free(cl);
-	if (llist_isEmpty(&classes) && intf_subscribed) {
-		intf_delMgmtListener(NULL, NULL, NULL, query_intfDestroyHandler, NULL, false);
-		intf_subscribed = false;
-	}
-}
+    // Execute function to see if args are ok
+    // Copy args
+    // Create flagset
+    // Update datamodel
+    // Get id from datamodel
 
-query_class_info_t *query_class_info(query_class_t *cl) {
-	if (!cl) {
-		SAH_TRACE_ERROR("nemo - cl is NULL");
-		return NULL;
-	}
-	return &cl->info;
-}
 
-query_class_t *query_class_find(const char *name) {
-	if (!name) {
-		SAH_TRACE_ERROR("nemo - name is NULL");
-		return NULL;
-	}
-	query_class_t *cl;
-	for(cl = query_class_first(); cl; cl = query_class_next(cl)) {
-		if (!strcmp(name, cl->info.name))
-			break;
-	}
-	return cl;
-}
-
-query_class_t *query_class_first() {
-	return (query_class_t *)llist_first(&classes);
-}
-
-query_class_t *query_class_next(query_class_t *cl) {
-	if (!cl) {
-		SAH_TRACE_ERROR("nemo - cl is NULL");
-		return NULL;
-	}
-	return (query_class_t *)llist_iterator_next((llist_iterator_t *)cl);
+exit:
+    return query;
 }
 
 query_t *query_open(uint32_t uid, const char *subscriber, intf_t *intf, query_class_t *cl, argument_value_list_t *arglist, uint32_t attributes) {
@@ -200,7 +124,7 @@ query_t *query_open(uint32_t uid, const char *subscriber, intf_t *intf, query_cl
 	query_t *q = NULL;
 	query_args_t *args = NULL;
 	bool argsok = false;
-	llist_iterator_t *it;
+	amxc_llist_it_t *it;
 	listener_list_t *l;
 	if (cl->info.args_convert) {
 		argsok = cl->info.args_convert(cl, &args, arglist, attributes);
@@ -262,7 +186,7 @@ error:
 void query_destroy(query_t *q) {
 	if (!q)
 		return;
-	llist_iterator_t *it;
+	amxc_llist_it_t *it;
 	listener_list_t *l;
 	for (it = llist_first(&listeners); it; it = llist_iterator_next(it)) {
 		l = (listener_list_t *)it;
@@ -322,7 +246,7 @@ void query_close(uint32_t uid, const char *subscriber, intf_t *intf, query_class
 		goto leave;
 	}
 	flagset_clear(q->subscribers, subscriber);
-	llist_iterator_t *it;
+	amxc_llist_it_t *it;
 	listener_list_t *l;
 	for (it = llist_first(&listeners); it; it = llist_iterator_next(it)) {
 		l = (listener_list_t *)it;
@@ -422,41 +346,6 @@ query_class_t *query_class(query_t *q) {
 	return q->class;
 }
 
-const char *query_classname(query_t *q) {
-	if (!q) {
-		SAH_TRACE_ERROR("nemo - q is NULL");
-		return NULL;
-	}
-	return q->class->info.name;
-}
-
-variant_type_t query_type(query_t *q) {
-	if (!q) {
-		SAH_TRACE_ERROR("nemo - q is NULL");
-		return variant_type_unknown;
-	}
-	return q->class->info.type;
-}
-
-uint32_t query_uid(query_t *q) {
-	if (!q) {
-		SAH_TRACE_ERROR("nemo - q is NULL");
-		return 0;
-	}
-	return q->uid;
-}
-
-void query_class_invalidate(query_class_t *cl) {
-	if (!cl) {
-		SAH_TRACE_ERROR("nemo - cl is NULL");
-		return;
-	}
-	query_t *q;
-	for (q = query_first(cl); q; q = query_next(q)) {
-		query_invalidate(q);
-	}
-}
-
 void query_invalidate(query_t *q) {
 	variant_t result;
 	int diff = 1;
@@ -471,7 +360,7 @@ void query_invalidate(query_t *q) {
 	if (diff) {
 		variant_cleanup(&q->result);
 		variant_copy(&q->result, &result);
-		llist_iterator_t *it;
+		amxc_llist_it_t *it;
 		listener_list_t *l;
 		for (it = llist_first(&q->listeners); it; it = llist_iterator_next(it)) {
 			l = (listener_list_t *)it;
@@ -486,47 +375,3 @@ void query_invalidate(query_t *q) {
 	}
 	variant_cleanup(&result);
 }
-
-void query_addListener(query_t *q, query_listener_t *l, void *userdata) {
-	if (!l) {
-		SAH_TRACE_ERROR("nemo - l is NULL");
-		return;
-	}
-	llist_t *list;
-	if (q)
-		list = &q->listeners;
-	else
-		list = &listeners;
-	listener_list_t *ll = calloc(1, sizeof(listener_list_t));
-	if (!ll) {
-		SAH_TRACE_ERROR("nemo - calloc failed");
-		return;
-	}
-	ll->q = q;
-	ll->listener = *l;
-	ll->userdata = userdata;
-	llist_append(list, &ll->it);
-}
-
-void query_delListener(query_t *q, query_listener_t *l, void *userdata) {
-	if (!l) {
-		SAH_TRACE_ERROR("nemo - l is NULL");
-		return;
-	}
-	llist_t *list;
-	if (q)
-		list = &q->listeners;
-	else
-		list = &listeners;
-	llist_iterator_t *it;
-	for (it = llist_first(list); it; it = llist_iterator_next(it))
-		if (!memcmp(l, &((listener_list_t *)it)->listener, sizeof(query_listener_t)) && userdata == ((listener_list_t *)it)->userdata)
-			break;
-	if (!it) {
-		SAH_TRACE_ERROR("nemo - listener not found");
-		return;
-	}
-	llist_iterator_take(it);
-	free(it);
-}
-
