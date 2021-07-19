@@ -74,8 +74,104 @@ functions.
 
 #include "intf.h"
 
+typedef struct _query_class query_class_t; /**< @brief Opaque object holding a query class. A query class is a function with
+                                                       registered query support. */
 typedef struct _query query_t; /**< @brief Opaque object holding a single opened query*/
 
+
+/**
+@brief
+A set of general event listener callback functions for queries.
+*/
+typedef struct _query_listener {
+	/**
+	@brief
+	A query has been opened.
+
+	@details
+	This function is not called when a call to openQuery() resulted in an existing, multiplexed Query object.
+
+	@param query The opened query.
+	@param userdata Void pointer passed to query_add_listener()
+	*/
+	void (*opened)(query_t* query, void* userdata);
+
+	/**
+	@brief
+	A query has been closed.
+
+	@details
+	This function is not called when the caller of closeQuery() was not the last subscriber of the query.
+
+	@param query The closed query.
+	@param userdata Void pointer passed to query_add_listener()
+	*/
+	void (*closed)(query_t* query, void* userdata);
+
+	/**
+	@brief
+	The set of subscribers of a query has been changed.
+
+	@param query The altered query.
+	@param userdata Void pointer passed to query_add_listener()
+	*/
+	void (*altered)(query_t* query, void* userdata); // set of subscribers changes
+
+	/**
+	@brief
+	The query result has changed.
+
+	@details
+	This is function not always called when the query was recalculated, but only if the result really changed.
+
+	@param query The triggered query.
+	@param userdata Void pointer passed to query_add_listener()
+	*/
+	void (*triggered)(query_t* query, void* userdata); // query result has changed
+} query_listener_t;
+
+/**
+@brief
+Register a query class.
+
+@param function The name of the function to be executed for this query class. This function must be defined in the data model.
+@return An opaque object holding the query class. It should be released again using query_class_unregister().
+*/
+query_class_t* query_class_register(const char* function);
+
+/**
+@brief
+Unregister a query class.
+
+@param cl The query class to unregister.
+*/
+void query_class_unregister(query_class_t* cl);
+
+/**
+@brief
+Find a query class by name.
+
+@param name Name of the query class. This should equal the name of the corresponding function with query support, e.g. "isUp".
+@return The query class if it was found. NULL otherwise.
+*/
+query_class_t* query_class_find(const char* name);
+
+/**
+@brief
+Start iterating over all registered query classes.
+
+@return The first registered query class.
+*/
+query_class_t* query_class_first(void);
+
+/**
+@brief
+Iterate over all registered query classes.
+
+@param cl The current registered query class.
+@return The next registered query class.
+*/
+query_class_t* query_class_next(query_class_t* cl);
 
 /**
 @brief
@@ -95,9 +191,8 @@ Open a query of the specified query class.
         query failed, a NULL pointer is returned, the global error code will have been set and a warning level message is
         logged.
 */
-//query_t *query_open(uint32_t uid, const char *subscriber, intf_t *intf, query_class_t *cl, argument_value_list_t *arglist, uint32_t attributes);
 query_t* query_open(const char* subscriber,
-                    const char* function,
+                    query_class_t* cl,
                     amxd_object_t* intf,
                     amxc_var_t* args,
                     amxd_status_t* status);
@@ -118,15 +213,17 @@ Close a query given its arguments.
 This function might actually destroy a query object, but only if there was a matching query object found for which the provided
 subscriber was the last one.
 */
-void query_close(uint32_t uid, const char *subscriber, intf_t *intf, query_class_t *cl, argument_value_list_t *arglist, uint32_t attributes);
-
+void query_close(const char* subscriber,
+                     query_class_t* cl,
+                     amxd_object_t* intf,
+                     amxc_var_t* args);
 /**
 @brief
 Brutely destroy a query object.
 
 @param q The query to destroy.
 */
-void query_destroy(query_t *q);
+void query_destroy(query_t* q);
 
 /**
 @brief
@@ -135,7 +232,7 @@ Start iterating over the opened queries of a specific query class.
 @param cl The query class to start iterating over.
 @return The first query of the query class.
 */
-query_t *query_first(query_class_t *cl);
+query_t* query_first(query_class_t* cl);
 
 /**
 @brief
@@ -144,7 +241,7 @@ Iterate over the opened queries of a specific query class.
 @param q The current query.
 @return The next query of the query class.
 */
-query_t *query_next(query_t *q);
+query_t* query_next(query_t* q);
 
 /**
 @brief
@@ -156,7 +253,7 @@ This equals the key of the corresponding NeMo.Intf.{i}.Query.{j} instance.
 @param q The query to get the ID of.
 @return The non-zero query ID.
 */
-unsigned int query_id(query_t *q);
+unsigned int query_id(query_t* q);
 
 /**
 @brief
@@ -167,7 +264,7 @@ Get a human readable description of the query.
         The returned string looks like a pcb_cli command in dot-separated key path notation, e.g.
         NeMo.Intf.x.isUp(flag=y, traverse=down).
 */
-char *query_describe(query_t *q);
+char* query_describe(query_t* q);
 
 /**
 @brief
@@ -177,7 +274,7 @@ Get the set of subscribers of a query.
 @return The set of subscribers modeled as a recursive flag set. This is a pointer to an internal structure, please consider it to
         be read-only.
 */
-flagset_t *query_subscribers(query_t *q);
+amxc_set_t* query_subscribers(query_t* q);
 
 /**
 @brief
@@ -186,7 +283,7 @@ Get the current cached query result
 @param q Query to get the result from.
 @return The current cached query result.
 */
-const variant_t *query_result(query_t *q);
+const amxc_var_t* query_result(query_t* q);
 
 /**
 @brief
@@ -195,7 +292,7 @@ Get the binary arguments object of a query.
 @param q Query to get the binary arguments object from.
 @return The binary arguments object of the query.
 */
-query_args_t *query_args(query_t *q);
+const amxc_var_t* query_args(query_t* q);
 
 /**
 @brief
@@ -204,7 +301,7 @@ Get the Intf to which a query applies.
 @param q The query to get the Intf from.
 @return The Intf to which the query applies.
 */
-intf_t *query_intf(query_t *q);
+intf_t* query_intf(query_t* q);
 
 /**
 @brief
@@ -213,7 +310,7 @@ Get the query class of which a query is an instance.
 @param q The query instance to get the class of.
 @return The query class of which the query is an instance.
 */
-query_class_t *query_class(query_t *q);
+query_class_t* query_class(query_t* q);
 
 /**
 @brief
@@ -229,7 +326,26 @@ performance, but false negatives (not recalculating the query result while it ch
 
 @param q The query to be invalidated.
 */
-void query_invalidate(query_t *q);
+void query_invalidate(query_t* q);
+
+
+/**
+@brief
+Register a general query listener.
+
+@param l The set of callback functions to be called upon different events.
+@param userdata A void pointer to pass to the callback functions.
+*/
+void query_add_listener(query_listener_t* l, void* userdata);
+
+/**
+@brief
+Unregister a general query listener.
+
+@param l Should match the l argument of the corresponding call to query_add_listener() exactly.
+@param userdata Should match the userdata argument of the corresponding call to query_add_listener() exactly.
+*/
+void query_del_listener(query_listener_t* l, void* userdata);
 
 /**
 @}

@@ -71,6 +71,8 @@ extern "C"
 // init/cleanup functions
 void init_intf(void);
 void cleanup_intf(void);
+void init_queries(void);
+void cleanup_queries(void);
 
 // Datamodel functions
 amxd_status_t _setFlag(amxd_object_t* object,

@@ -87,7 +87,7 @@
         uint32 openQuery(%in %mandatory string subscriber,
                          %in %mandatory string class);
 
-        uint32 closeQuery(%in %mandatory string subscriber,
-                          %in %mandatory string class);
+        void closeQuery(%in %mandatory string subscriber,
+                        %in %mandatory string class);
     }
 }

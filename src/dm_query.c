@@ -66,30 +66,87 @@
 
 #define ME "netmodel"
 
+/*static amxd_status_t query_update_dm(UNUSED query_t* q, UNUSED bool added) {
+
+    //Add/remove/update
+    //Add
+    //create object + update
+    //
+    // Update
+    //if id -> find object
+    //set object params to query values (subscribers, description, result)
+    //
+    //remove
+    //find object
+    //remove object
+    return amxd_status_ok;
+
+}*/
+
+static void query_open_handler(UNUSED query_t* q,UNUSED void* userdata) {
+// create obj, fill all params
+SAH_TRACEZ_ERROR(ME, "open handler");
+}
+
+static void query_close_handler(UNUSED query_t* q,UNUSED  void* userdata) {
+// remove obj
+SAH_TRACEZ_ERROR(ME, "close handler");
+}
+
+static void query_alter_handler(UNUSED query_t* q,UNUSED  void* userdata) {
+// update subscribers
+SAH_TRACEZ_ERROR(ME, "alter handler");
+}
+
+static void query_trigger_handler(UNUSED query_t* q, UNUSED void* userdata) {
+// update result
+SAH_TRACEZ_ERROR(ME, "trigger handler");
+}
+
+static query_listener_t query_listener = {
+    query_open_handler,
+    query_close_handler,
+    query_alter_handler,
+    query_trigger_handler
+};
+
+void init_queries(void) {
+    query_add_listener(&query_listener, NULL);
+    query_class_register("hasFlag");
+}
+
+void cleanup_queries(void) {
+    query_del_listener(&query_listener, NULL);
+
+}
+
 amxd_status_t _openQuery(amxd_object_t* object,
                          UNUSED amxd_function_t* func,
                          amxc_var_t* args,
                          amxc_var_t* ret) {
     amxd_status_t status = amxd_status_unknown_error;
-    const char* fn = NULL;
     const char* sub = NULL;
     query_t* query = NULL;
+    query_class_t* cl = NULL;
 
     amxc_var_dump(args, STDOUT_FILENO);
 
     // Subscriber and function are mandatory -> checked by amx when calling fn...
-    fn = GET_CHAR(args, "class");
     sub = GET_CHAR(args, "subscriber");
-    // Check if fn is whitelisted/supported
-    when_false(strcmp(fn, "hasFlag") == 0, exit);
-    // Create query struct
-    query = query_open(sub, fn, object, args, &status);
-
+    // Check if fn is whitelisted/supported -> find query class
+    cl = query_class_find(GET_CHAR(args, "class"));
+    if(cl == NULL) {
+        SAH_TRACEZ_ERROR(ME, "Invalid query class");
+        goto exit;
+    }
+    // Open query
+    query = query_open(sub, cl, object, args, &status);
     when_null(query, exit);
 
-    //status = amxd_object_invoke_function(object, fn, args, ret);
-    // if ok, create query object (add query struct to object->priv?)
+    // Update datamodel
+    //status = query_update_dm(q, true);
 
+    // Dm should have been updated by now
     amxc_var_set(uint32_t, ret, query_id(query));
     status = amxd_status_ok;
 
@@ -102,12 +159,22 @@ amxd_status_t _closeQuery(UNUSED amxd_object_t* object,
                           amxc_var_t* args,
                           UNUSED amxc_var_t* ret) {
     amxd_status_t status = amxd_status_unknown_error;
+    const char* sub = NULL;
+    query_class_t* cl= NULL;
 
     amxc_var_dump(args, STDOUT_FILENO);
 
-    amxc_var_set(uint32_t, ret, 0);
+    sub = GET_CHAR(args, "subscriber");
+    cl = query_class_find(GET_CHAR(args, "class"));
+    if(cl == NULL) {
+        SAH_TRACEZ_ERROR(ME, "Invalid query class");
+        goto exit;
+    }
+    // query_close
+    query_close(sub, cl, object, args);
 
     status = amxd_status_ok;
 
+exit:
     return status;
 }
