@@ -101,12 +101,12 @@ static int query_compare_args(amxc_var_t* a, amxc_var_t*b) {
     const char* str_a = NULL;
     const char* str_b = NULL;
     const char* key = NULL;
-    // get keys for both htables
-    amxc_htable_t* ht_a = amxc_var_constcast(amxc_htable_t, a);
-    amxc_htable_t* ht_b = amxc_var_constcast(amxc_htable_t, b);
-    amxc_array_t* keys_a = amxc_htable_get_sorted_keys(ht_a);
-    amxc_array_t* keys_b = amxc_htable_get_sorted_keys(ht_b);
-    // compare keys
+
+    // Get keys for both arg lists
+    amxc_array_t* keys_a = amxc_htable_get_sorted_keys(amxc_var_constcast(amxc_htable_t, a));
+    amxc_array_t* keys_b = amxc_htable_get_sorted_keys(amxc_var_constcast(amxc_htable_t, b));
+
+    // Compare keys
     if(amxc_array_size(keys_a) != amxc_array_size(keys_b)) {
         goto exit;
     }
@@ -117,11 +117,18 @@ static int query_compare_args(amxc_var_t* a, amxc_var_t*b) {
             goto exit;
         }
     }
-    // if the same, loop over key list, compare values for that key
+
+    // Compare values
     for(i = 0; i < amxc_array_size(keys_a); i++) {
         key = (const char*)amxc_array_get_data_at(keys_a, i);
-        str_a = amxc_htable_it_get_data(amxc_htable_get(ht_a, key), amxc_string_t, it);
+        str_a = GET_CHAR(a, key);
+        str_b = GET_CHAR(b, key);
+        if(strcmp(str_a, str_b) != 0) {
+            goto exit;
+        }
     }
+
+    ret = 0;
 
 exit:
     amxc_array_delete(&keys_a, NULL);
@@ -293,11 +300,7 @@ query_t* query_open(const char* subscriber,
 
     // Check if query exists
     for (q = query_first(cl); q; q = query_next(q)) {
-        int stat = 0;
-        int ret = 0;
-        stat = amxc_var_compare(&q->args, args, &ret);
-        SAH_TRACEZ_INFO(ME, "var compare, stat = %d, ret = %d", stat, ret);
-        if(q->intf == intf && stat == 0 && ret == 0) {
+        if(q->intf == intf && query_compare_args(&q->args, args) == 0) {
             break;
         }
     }
@@ -337,11 +340,7 @@ void query_close(const char* subscriber,
     query_t* q = NULL;
     // find query based on input args
     for (q = query_first(cl); q; q = query_next(q)) {
-        int stat = 0;
-        int ret = 0;
-        stat = amxc_var_compare(&q->args, args, &ret);
-        SAH_TRACEZ_INFO(ME, "var compare, stat = %d, ret = %d", stat, ret);
-        if(q->intf == intf && stat == 0 && ret == 0) {
+        if(q->intf == intf && query_compare_args(&q->args, args) == 0) {
             break;
         }
     }
