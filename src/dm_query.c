@@ -66,41 +66,71 @@
 
 #define ME "netmodel"
 
-/*static amxd_status_t query_update_dm(UNUSED query_t* q, UNUSED bool added) {
+typedef enum {
+    QUERY_OPEN,
+    QUERY_ALTER,
+    QUERY_TRIGGER,
+    QUERY_CLOSE
+} query_op_t;
 
-    //Add/remove/update
-    //Add
-    //create object + update
-    //
-    // Update
-    //if id -> find object
-    //set object params to query values (subscribers, description, result)
-    //
-    //remove
-    //find object
-    //remove object
-    return amxd_status_ok;
+static amxd_status_t query_update_dm(query_t* q, query_op_t op) {
+    amxd_trans_t trans;
+    amxd_status_t status = amxd_status_unknown_error;
+    amxd_object_t* obj = NULL;
+    amxd_object_t* instance = NULL;
 
-}*/
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    obj = amxd_object_findf(query_intf(q), "Query.");
+    instance = amxd_object_findf(obj, "%d", query_id(q));
+    amxd_trans_select_object(&trans, obj);
 
-static void query_open_handler(UNUSED query_t* q,UNUSED void* userdata) {
-// create obj, fill all params
-SAH_TRACEZ_ERROR(ME, "open handler");
+    switch(op) {
+        case QUERY_OPEN:
+            amxd_trans_add_inst(&trans, query_id(q), NULL);
+            amxd_trans_set_value(cstring_t, &trans, "Description", "This is a query");
+            break;
+        case QUERY_ALTER:
+            amxd_trans_select_object(&trans, instance);
+            amxd_trans_set_value(cstring_t, &trans, "Subscribers", "Subscribers updated");
+            break;
+        case QUERY_TRIGGER:
+            amxd_trans_select_object(&trans, instance);
+            amxd_trans_set_value(cstring_t, &trans, "ResultString", "This is a result");
+            break;
+        case QUERY_CLOSE:
+            amxd_trans_del_inst(&trans, query_id(q), NULL);
+            break;
+    }
+
+    status = amxd_trans_apply(&trans, nm_get_dm());
+    amxd_trans_clean(&trans);
+
+    return status;
+}
+
+static void query_open_handler(query_t* q,UNUSED void* userdata) {
+    if(query_update_dm(q, QUERY_OPEN) != amxd_status_ok) {
+        SAH_TRACEZ_ERROR(ME, "Failed to create Query instance");
+    }
 }
 
 static void query_close_handler(UNUSED query_t* q,UNUSED  void* userdata) {
-// remove obj
-SAH_TRACEZ_ERROR(ME, "close handler");
+    if(query_update_dm(q, QUERY_CLOSE) != amxd_status_ok) {
+        SAH_TRACEZ_ERROR(ME, "Failed to delete Query instance");
+    }
 }
 
-static void query_alter_handler(UNUSED query_t* q,UNUSED  void* userdata) {
-// update subscribers
-SAH_TRACEZ_ERROR(ME, "alter handler");
+static void query_alter_handler(query_t* q,UNUSED  void* userdata) {
+    if(query_update_dm(q, QUERY_ALTER) != amxd_status_ok) {
+        SAH_TRACEZ_ERROR(ME, "Failed to update Query subscribers");
+    }
 }
 
-static void query_trigger_handler(UNUSED query_t* q, UNUSED void* userdata) {
-// update result
-SAH_TRACEZ_ERROR(ME, "trigger handler");
+static void query_trigger_handler(query_t* q, UNUSED void* userdata) {
+    if(query_update_dm(q, QUERY_TRIGGER) != amxd_status_ok) {
+        SAH_TRACEZ_ERROR(ME, "Failed to update Query result");
+    }
 }
 
 static query_listener_t query_listener = {

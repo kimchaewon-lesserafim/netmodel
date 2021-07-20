@@ -296,12 +296,12 @@ const amxc_var_t* query_args(query_t* q);
 
 /**
 @brief
-Get the Intf to which a query applies.
+Get the Intf object to which a query applies.
 
 @param q The query to get the Intf from.
-@return The Intf to which the query applies.
+@return The Intf object to which the query applies.
 */
-intf_t* query_intf(query_t* q);
+amxd_object_t* query_intf(query_t* q);
 
 /**
 @brief

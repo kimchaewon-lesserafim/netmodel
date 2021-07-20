@@ -95,6 +95,8 @@ struct _listener_list {
 static amxc_llist_t classes = {NULL, NULL};
 static amxc_llist_t listeners = {NULL, NULL};
 
+static unsigned int query_count = 0;
+
 static int query_compare_args(amxc_var_t* a, amxc_var_t*b) {
     int ret = 1;
     unsigned int i = 0;
@@ -163,7 +165,6 @@ static void query_call_altered_listeners(query_t* q) {
     }
 }
 
-/*
 static void query_call_triggered_listeners(query_t* q) {
     amxc_llist_iterate(it, &listeners) {
         listener_list_t* ll = amxc_container_of(it, listener_list_t, it);
@@ -172,7 +173,6 @@ static void query_call_triggered_listeners(query_t* q) {
         }
     }
 }
-*/
 
 query_class_t *query_class_register(const char* func) {
     query_class_t* cl = NULL;
@@ -255,6 +255,7 @@ static query_t* query_new(query_class_t* cl,
     // Copy args
     q->intf = intf;
     q->class = cl;
+    q->id = ++query_count;
     amxc_var_init(&q->args);
     amxc_var_copy(&q->args, args);
     amxc_var_dump(&q->args, STDOUT_FILENO);
@@ -310,6 +311,7 @@ query_t* query_open(const char* subscriber,
         q = query_new(cl, intf, args, status);
         when_null(q, exit);
         query_call_opened_listeners(q);
+        query_call_triggered_listeners(q);
     }
 
     // Add subscriber to flagset
@@ -429,12 +431,12 @@ const amxc_var_t* query_args(query_t* q) {
     return &q->args;
 }
 
-intf_t* query_intf(query_t* q) {
+amxd_object_t* query_intf(query_t* q) {
     if (q == NULL) {
         SAH_TRACEZ_ERROR(ME, "q is NULL");
         return NULL;
     }
-    return (intf_t*)q->intf->priv;
+    return q->intf;
 }
 
 query_class_t* query_class(query_t* q) {
