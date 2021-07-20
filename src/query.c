@@ -95,6 +95,40 @@ struct _listener_list {
 static amxc_llist_t classes = {NULL, NULL};
 static amxc_llist_t listeners = {NULL, NULL};
 
+static int query_compare_args(amxc_var_t* a, amxc_var_t*b) {
+    int ret = 1;
+    unsigned int i = 0;
+    const char* str_a = NULL;
+    const char* str_b = NULL;
+    const char* key = NULL;
+    // get keys for both htables
+    amxc_htable_t* ht_a = amxc_var_constcast(amxc_htable_t, a);
+    amxc_htable_t* ht_b = amxc_var_constcast(amxc_htable_t, b);
+    amxc_array_t* keys_a = amxc_htable_get_sorted_keys(ht_a);
+    amxc_array_t* keys_b = amxc_htable_get_sorted_keys(ht_b);
+    // compare keys
+    if(amxc_array_size(keys_a) != amxc_array_size(keys_b)) {
+        goto exit;
+    }
+    for(i = 0; i < amxc_array_size(keys_a); i++) {
+        str_a = (const char*)amxc_array_get_data_at(keys_a, i);
+        str_b = (const char*)amxc_array_get_data_at(keys_b, i);
+        if(strcmp(str_a, str_b) != 0) {
+            goto exit;
+        }
+    }
+    // if the same, loop over key list, compare values for that key
+    for(i = 0; i < amxc_array_size(keys_a); i++) {
+        key = (const char*)amxc_array_get_data_at(keys_a, i);
+        str_a = amxc_htable_it_get_data(amxc_htable_get(ht_a, key), amxc_string_t, it);
+    }
+
+exit:
+    amxc_array_delete(&keys_a, NULL);
+    amxc_array_delete(&keys_b, NULL);
+    return ret;
+}
+
 static void query_call_opened_listeners(query_t* q) {
     amxc_llist_iterate(it, &listeners) {
         listener_list_t* ll = amxc_container_of(it, listener_list_t, it);
@@ -216,6 +250,7 @@ static query_t* query_new(query_class_t* cl,
     q->class = cl;
     amxc_var_init(&q->args);
     amxc_var_copy(&q->args, args);
+    amxc_var_dump(&q->args, STDOUT_FILENO);
     amxc_var_init(&q->result);
     // Execute function to see if args are ok
     *status = amxd_object_invoke_function(intf, cl->function, args, &q->result);
@@ -261,6 +296,7 @@ query_t* query_open(const char* subscriber,
         int stat = 0;
         int ret = 0;
         stat = amxc_var_compare(&q->args, args, &ret);
+        SAH_TRACEZ_INFO(ME, "var compare, stat = %d, ret = %d", stat, ret);
         if(q->intf == intf && stat == 0 && ret == 0) {
             break;
         }
@@ -304,6 +340,7 @@ void query_close(const char* subscriber,
         int stat = 0;
         int ret = 0;
         stat = amxc_var_compare(&q->args, args, &ret);
+        SAH_TRACEZ_INFO(ME, "var compare, stat = %d, ret = %d", stat, ret);
         if(q->intf == intf && stat == 0 && ret == 0) {
             break;
         }

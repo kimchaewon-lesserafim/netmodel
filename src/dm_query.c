@@ -125,16 +125,20 @@ amxd_status_t _openQuery(amxd_object_t* object,
                          amxc_var_t* args,
                          amxc_var_t* ret) {
     amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t* sub_var = NULL;
+    amxc_var_t* cl_var = NULL;
     const char* sub = NULL;
     query_t* query = NULL;
     query_class_t* cl = NULL;
 
     amxc_var_dump(args, STDOUT_FILENO);
-
+    SAH_TRACEZ_INFO(ME, "type of args variable is %s", amxc_var_type_name_of(args));
     // Subscriber and function are mandatory -> checked by amx when calling fn...
-    sub = GET_CHAR(args, "subscriber");
+    sub_var = amxc_var_take_key(args, "subscriber");
+    cl_var = amxc_var_take_key(args, "class");
+    sub = amxc_var_constcast(cstring_t, sub_var);
     // Check if fn is whitelisted/supported -> find query class
-    cl = query_class_find(GET_CHAR(args, "class"));
+    cl = query_class_find(amxc_var_constcast(cstring_t, cl_var));
     if(cl == NULL) {
         SAH_TRACEZ_ERROR(ME, "Invalid query class");
         goto exit;
@@ -143,14 +147,13 @@ amxd_status_t _openQuery(amxd_object_t* object,
     query = query_open(sub, cl, object, args, &status);
     when_null(query, exit);
 
-    // Update datamodel
-    //status = query_update_dm(q, true);
-
     // Dm should have been updated by now
     amxc_var_set(uint32_t, ret, query_id(query));
     status = amxd_status_ok;
 
 exit:
+    amxc_var_delete(&sub_var);
+    amxc_var_delete(&cl_var);
     return status;
 }
 
