@@ -78,6 +78,7 @@ static amxd_status_t query_update_dm(query_t* q, query_op_t op) {
     amxd_status_t status = amxd_status_unknown_error;
     amxd_object_t* obj = NULL;
     amxd_object_t* instance = NULL;
+    char* str = NULL;
 
     amxd_trans_init(&trans);
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
@@ -88,15 +89,18 @@ static amxd_status_t query_update_dm(query_t* q, query_op_t op) {
     switch(op) {
         case QUERY_OPEN:
             amxd_trans_add_inst(&trans, query_id(q), NULL);
-            amxd_trans_set_value(cstring_t, &trans, "Description", "This is a query");
+            str = query_describe(q);
+            amxd_trans_set_value(cstring_t, &trans, "Description", str);
             break;
         case QUERY_ALTER:
             amxd_trans_select_object(&trans, instance);
-            amxd_trans_set_value(cstring_t, &trans, "Subscribers", "Subscribers updated");
+            str = amxc_set_to_string(query_subscribers(q));
+            amxd_trans_set_value(cstring_t, &trans, "Subscribers", str);
             break;
         case QUERY_TRIGGER:
             amxd_trans_select_object(&trans, instance);
-            amxd_trans_set_value(cstring_t, &trans, "ResultString", "This is a result");
+            str = amxc_var_dyncast(cstring_t, query_result(q));
+            amxd_trans_set_value(cstring_t, &trans, "ResultString", str);
             break;
         case QUERY_CLOSE:
             amxd_trans_del_inst(&trans, query_id(q), NULL);
@@ -105,6 +109,7 @@ static amxd_status_t query_update_dm(query_t* q, query_op_t op) {
 
     status = amxd_trans_apply(&trans, nm_get_dm());
     amxd_trans_clean(&trans);
+    free(str);
 
     return status;
 }

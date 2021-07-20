@@ -387,24 +387,39 @@ unsigned int query_id(query_t* q) {
     }
     return q->id;
 }
+// NeMo.Intf.103.hasFlag(flag="c", condition="()", traverse="down")
 
-char* query_describe(UNUSED query_t* q) {
-    /*
+char* query_describe(query_t* q) {
     if (q == NULL) {
         SAH_TRACEZ_ERROR(ME, "q is NULL");
         return NULL;
     }
-    char *args = q->class->info.args_describe ? q->class->info.args_describe(q->class, q->args) : NULL;
-    char *description = malloc(14 + strlen(intf_name(q->intf)) + strlen(q->class->info.name) + (args?strlen(args):0));
-    if (!description) {
-        SAH_TRACE_ERROR("nemo - malloc(%d) failed", 14 + strlen(intf_name(q->intf)) + strlen(q->class->info.name));
-        return NULL;
+
+    amxc_string_t description;
+    amxc_string_init(&description, 0);
+
+    // Object path
+    char * obj_path = amxd_object_get_path(q->intf, AMXD_OBJECT_NAMED);
+    amxc_string_append(&description, obj_path, strlen(obj_path));
+
+    // Function name
+    amxc_string_appendf(&description, ".%s", q->class->function);
+    const amxc_htable_t* args_ht = amxc_var_constcast(amxc_htable_t, &q->args);
+
+    // Function args
+    SAH_TRACEZ_INFO(ME, "first iterator = %p, last iterator = %p", amxc_htable_get_first(args_ht), amxc_htable_get_last(args_ht));
+    SAH_TRACEZ_INFO(ME, "htable size = %d, htable->table size = %d", amxc_htable_size(args_ht), amxc_array_size(&args_ht->table));
+
+    amxc_htable_iterate(it, args_ht) {
+        SAH_TRACEZ_INFO(ME, "Current iterator = %p", it);
+        const char* key = amxc_htable_it_get_key(it);
+        const char* value = GET_CHAR(&q->args, key);
+        amxc_string_append(&description, it == amxc_htable_get_first(args_ht) ? "(" : " ", 1);
+        amxc_string_appendf(&description, "%s=\"%s\"", key, value);
+        amxc_string_append(&description, it == amxc_htable_get_last(args_ht) ? ")" : ",", 1);
     }
-    sprintf(description, "NeMo.Intf.%s.%s(%s)", intf_name(q->intf), q->class->info.name, args?args:"");
-    free(args);
-    return description;
-    */
-    return NULL;
+
+    return (char*)amxc_string_get(&description, 0);
 }
 
 amxc_set_t* query_subscribers(query_t* q) {
