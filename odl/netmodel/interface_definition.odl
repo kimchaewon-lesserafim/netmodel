@@ -152,8 +152,8 @@
              * @version 1.0
              */
             void setFlag(%in %mandatory ssv_string flag,
-                         %in string condition,
-                         %in string traverse);
+                         %in string condition ="",
+                         %in string traverse = "this");
 
             /**
              * Clear a flag on all Intfs in the traverse tree.
@@ -163,8 +163,8 @@
              * @version 1.0
              */
             void clearFlag(%in %mandatory ssv_string flag,
-                           %in string condition,
-                           %in string traverse);
+                           %in string condition = "",
+                           %in string traverse = "this");
 
             /**
              * Evaluate a flag expression on the superset of all flags of all Intfs in the traverse tree.
@@ -174,8 +174,8 @@
              * @version 1.0
              */
             bool hasFlag(%in %mandatory ssv_string flag,
-                         %in string condition,
-                         %in string traverse);
+                         %in string condition = "",
+                         %in string traverse = "this");
         }
     }
 }

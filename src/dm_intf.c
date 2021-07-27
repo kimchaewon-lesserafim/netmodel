@@ -64,7 +64,7 @@
 #include <debug/sahtrace.h>
 
 #include "intf.h"
-#include "flags.h"
+#include "traverse.h"
 #include "dm_intf.h"
 
 #define ME "netmodel"
@@ -139,11 +139,26 @@ void _interface_added(UNUSED const char* const sig_name,
                       const amxc_var_t* const data,
                       UNUSED void* const priv) {
     const char* name = NULL;
+    intf_t* intf = NULL;
+    amxd_object_t* obj = NULL;
+    amxd_object_t* inst = NULL;
+
+    obj = amxd_dm_signal_get_object(nm_get_dm(), data);
+    when_null(obj, exit);
 
     name = GET_CHAR(data, "name");
     if(intf_find(name) == NULL) {
-        intf_create(name);
+        intf = intf_create(name);
     }
+    when_null(intf, exit);
+
+    inst = amxd_object_findf(obj, "%s", name);
+    when_null(inst, exit);
+
+    inst->priv = intf;
+
+exit:
+    return;
 }
 
 void _interface_removed(UNUSED const char* const sig_name,
@@ -218,14 +233,15 @@ static amxp_expr_status_t nm_custom_field_fetcher(amxp_expr_t* expr,
                                                   const char* path,
                                                   void* priv) {
     amxp_expr_status_t status = amxp_expr_status_unknown_error;
-    amxd_object_t* intf = (amxd_object_t*) priv;
+    amxd_object_t* intf_obj = (amxd_object_t*) priv;
+    intf_t* intf = (intf_t*) intf_obj->priv;
 
     if(path[0] == '.') {
         // Field is object path.
-        status = amxd_object_expr_get_field(expr, value, path, intf);
+        status = amxd_object_expr_get_field(expr, value, path, intf_obj);
     } else {
         // Field is flag.
-        amxc_var_set(bool, value, intf_has_flag(intf, path));
+        amxc_var_set(bool, value, amxc_set_has_flag(intf_flagset(intf), path));
         status = amxp_expr_status_ok;
     }
 
