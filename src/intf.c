@@ -72,6 +72,7 @@ struct _intf {
     char* name;
     amxc_llist_t llintfs;
     amxc_llist_t ulintfs;
+    amxc_set_t* flagset;
 };
 
 struct _intf_link {
@@ -107,6 +108,8 @@ intf_t* intf_create(const char* name) {
     intf->name = strdup(name);
     when_str_empty(intf->name, error);
 
+    amxc_set_new(&intf->flagset, false);
+
     amxc_llist_append(&intfs, &intf->it);
     return intf;
 
@@ -139,6 +142,7 @@ void intf_destroy(intf_t* intf) {
         }
     }
 
+    amxc_set_delete(&intf->flagset);
     amxc_llist_it_take(&intf->it);
     free(intf->name);
     free(intf);
@@ -177,6 +181,14 @@ const char* intf_name(intf_t* intf) {
         return NULL;
     }
     return intf->name;
+}
+
+amxc_set_t* intf_flagset(intf_t* intf) {
+    if(intf == NULL) {
+        SAH_TRACEZ_ERROR(ME, "intf is NULL");
+        return NULL;
+    }
+    return intf->flagset;
 }
 
 intf_link_t* intf_llintfs(intf_t* intf) {
@@ -234,7 +246,7 @@ static void intf_link_notify(intf_t* ulintf, intf_t* llintf, bool value) {
     amxc_llist_it_t*(* start)(const amxc_llist_t* list) = value ? amxc_llist_get_first : amxc_llist_get_last;
     amxc_llist_it_t*(* step)(const amxc_llist_it_t* it) = value ? amxc_llist_it_get_next : amxc_llist_it_get_previous;
 
-    for(l = (linklistener_t*) start(&linklisteners); l; l = lnext) {
+    for(l = amxc_container_of(start(&linklisteners), linklistener_t, it); l; l = lnext) {
         lnext = amxc_container_of(step(&l->it), linklistener_t, it);
         if(l->ulintf && (l->ulintf != ulintf)) {
             continue;

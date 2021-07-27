@@ -57,21 +57,18 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#ifndef __NETMODEL_FLAGS_H__
-#define __NETMODEL_FLAGS_H__
 
-#include <stdbool.h>
+#include <stdlib.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <cmocka.h>
 
-#include "netmodel.h"
-#include "dm_netmodel.h"
+#include "test_netmodel_flag.h"
 
-amxd_status_t intf_set_flag(amxd_object_t* intf,
-                            const char* flag);
-
-amxd_status_t intf_clear_flag(amxd_object_t* intf,
-                              const char* flag);
-
-bool intf_has_flag(amxd_object_t* intf,
-                   const char* flag);
-
-#endif
+int main(void) {
+    const struct CMUnitTest tests[] = {
+        cmocka_unit_test_setup_teardown(test_single_flag, test_flag_setup, test_flag_teardown),
+        cmocka_unit_test_setup_teardown(test_multiple_flags, test_flag_setup, test_flag_teardown),
+    };
+    return cmocka_run_group_tests(tests, NULL, NULL);
+}
