@@ -138,7 +138,7 @@ exit:
     return ret;
 }
 
-static void query_call_opened_listeners(query_t* q) {
+static void query_notify_opened(query_t* q) {
     amxc_llist_iterate(it, &listeners) {
         listener_list_t* ll = amxc_container_of(it, listener_list_t, it);
         if(ll->listener->opened != NULL) {
@@ -147,7 +147,7 @@ static void query_call_opened_listeners(query_t* q) {
     }
 }
 
-static void query_call_closed_listeners(query_t* q) {
+static void query_notify_closed(query_t* q) {
     amxc_llist_iterate(it, &listeners) {
         listener_list_t* ll = amxc_container_of(it, listener_list_t, it);
         if(ll->listener->closed != NULL) {
@@ -156,7 +156,7 @@ static void query_call_closed_listeners(query_t* q) {
     }
 }
 
-static void query_call_altered_listeners(query_t* q) {
+static void query_notify_altered(query_t* q) {
     amxc_llist_iterate(it, &listeners) {
         listener_list_t* ll = amxc_container_of(it, listener_list_t, it);
         if(ll->listener->altered != NULL) {
@@ -165,7 +165,7 @@ static void query_call_altered_listeners(query_t* q) {
     }
 }
 
-static void query_call_triggered_listeners(query_t* q) {
+static void query_notify_triggered(query_t* q) {
     amxc_llist_iterate(it, &listeners) {
         listener_list_t* ll = amxc_container_of(it, listener_list_t, it);
         if(ll->listener->triggered != NULL) {
@@ -310,13 +310,13 @@ query_t* query_open(const char* subscriber,
     if(q == NULL) {
         q = query_new(cl, intf, args, status);
         when_null(q, exit);
-        query_call_opened_listeners(q);
-        query_call_triggered_listeners(q);
+        query_notify_opened(q);
+        query_notify_triggered(q);
     }
 
     // Add subscriber to flagset
     amxc_set_add_flag(q->subscribers, subscriber);
-    query_call_altered_listeners(q);
+    query_notify_altered(q);
 
 exit:
     return q;
@@ -353,10 +353,10 @@ void query_close(const char* subscriber,
 
     // remove this subscriber from the query
     amxc_set_remove_flag(q->subscribers, subscriber);
-    query_call_altered_listeners(q);
+    query_notify_altered(q);
     // if no subscribers left -> remove query
     if(amxc_set_get_count(q->subscribers, NULL) == 0) {
-        query_call_closed_listeners(q);
+        query_notify_closed(q);
         query_destroy(q);
     }
 
@@ -387,7 +387,6 @@ unsigned int query_id(query_t* q) {
     }
     return q->id;
 }
-// NeMo.Intf.103.hasFlag(flag="c", condition="()", traverse="down")
 
 char* query_describe(query_t* q) {
     if (q == NULL) {
@@ -398,26 +397,24 @@ char* query_describe(query_t* q) {
     amxc_string_t description;
     amxc_string_init(&description, 0);
 
-    // Object path
-    char * obj_path = amxd_object_get_path(q->intf, AMXD_OBJECT_NAMED);
+    char* obj_path = amxd_object_get_path(q->intf, AMXD_OBJECT_NAMED);
     amxc_string_append(&description, obj_path, strlen(obj_path));
+    free(obj_path);
 
-    // Function name
     amxc_string_appendf(&description, ".%s", q->class->function);
     const amxc_htable_t* args_ht = amxc_var_constcast(amxc_htable_t, &q->args);
 
-    // Function args
-    SAH_TRACEZ_INFO(ME, "first iterator = %p, last iterator = %p", amxc_htable_get_first(args_ht), amxc_htable_get_last(args_ht));
-    SAH_TRACEZ_INFO(ME, "htable size = %d, htable->table size = %d", amxc_htable_size(args_ht), amxc_array_size(&args_ht->table));
-
-    amxc_htable_iterate(it, args_ht) {
-        SAH_TRACEZ_INFO(ME, "Current iterator = %p", it);
-        const char* key = amxc_htable_it_get_key(it);
+    amxc_array_t* keys = amxc_htable_get_sorted_keys(args_ht);
+    size_t size = amxc_array_size(keys);
+    for(unsigned int i = 0; i < size; i++) {
+        const char* key = (const char*)amxc_array_get_data_at(keys, i);
         const char* value = GET_CHAR(&q->args, key);
-        amxc_string_append(&description, it == amxc_htable_get_first(args_ht) ? "(" : " ", 1);
+
+        amxc_string_append(&description, i == 0 ? "(" : " ", 1);
         amxc_string_appendf(&description, "%s=\"%s\"", key, value);
-        amxc_string_append(&description, it == amxc_htable_get_last(args_ht) ? ")" : ",", 1);
+        amxc_string_append(&description, i == (size - 1) ? ")" : ",", 1);
     }
+    amxc_array_delete(&keys, NULL);
 
     return (char*)amxc_string_get(&description, 0);
 }
@@ -462,36 +459,32 @@ query_class_t* query_class(query_t* q) {
     return q->class;
 }
 
-void query_invalidate(UNUSED query_t* q) {
-    /*
-    variant_t result;
-    int diff = 1;
-    variant_initialize(&result, q->class->info.type);
+void query_invalidate(query_t* q) {
+    amxc_var_t result;
+    amxc_var_t args;
+    amxd_status_t status = amxd_status_unknown_error;
+    int ret = 0;
 
-    if (q->class->info.run)
-        q->class->info.run(q, &result);
+    amxc_var_init(&result);
+    amxc_var_init(&args);
 
-    if (!variant_compare(&result, &q->result, &diff))
-        diff = 1;
-
-    if (diff) {
-        variant_cleanup(&q->result);
-        variant_copy(&q->result, &result);
-        amxc_llist_it_t *it;
-        listener_list_t *l;
-        for (it = llist_first(&q->listeners); it; it = llist_iterator_next(it)) {
-            l = (listener_list_t *)it;
-            if (l->listener.trigger)
-                l->listener.trigger(q, l->userdata);
-        }
-        for (it = llist_first(&listeners); it; it = llist_iterator_next(it)) {
-            l = (listener_list_t *)it;
-            if (l->listener.trigger)
-                l->listener.trigger(q, l->userdata);
-        }
+    // Invoking the function takes the arguments from the args variable, make a copy
+    amxc_var_copy(&args, &q->args);
+    status = amxd_object_invoke_function(q->intf, q->class->function, &args, &result);
+    if (status != amxd_status_ok) {
+        SAH_TRACEZ_ERROR(ME, "Failed to execute query function %s, return value: %d", q->class->function, status);
+        goto exit;
     }
-    variant_cleanup(&result);
-    */
+
+    if(amxc_var_compare(&result, &q->result, &ret) == 0 && ret != 0) {
+        amxc_var_clean(&q->result);
+        amxc_var_copy(&q->result, &result);
+        query_notify_triggered(q);
+    }
+
+exit:
+    amxc_var_clean(&result);
+    amxc_var_clean(&args);
 }
 
 void query_add_listener(query_listener_t* l, void* userdata) {

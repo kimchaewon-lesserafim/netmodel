@@ -121,6 +121,8 @@ static void intf_link_handler(intf_t* ulintf, intf_t* llintf, bool value, UNUSED
         SAH_TRACEZ_ERROR(ME, "Failed to update upper/lower layer interfaces");
     }
 
+    update_queries(REASON_LINK);
+
     amxd_trans_clean(&trans);
 }
 
@@ -156,6 +158,8 @@ void _interface_added(UNUSED const char* const sig_name,
     when_null(inst, exit);
 
     inst->priv = intf;
+
+    update_queries(REASON_INTF);
 
 exit:
     return;
@@ -253,10 +257,12 @@ static bool nm_intf_matches(amxd_object_t* intf,
     return amxp_expr_evaluate(expression, nm_custom_field_fetcher, intf, NULL);
 }
 
-void _intf_update_mib(UNUSED const char* const sig_name,
-                      const amxc_var_t* const data,
-                      UNUSED void* const priv) {
+void _intf_flags_changed(UNUSED const char* const sig_name,
+                         const amxc_var_t* const data,
+                         UNUSED void* const priv) {
 
     amxd_object_t* object = amxd_dm_signal_get_object(nm_get_dm(), data);
     amxo_parser_apply_mibs(nm_get_parser(), object, nm_intf_matches);
+
+    update_queries(REASON_FLAG);
 }

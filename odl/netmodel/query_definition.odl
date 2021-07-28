@@ -65,6 +65,7 @@
          * @version 1.0
          */
         %read-only object Query[] {
+            on action destroy call query_removed;
             /**
              * Human readable description of the query, has no functional meaning.
              * @version 1.0

@@ -108,6 +108,12 @@ static amxd_status_t query_update_dm(query_t* q, query_op_t op) {
     }
 
     status = amxd_trans_apply(&trans, nm_get_dm());
+    if(op == QUERY_OPEN) {
+        instance = amxd_object_findf(obj, "%d", query_id(q));
+        if (instance != NULL) {
+            instance->priv = q;
+        }
+    }
     amxd_trans_clean(&trans);
     free(str);
 
@@ -151,8 +157,40 @@ void init_queries(void) {
 }
 
 void cleanup_queries(void) {
-    query_del_listener(&query_listener, NULL);
+    query_class_t* cl = query_class_first();
 
+    query_del_listener(&query_listener, NULL);
+    while(cl != NULL) {
+        query_class_t* c = cl;
+        cl = query_class_next(cl);
+        query_class_unregister(c);
+    }
+}
+
+void update_queries(enum query_update_reason reason) {
+    SAH_TRACEZ_INFO(ME, "Retriggering queries, reason: %d", reason);
+    query_class_t *cl = NULL;
+    for(cl = query_class_first(); cl != NULL; cl = query_class_next(cl)) {
+        query_t* q = NULL;
+        for(q = query_first(cl); q != NULL; q = query_next(q)) {
+            /*
+            const char* traverse = GET_ARG(&q->args, "traverse");
+            const char* cond = GET_ARG(&q->args, "condition");
+            switch(reason) {
+                case LINK:
+                    break;
+                case FLAG:
+                    const char* fl = GET_ARG(&q->args, "flag");
+                    break;
+                case INTF:
+                    break;
+            }*/
+            query_invalidate(q);
+            // link -> traverse != this || all, or traverse not set (default = down)
+            // flag -> if query args contain this flag, or condition args contain this flag, or if flag == up && query is isUP
+            // intf -> if traverse == all
+        }
+    }
 }
 
 amxd_status_t _openQuery(amxd_object_t* object,
@@ -166,23 +204,20 @@ amxd_status_t _openQuery(amxd_object_t* object,
     query_t* query = NULL;
     query_class_t* cl = NULL;
 
-    amxc_var_dump(args, STDOUT_FILENO);
-    SAH_TRACEZ_INFO(ME, "type of args variable is %s", amxc_var_type_name_of(args));
-    // Subscriber and function are mandatory -> checked by amx when calling fn...
+    // Subscriber & class should not be passed to the query function args
+    // so we take them out of the args variant
     sub_var = amxc_var_take_key(args, "subscriber");
-    cl_var = amxc_var_take_key(args, "class");
     sub = amxc_var_constcast(cstring_t, sub_var);
-    // Check if fn is whitelisted/supported -> find query class
+
+    cl_var = amxc_var_take_key(args, "class");
     cl = query_class_find(amxc_var_constcast(cstring_t, cl_var));
     if(cl == NULL) {
         SAH_TRACEZ_ERROR(ME, "Invalid query class");
         goto exit;
     }
-    // Open query
     query = query_open(sub, cl, object, args, &status);
     when_null(query, exit);
 
-    // Dm should have been updated by now
     amxc_var_set(uint32_t, ret, query_id(query));
     status = amxd_status_ok;
 
@@ -204,16 +239,16 @@ amxd_status_t _closeQuery(UNUSED amxd_object_t* object,
 
     amxc_var_dump(args, STDOUT_FILENO);
 
+    // Subscriber & class should not be passed to the query function args
+    // so we take them out of the args variant
     sub_var = amxc_var_take_key(args, "subscriber");
     cl_var = amxc_var_take_key(args, "class");
     sub = amxc_var_constcast(cstring_t, sub_var);
-    // Check if fn is whitelisted/supported -> find query class
     cl = query_class_find(amxc_var_constcast(cstring_t, cl_var));
     if(cl == NULL) {
         SAH_TRACEZ_ERROR(ME, "Invalid query class");
         goto exit;
     }
-    // query_close
     query_close(sub, cl, object, args);
 
     status = amxd_status_ok;
@@ -222,4 +257,30 @@ exit:
     amxc_var_delete(&sub_var);
     amxc_var_delete(&cl_var);
     return status;
+}
+
+amxd_status_t _query_removed(amxd_object_t *object,
+                             UNUSED amxd_param_t *param,
+                             UNUSED amxd_action_t reason,
+                             UNUSED const amxc_var_t * const args,
+                             UNUSED amxc_var_t * const retval,
+                             UNUSED void *priv) {
+    // Query will be removed
+    // add trace to check when exactly this will be called, on instance removal or on template object removal
+    amxd_object_type_t type = amxd_object_get_type(object);
+    char* obj_path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED);
+    SAH_TRACEZ_INFO(ME, "Calling query removed action fn, object name = %s, object type = %d", obj_path, type);
+    free(obj_path);
+
+    // Check if object is template or instance
+    // if template -> do nothing or remove all queries? -> do nothing, we will get calls for each instance object
+    // if instance -> remove internal query structure
+    if(amxd_object_get_type(object) == amxd_object_instance) {
+        query_t*q = (query_t*)object->priv;
+        if(q != NULL) {
+            query_destroy(q);
+        }
+    }
+
+    return amxd_status_ok;
 }

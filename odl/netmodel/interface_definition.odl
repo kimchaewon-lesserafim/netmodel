@@ -199,7 +199,7 @@
     on event "dm:instance-removed" call llintf_removed
         filter 'path matches "NetModel\.Intf\.[0-9]+\.LLIntf\.$"';
 
-    on event "dm:object-changed" call intf_update_mib
+    on event "dm:object-changed" call intf_flags_changed
         filter 'path matches "NetModel\.Intf\.*" &&
                 contains("parameters.Flags")';
 }
