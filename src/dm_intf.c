@@ -127,6 +127,7 @@ static void intf_link_handler(intf_t* ulintf, intf_t* llintf, bool value, UNUSED
 }
 
 void init_intf(void) {
+    intf_init_interfaces();
     intf_add_linklistener(NULL, NULL, intf_link_handler, NULL, true);
 }
 

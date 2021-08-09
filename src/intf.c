@@ -394,3 +394,47 @@ void intf_del_linklistener(intf_t* ulintf, intf_t* llintf, intf_linklistener l, 
 error:
     return;
 }
+
+void intf_init_interfaces(void) {
+    amxb_bus_ctx_t* ctx = NULL;
+    amxc_var_t data;
+
+    amxc_var_init(&data);
+
+    ctx = amxb_be_who_has("IP.Interface.");
+
+    when_null_trace(ctx, WARNING, "ctx not known, no subscription created", exit);
+
+    amxb_get(ctx, "IP.Interface.*", 0, &data, 1);
+
+    amxc_var_dump(&data, STDOUT_FILENO);
+
+    amxc_var_for_each(var, GETI_ARG(&data, 0)) {
+        amxc_var_dump(var, STDOUT_FILENO);
+        amxd_trans_t transaction;
+        amxd_status_t ret = amxd_status_ok;
+        const char *intf = GETP_CHAR(var, "Alias");
+        const char *status = GETP_CHAR(var, "Status");
+
+        amxd_trans_init(&transaction);
+        amxd_trans_set_attr(&transaction, amxd_tattr_change_ro, true);
+        amxd_trans_set_attr(&transaction, amxd_tattr_change_priv, true);
+
+        amxd_trans_select_pathf(&transaction, "NetModel.Intf.");
+        amxd_trans_add_inst(&transaction, 0, intf);
+
+        amxd_trans_set_value(cstring_t, &transaction, "Name", intf);
+        amxd_trans_set_value(bool, &transaction, "Status", (strncmp("Up", status, strlen("Up")) == 0));
+
+        ret = amxd_trans_apply(&transaction, nm_get_dm());
+        if(ret != amxd_status_ok) {
+            SAH_TRACEZ_INFO(ME, "Transaction expected amxd_status_ok, but got %d", ret);
+        }
+
+        amxd_trans_clean(&transaction);
+    }
+exit:
+    amxc_var_clean(&data);
+    return;
+
+}

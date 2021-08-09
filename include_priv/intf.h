@@ -266,4 +266,6 @@ void intf_del_linklistener(intf_t* ulintf, intf_t* llintf, intf_linklistener l, 
    @}
  */
 
+void intf_init_interfaces(void);
+
 #endif

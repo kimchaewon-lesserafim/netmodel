@@ -83,6 +83,8 @@ extern "C"
 #include <amxo/amxo_save.h>
 #include <amxo/amxo_mibs.h>
 
+#define when_null_trace(x, level, m, r) if(x == NULL) {SAH_TRACEZ_ ## level(ME, "%s", m); goto r; }
+
 typedef struct {
     amxd_dm_t* dm;
     amxo_parser_t* parser;
