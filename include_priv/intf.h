@@ -74,6 +74,13 @@
 typedef struct _intf intf_t;           /**< @brief Internal data type used to reference an Intf. */
 typedef struct _intf_link intf_link_t; /**< @brief Handle for iterating over LLIntf/ULIntf dependencies. */
 
+struct _intf {
+    amxc_llist_it_t it;
+    char* name;
+    amxc_llist_t llintfs;
+    amxc_llist_t ulintfs;
+    amxc_set_t* flagset;
+};
 
 /**
    @brief
@@ -267,5 +274,6 @@ void intf_del_linklistener(intf_t* ulintf, intf_t* llintf, intf_linklistener l, 
  */
 
 void intf_init_interfaces(void);
+bool intf_is_up(const char* intf);
 
 #endif

@@ -267,3 +267,24 @@ void _intf_flags_changed(UNUSED const char* const sig_name,
 
     update_queries(REASON_FLAG);
 }
+
+amxd_status_t _isUp(UNUSED amxd_object_t* object,
+                       UNUSED amxd_function_t* func,
+                       UNUSED amxc_var_t* args,
+                       amxc_var_t* ret) {
+
+    amxp_expr_status_t status = amxp_expr_status_unknown_error;
+    intf_t* intf = NULL;
+
+    status = amxd_status_ok;
+
+    intf = (intf_t*) object->priv;
+    if(intf == NULL) {
+        SAH_TRACEZ_ERROR(ME, "failed to get interface");
+        status = amxd_status_parameter_not_found;
+        goto exit;
+    }
+    amxc_var_set(bool, ret, intf_is_up(intf->name));
+exit:
+    return status;
+}

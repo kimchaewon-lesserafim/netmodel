@@ -98,6 +98,11 @@ amxd_status_t _hasFlag(amxd_object_t* object,
                        amxc_var_t* args,
                        amxc_var_t* ret);
 
+amxd_status_t _isUp(amxd_object_t* object,
+                       amxd_function_t* func,
+                       amxc_var_t* args,
+                       amxc_var_t* ret);
+
 amxd_status_t _openQuery(amxd_object_t* object,
                          amxd_function_t* func,
                          amxc_var_t* args,

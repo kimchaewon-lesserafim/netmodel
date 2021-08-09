@@ -176,6 +176,10 @@
             bool hasFlag(%in %mandatory ssv_string flag,
                          %in string condition = "",
                          %in string traverse = "this");
+            
+            bool isUp(%in ssv_string flag,
+                      %in string condition = "",
+                      %in string traverse = "this");
         }
     }
 }

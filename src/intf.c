@@ -67,13 +67,6 @@
 
 #define ME "netmodel"
 
-struct _intf {
-    amxc_llist_it_t it;
-    char* name;
-    amxc_llist_t llintfs;
-    amxc_llist_t ulintfs;
-    amxc_set_t* flagset;
-};
 
 struct _intf_link {
     amxc_llist_it_t it;
@@ -437,4 +430,27 @@ exit:
     amxc_var_clean(&data);
     return;
 
+}
+
+bool intf_is_up(const char* intf) {
+    bool ret = false;
+    amxb_bus_ctx_t* ctx = NULL;
+    amxc_var_t data;
+    char rel_path[100];
+
+
+    amxc_var_init(&data);
+    memset(rel_path, 0, 100);
+
+    ctx = amxb_be_who_has("IP.Interface.");
+
+    when_null_trace(ctx, WARNING, "ctx not known, no subscription created", exit);
+    snprintf(rel_path, sizeof(rel_path), "NetModel.Intf.[Name==\"%s\"].Status", intf);
+
+    amxb_get(ctx, rel_path, 0, &data, 1);
+
+    ret = GETP_BOOL(GETI_ARG(GETI_ARG(&data, 0), 0), "Status");
+exit:
+
+    return ret;
 }
