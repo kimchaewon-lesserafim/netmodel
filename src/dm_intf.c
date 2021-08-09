@@ -268,15 +268,23 @@ void _intf_flags_changed(UNUSED const char* const sig_name,
     update_queries(REASON_FLAG);
 }
 
-amxd_status_t _isUp(UNUSED amxd_object_t* object,
-                       UNUSED amxd_function_t* func,
-                       UNUSED amxc_var_t* args,
-                       amxc_var_t* ret) {
+void _intf_status_changed(UNUSED const char* const sig_name,
+                         const amxc_var_t* const data,
+                         UNUSED void* const priv) {
+
+    amxd_object_t* object = amxd_dm_signal_get_object(nm_get_dm(), data);
+    amxo_parser_apply_mibs(nm_get_parser(), object, nm_intf_matches);
+
+    update_queries(REASON_INTF);
+}
+
+amxd_status_t _isUp(amxd_object_t* object,
+                    UNUSED amxd_function_t* func,
+                    UNUSED amxc_var_t* args,
+                    amxc_var_t* ret) {
 
     amxp_expr_status_t status = amxp_expr_status_unknown_error;
     intf_t* intf = NULL;
-
-    status = amxd_status_ok;
 
     intf = (intf_t*) object->priv;
     if(intf == NULL) {
@@ -285,6 +293,8 @@ amxd_status_t _isUp(UNUSED amxd_object_t* object,
         goto exit;
     }
     amxc_var_set(bool, ret, intf_is_up(intf->name));
+
+    status = amxd_status_ok;
 exit:
     return status;
 }

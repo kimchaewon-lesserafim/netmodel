@@ -154,6 +154,7 @@ static query_listener_t query_listener = {
 void init_queries(void) {
     query_add_listener(&query_listener, NULL);
     query_class_register("hasFlag");
+    query_class_register("isUp");
 }
 
 void cleanup_queries(void) {

@@ -206,4 +206,7 @@
     on event "dm:object-changed" call intf_flags_changed
         filter 'path matches "NetModel\.Intf\.*" &&
                 contains("parameters.Flags")';
+    on event "dm:object-changed" call intf_status_changed
+        filter 'path matches "NetModel\.Intf\.*" &&
+                contains("parameters.Status")';
 }
