@@ -248,7 +248,7 @@ query_t* query_next(query_t* q);
 Get the ID of a query.
 
 @details
-This equals the key of the corresponding NeMo.Intf.{i}.Query.{j} instance.
+This equals the key of the corresponding NetModel.Intf.{i}.Query.{j} instance.
 
 @param q The query to get the ID of.
 @return The non-zero query ID.
@@ -262,7 +262,7 @@ Get a human readable description of the query.
 @param q The query to get a description of.
 @return A human readable description of the query, allocated on the heap. It should be released by the caller with free().
         The returned string looks like a pcb_cli command in dot-separated key path notation, e.g.
-        NeMo.Intf.x.isUp(flag=y, traverse=down).
+        NetModel.Intf.x.isUp(flag=y, traverse=down).
 */
 char* query_describe(query_t* q);
 
@@ -320,7 +320,7 @@ Trigger the recalculation of a query.
 Queries are never recalculated automatically by the generic query management component. The triggering of queries completely relies
 on this function getting called from within the query class implementation every time a query result potentially changed. Notice
 that queries should be invalidated as little as possible to minimize the CPU time consumption (query recalculations contribute
-significantly to the total amount of NeMo's CPU time consumption), ideally only when the query result has changed for sure, but
+significantly to the total amount of NetModel's CPU time consumption), ideally only when the query result has changed for sure, but
 certainly not less than that. False positives (recalculating the query result while it hasn't changed) cause less optimal
 performance, but false negatives (not recalculating the query result while it changed) break the query mechanism severely.
 
