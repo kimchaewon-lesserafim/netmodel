@@ -259,6 +259,25 @@ exit:
     amxc_var_delete(&cl_var);
     return status;
 }
+amxd_status_t _getResult(amxd_object_t* object,
+                          UNUSED amxd_function_t* func,
+                          UNUSED amxc_var_t* args,
+                          UNUSED amxc_var_t* ret) {
+    amxd_status_t status = amxd_status_unknown_error;
+    char* query_result = amxd_object_get_value(cstring_t, object, "ResultString", NULL);
+    if (!query_result) {
+        SAH_TRACEZ_WARNING(ME, "Could not get ResultString");
+        goto exit;
+    }
+
+    amxc_var_set(cstring_t, ret, query_result);
+
+    free(query_result);
+    status = amxd_status_ok;
+
+exit:
+    return status;
+}
 
 amxd_status_t _query_removed(amxd_object_t *object,
                              UNUSED amxd_param_t *param,

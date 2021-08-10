@@ -83,6 +83,8 @@
              * @version 1.0
              */
             %read-only string ResultString;
+
+            void getResult();
         }
 
         uint32 openQuery(%in %mandatory string subscriber,
