@@ -80,9 +80,9 @@
     // SAHTRACE
     sahtrace = {
         type = "syslog",
-        level = 500
+        level = 200
     };
-    trace-zones = ["netmodel"];
+    trace-zones = {netmodel = 200};
 }
 
 #include "mod_sahtrace.odl";

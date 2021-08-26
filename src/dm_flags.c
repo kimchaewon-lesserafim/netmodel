@@ -88,6 +88,7 @@ static void flag_update_dm_intf(intf_t* intf) {
     amxd_trans_t trans;
 
     amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
 
     obj = amxd_dm_findf(nm_get_dm(), "NetModel.Intf.%s.", intf_name(intf));
     if(obj == NULL) {
