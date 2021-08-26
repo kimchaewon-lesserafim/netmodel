@@ -91,6 +91,7 @@ static void nm_init(amxd_dm_t* dm,
     amxo_parser_scan_mib_dir(parser, nm_get_default_mib_dir());
 
     init_intf();
+    init_queries();
 }
 
 static void nm_exit(UNUSED amxd_dm_t* dm,
@@ -99,6 +100,7 @@ static void nm_exit(UNUSED amxd_dm_t* dm,
     app.parser = NULL;
 
     cleanup_intf();
+    cleanup_queries();
 
     SAH_TRACEZ_INFO(ME, "stopped");
 }
