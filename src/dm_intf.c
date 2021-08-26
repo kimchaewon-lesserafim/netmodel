@@ -121,6 +121,8 @@ static void intf_link_handler(intf_t* ulintf, intf_t* llintf, bool value, UNUSED
         SAH_TRACEZ_ERROR(ME, "Failed to update upper/lower layer interfaces");
     }
 
+    update_queries(NULL, REASON_LINK);
+
     amxd_trans_clean(&trans);
 }
 
@@ -157,6 +159,8 @@ void _interface_added(UNUSED const char* const sig_name,
 
     inst->priv = intf;
 
+    update_queries(NULL, REASON_INTF);
+
 exit:
     return;
 }
@@ -172,6 +176,8 @@ void _interface_removed(UNUSED const char* const sig_name,
     if(intf != NULL) {
         intf_destroy(intf);
     }
+
+    update_queries(NULL, REASON_INTF);
 }
 
 static void ul_ll_updated(const amxc_var_t* data,
@@ -253,10 +259,34 @@ static bool nm_intf_matches(amxd_object_t* intf,
     return amxp_expr_evaluate(expression, nm_custom_field_fetcher, intf, NULL);
 }
 
-void _intf_update_mib(UNUSED const char* const sig_name,
-                      const amxc_var_t* const data,
-                      UNUSED void* const priv) {
-
+void _intf_flags_changed(UNUSED const char* const sig_name,
+                         const amxc_var_t* const data,
+                         UNUSED void* const priv) {
+    amxc_set_t from;
+    amxc_set_t to;
+    amxc_set_t* base = NULL;
+    amxc_set_t* operand = NULL;
     amxd_object_t* object = amxd_dm_signal_get_object(nm_get_dm(), data);
+
+    // Update mibs
     amxo_parser_apply_mibs(nm_get_parser(), object, nm_intf_matches);
+
+    // Get the difference between to and from
+    amxc_set_init(&from, false);
+    amxc_set_init(&to, false);
+    amxc_set_parse(&from, GETP_CHAR(data, "parameters.Flags.from"));
+    amxc_set_parse(&to, GETP_CHAR(data, "parameters.Flags.to"));
+    if(amxc_set_get_count(&from, NULL) > amxc_set_get_count(&to, NULL)) {
+        base = &from;
+        operand = &to;
+    } else {
+        base = &to;
+        operand = &from;
+    }
+    amxc_set_subtract(base, operand);
+
+    update_queries(base, REASON_FLAG);
+
+    amxc_set_clean(&to);
+    amxc_set_clean(&from);
 }

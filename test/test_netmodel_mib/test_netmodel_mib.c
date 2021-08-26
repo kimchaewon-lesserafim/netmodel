@@ -115,7 +115,7 @@ int test_mib_setup(UNUSED void** state) {
     amxo_resolver_ftab_add(&parser, "linkIntfs", AMXO_FUNC(_linkIntfs));
     amxo_resolver_ftab_add(&parser, "unlinkIntfs", AMXO_FUNC(_unlinkIntfs));
     amxo_resolver_ftab_add(&parser, "scanMibDir", AMXO_FUNC(_scanMibDir));
-    amxo_resolver_ftab_add(&parser, "intf_update_mib", AMXO_FUNC(_intf_update_mib));
+    amxo_resolver_ftab_add(&parser, "intf_flags_changed", AMXO_FUNC(_intf_flags_changed));
     amxo_resolver_ftab_add(&parser, "setFlag", AMXO_FUNC(_setFlag));
     amxo_resolver_ftab_add(&parser, "clearFlag", AMXO_FUNC(_clearFlag));
     amxo_resolver_ftab_add(&parser, "hasFlag", AMXO_FUNC(_hasFlag));

@@ -65,6 +65,7 @@
          * @version 1.0
          */
         %read-only object Query[] {
+            on action destroy call query_removed;
             /**
              * Human readable description of the query, has no functional meaning.
              * @version 1.0
@@ -82,6 +83,34 @@
              * @version 1.0
              */
             %read-only string ResultString;
+
+            /**
+             * Return the cached query result as a variant.
+             * The exact type of the variant depends on the return type of the query function.
+             * @return A variant containing the current query result.
+             * @version 1.0
+             */
+            variant getResult();
         }
+
+        /*
+         * Open a query to get the result of a query function and get notified when the result changes.
+         * @param subscriber An arbitrary subscriber name.
+         * @param class The name of the query function.
+         * @param ... The remainder of the argument list contains the arguments for the query function.
+         * @return A non-zero query ID. This ID is the index of the query object that contains the query result and which can be subscriber for.
+         * @version 1.0
+         */
+        uint32 openQuery(%in %mandatory string subscriber,
+                         %in %mandatory string class);
+        /*
+         * Close a previously opened query. The argument list must match the openQuery() call.
+         * @param subscriber An arbitrary subscriber name.
+         * @param class The name of the query function.
+         * @param ... The remainder of the argument list contains the arguments for the query function.
+         * @version 1.0
+         */
+        void closeQuery(%in %mandatory string subscriber,
+                        %in %mandatory string class);
     }
 }
