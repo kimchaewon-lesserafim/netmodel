@@ -113,3 +113,54 @@ bool arg_get_traverse(traverse_mode_t* mode,
 
     return true;
 }
+
+bool arg_get_intf(intf_t** intf,
+                  const amxc_var_t* args,
+                  const char* name,
+                  amxd_status_t* status) {
+    intf_t* target = intf_find(GET_CHAR(args, name));
+    if(target == NULL) {
+        SAH_TRACEZ_ERROR(ME, "Failed to parse intf arg \"%s\"", name);
+        if(status != NULL) {
+            *status = amxd_status_invalid_arg;
+        }
+        return false;
+    }
+    *intf = target;
+
+    return true;
+}
+
+bool arg_get_string(const char** target,
+                    const amxc_var_t* args,
+                    const char* name,
+                    amxd_status_t* status) {
+    const char* str = GET_CHAR(args, name);
+    if(str == NULL) {
+        SAH_TRACEZ_ERROR(ME, "Failed to parse char arg \"%s\"", name);
+        if(status != NULL) {
+            *status = amxd_status_invalid_arg;
+        }
+        return false;
+    }
+    *target = str;
+
+    return true;
+}
+
+bool arg_get_var(amxc_var_t* target,
+                 const amxc_var_t* args,
+                 const char* name,
+                 amxd_status_t* status) {
+    amxc_var_t* var = GET_ARG(args, name);
+    if(var == NULL) {
+        SAH_TRACEZ_ERROR(ME, "Failed to parse variant arg \"%s\"", name);
+        if(status != NULL) {
+            *status = amxd_status_invalid_arg;
+        }
+        return false;
+    }
+    amxc_var_copy(target, var);
+
+    return true;
+}

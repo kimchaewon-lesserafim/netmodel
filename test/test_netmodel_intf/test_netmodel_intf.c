@@ -76,20 +76,13 @@
 #include "dm_intf.h"
 
 #include "test_netmodel_intf.h"
+#include "test_utility.h"
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;
 static const char* odl_defs = "../../odl/netmodel_definition.odl";
 
 static const int nr_of_intfs = 2;
-
-static void handle_events(void) {
-    printf("Handling events ");
-    while(amxp_signal_read() == 0) {
-        printf(".");
-    }
-    printf("\n");
-}
 
 int test_intf_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
@@ -98,21 +91,11 @@ int test_intf_setup(UNUSED void** state) {
     int i = 0;
     char name[64];
 
-    assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
-    assert_int_equal(amxo_parser_init(&parser), 0);
     assert_int_equal(amxd_trans_init(&trans), 0);
 
+    test_init_dm(&dm, &parser);
     root_obj = amxd_dm_get_root(&dm);
     assert_non_null(root_obj);
-
-    amxo_resolver_ftab_add(&parser, "interface_added", AMXO_FUNC(_interface_added));
-    amxo_resolver_ftab_add(&parser, "interface_removed", AMXO_FUNC(_interface_removed));
-    amxo_resolver_ftab_add(&parser, "ulintf_added", AMXO_FUNC(_ulintf_added));
-    amxo_resolver_ftab_add(&parser, "ulintf_removed", AMXO_FUNC(_ulintf_removed));
-    amxo_resolver_ftab_add(&parser, "llintf_added", AMXO_FUNC(_llintf_added));
-    amxo_resolver_ftab_add(&parser, "llintf_removed", AMXO_FUNC(_llintf_removed));
-    amxo_resolver_ftab_add(&parser, "linkIntfs", AMXO_FUNC(_linkIntfs));
-    amxo_resolver_ftab_add(&parser, "unlinkIntfs", AMXO_FUNC(_unlinkIntfs));
 
     retval = amxo_parser_parse_file(&parser, odl_defs, root_obj);
     printf("PARSER MESSAGE = %s\n", amxc_string_get(&parser.msg, 0));

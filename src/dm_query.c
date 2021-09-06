@@ -59,6 +59,7 @@
 ****************************************************************************/
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <debug/sahtrace.h>
 
 #include "dm_intf.h"
@@ -196,6 +197,12 @@ exit:
 void init_queries(void) {
     query_add_listener(&query_listener, NULL);
     query_class_register("hasFlag");
+    query_class_register("isUp");
+    query_class_register("isLinkedTo");
+    query_class_register("getIntfs");
+    query_class_register("luckyIntf");
+    query_class_register("getParameters");
+    query_class_register("getFirstParameter");
 }
 
 void cleanup_queries(void) {
@@ -209,7 +216,7 @@ void cleanup_queries(void) {
     }
 }
 
-void update_queries(const amxc_set_t* flags, enum query_update_reason reason) {
+void update_queries(const amxc_set_t* set, enum query_update_reason reason) {
     for(query_class_t* cl = query_class_first(); cl != NULL; cl = query_class_next(cl)) {
         for(query_t* q = query_first(cl); q != NULL; q = query_next(q)) {
             traverse_mode_t traverse;
@@ -223,17 +230,28 @@ void update_queries(const amxc_set_t* flags, enum query_update_reason reason) {
                 break;
             case REASON_FLAG:
                 // If any of the changed flags is present in the flags or condition args, retrigger
+                // If the "up" flag has changed and the query class is isUp, also retrigger
                 amxc_set_init(&flag, false);
                 amxc_set_parse(&flag, GET_CHAR(query_args(q), "flag"));
-                amxc_set_intersect(&flag, flags);
+                amxc_set_intersect(&flag, set);
                 if((amxc_set_get_count(&flag, NULL) != 0) ||
-                   (query_condition_contains_flags(flags, GET_CHAR(query_args(q), "condition")))) {
+                   (query_condition_contains_flags(set, GET_CHAR(query_args(q), "condition"))) ||
+                   (amxc_set_has_flag(set, "up") &&
+                    ( strcmp(query_class_function(query_class(q))->name, "isUp") == 0))) {
                     query_invalidate(q);
                 }
                 amxc_set_clean(&flag);
                 break;
             case REASON_INTF:
                 if(traverse == traverse_mode_all) {
+                    query_invalidate(q);
+                }
+                break;
+            case REASON_PARAM:
+                // If the query class is getParameters or getFirstParameter
+                // and any of the changed parameters is present in the name arg, retrigger
+                if((strstr(query_class_function(query_class(q))->name, "Parameter") != NULL) &&
+                   amxc_set_has_flag(set, GET_CHAR(query_args(q), "name"))) {
                     query_invalidate(q);
                 }
                 break;

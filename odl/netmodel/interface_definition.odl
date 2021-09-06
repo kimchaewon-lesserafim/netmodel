@@ -143,42 +143,11 @@
                  */
                 %read-only string Name;
             }
-
-            /**
-             * Set a flag on all Intfs in the traverse tree.
-             * @param flag The flag or flags to set
-             * @param condition Touch only Intfs for which this flag is set (or this flag expression evaluates to true).
-             * @param traverse Traverse mode to build the traverse tree.
-             * @version 1.0
-             */
-            void setFlag(%in %mandatory ssv_string flag,
-                         %in string condition ="",
-                         %in string traverse = "this");
-
-            /**
-             * Clear a flag on all Intfs in the traverse tree.
-             * @param flag The flag or flags to clear
-             * @param condition Touch only Intfs for which this flag is set (or this flag expression evaluates to true).
-             * @param traverse Traverse mode to build the traverse tree.
-             * @version 1.0
-             */
-            void clearFlag(%in %mandatory ssv_string flag,
-                           %in string condition = "",
-                           %in string traverse = "this");
-
-            /**
-             * Evaluate a flag expression on the superset of all flags of all Intfs in the traverse tree.
-             * @param flag The flag expression to evaluate. Could be a single flag name.
-             * @param condition Touch only Intfs for which this flag is set (or this flag expression evaluates to true).
-             * @param traverse Traverse mode to build the traverse tree.
-             * @version 1.0
-             */
-            bool hasFlag(%in %mandatory ssv_string flag,
-                         %in string condition = "",
-                         %in string traverse = "this");
         }
     }
 }
+
+include "netmodel/interface_functions.odl";
 
 %populate {
     on event "dm:instance-added" call interface_added
@@ -202,4 +171,15 @@
     on event "dm:object-changed" call intf_flags_changed
         filter 'path matches "NetModel\.Intf\.*" &&
                 contains("parameters.Flags")';
+
+    on event "dm:object-changed" call intf_status_changed
+        filter 'path matches "NetModel\.Intf\.*" &&
+                contains("parameters.Status")';
+
+    on event "dm:object-changed" call intf_enable_changed
+        filter 'path matches "NetModel\.Intf\.*" &&
+                contains("parameters.Enable")';
+
+    on event "dm:object-changed" call intf_changed
+        filter 'path matches "NetModel\.Intf\.*"';
 }

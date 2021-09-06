@@ -82,6 +82,13 @@ typedef struct _flag_ctx {
     flag_op_t op;
 } flag_ctx_t;
 
+enum node_state {
+    NODE_NEW = 0,
+    NODE_DOWN,
+    NODE_SEEN,
+    NODE_UP,
+};
+
 static void flag_update_dm_intf(intf_t* intf) {
     amxd_object_t* obj = NULL;
     char* flag_str = NULL;
@@ -132,6 +139,36 @@ static bool flag_step(intf_t* intf, void* data) {
     }
 
     return ret;
+}
+
+static unsigned long node_is_up(traverse_node_t* node, amxp_expr_t* condition) {
+    intf_t* intf = traverse_node_intf(node);
+    traverse_edge_t* edge = NULL;
+
+    if(traverse_node_marker(node) == NODE_NEW) {
+        traverse_node_mark(node, NODE_SEEN);
+        if((intf != NULL) && amxp_expr_eval_set(condition, intf_flagset(intf), NULL)) {
+            if(amxc_set_has_flag(intf_flagset(intf), "up")) {
+                traverse_node_mark(node, NODE_UP);
+            } else {
+                traverse_node_mark(node, NODE_DOWN);
+                return NODE_DOWN;
+            }
+        }
+        for(edge = traverse_node_first_edge(node); edge != NULL; edge = traverse_edge_next(edge)) {
+            switch(node_is_up(traverse_edge_node(edge), condition)) {
+            case NODE_UP:
+                traverse_node_mark(node, NODE_UP);
+                return NODE_UP;
+            case NODE_DOWN:
+                traverse_node_mark(node, NODE_DOWN);
+                break;
+            default:
+                break;
+            }
+        }
+    }
+    return traverse_node_marker(node);
 }
 
 static amxd_status_t flag_execute_op(amxd_object_t* object,
@@ -212,4 +249,41 @@ amxd_status_t _hasFlag(amxd_object_t* object,
                        amxc_var_t* args,
                        amxc_var_t* ret) {
     return flag_execute_op(object, args, ret, HAS_FLAG);
+}
+
+amxd_status_t _isUp(amxd_object_t* object,
+                    UNUSED amxd_function_t* func,
+                    amxc_var_t* args,
+                    amxc_var_t* ret) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxp_expr_t condition;
+    traverse_mode_t mode;
+    intf_t* intf = NULL;
+    traverse_tree_t* tree = NULL;
+
+    when_false(arg_get_expr(&condition, args, "flag", &status), exit);
+    when_false(arg_get_traverse(&mode, args, "traverse", &status), exit);
+
+    intf = (intf_t*) object->priv;
+    if(intf == NULL) {
+        SAH_TRACEZ_ERROR(ME, "failed to get interface");
+        status = amxd_status_parameter_not_found;
+        goto exit;
+    }
+
+    tree = traverse_tree_create(mode, intf);
+    if(tree == NULL) {
+        SAH_TRACEZ_ERROR(ME, "failed to create traverse tree");
+        goto exit;
+    }
+
+    amxc_var_set(bool, ret, node_is_up(tree, &condition) == NODE_UP);
+
+    traverse_tree_destroy(tree);
+
+    status = amxd_status_ok;
+
+exit:
+    amxp_expr_clean(&condition);
+    return status;
 }

@@ -75,26 +75,18 @@
 #include "dm_netmodel.h"
 
 #include "test_netmodel_start_stop.h"
+#include "test_utility.h"
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;
 static const char* odl_defs = "../../odl/netmodel_definition.odl";
 
-static void handle_events(void) {
-    printf("Handling events ");
-    while(amxp_signal_read() == 0) {
-        printf(".");
-    }
-    printf("\n");
-}
-
 int test_nm_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
     int retval = 0;
 
-    assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
-    assert_int_equal(amxo_parser_init(&parser), 0);
 
+    test_init_dm(&dm, &parser);
     root_obj = amxd_dm_get_root(&dm);
     assert_non_null(root_obj);
 
