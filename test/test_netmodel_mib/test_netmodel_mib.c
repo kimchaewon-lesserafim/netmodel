@@ -76,6 +76,7 @@
 #include "dm_intf.h"
 
 #include "test_netmodel_mib.h"
+#include "test_utility.h"
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;
@@ -84,14 +85,6 @@ static const char* mib_dir = "./";
 
 static const int nr_of_intfs = 1;
 
-static void handle_events(void) {
-    printf("Handling events ");
-    while(amxp_signal_read() == 0) {
-        printf(".");
-    }
-    printf("\n");
-}
-
 int test_mib_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
     int retval = 0;
@@ -99,26 +92,11 @@ int test_mib_setup(UNUSED void** state) {
     int i = 0;
     char name[64];
 
-    assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
-    assert_int_equal(amxo_parser_init(&parser), 0);
     assert_int_equal(amxd_trans_init(&trans), 0);
 
+    test_init_dm(&dm, &parser);
     root_obj = amxd_dm_get_root(&dm);
     assert_non_null(root_obj);
-
-    amxo_resolver_ftab_add(&parser, "interface_added", AMXO_FUNC(_interface_added));
-    amxo_resolver_ftab_add(&parser, "interface_removed", AMXO_FUNC(_interface_removed));
-    amxo_resolver_ftab_add(&parser, "ulintf_added", AMXO_FUNC(_ulintf_added));
-    amxo_resolver_ftab_add(&parser, "ulintf_removed", AMXO_FUNC(_ulintf_removed));
-    amxo_resolver_ftab_add(&parser, "llintf_added", AMXO_FUNC(_llintf_added));
-    amxo_resolver_ftab_add(&parser, "llintf_removed", AMXO_FUNC(_llintf_removed));
-    amxo_resolver_ftab_add(&parser, "linkIntfs", AMXO_FUNC(_linkIntfs));
-    amxo_resolver_ftab_add(&parser, "unlinkIntfs", AMXO_FUNC(_unlinkIntfs));
-    amxo_resolver_ftab_add(&parser, "scanMibDir", AMXO_FUNC(_scanMibDir));
-    amxo_resolver_ftab_add(&parser, "intf_flags_changed", AMXO_FUNC(_intf_flags_changed));
-    amxo_resolver_ftab_add(&parser, "setFlag", AMXO_FUNC(_setFlag));
-    amxo_resolver_ftab_add(&parser, "clearFlag", AMXO_FUNC(_clearFlag));
-    amxo_resolver_ftab_add(&parser, "hasFlag", AMXO_FUNC(_hasFlag));
 
     retval = amxo_parser_parse_file(&parser, odl_defs, root_obj);
     printf("PARSER MESSAGE = %s\n", amxc_string_get(&parser.msg, 0));

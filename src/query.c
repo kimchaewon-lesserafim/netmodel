@@ -505,7 +505,10 @@ void query_invalidate(query_t* q) {
         goto exit;
     }
 
-    if((amxc_var_compare(&result, &q->result, &ret) == 0) && (ret != 0)) {
+    // If the comparison fails, trigger an update anyway
+    // This is the case for lists and htables
+    // If their contents have not changed, there will be no update of the query object
+    if((amxc_var_compare(&result, &q->result, &ret) != 0) || (ret != 0)) {
         amxc_var_clean(&q->result);
         amxc_var_copy(&q->result, &result);
         query_notify_triggered(q);

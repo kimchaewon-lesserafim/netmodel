@@ -12,6 +12,7 @@ define install_to
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl
 	$(INSTALL) -D -p -m 0644 odl/netmodel/interface_definition.odl $(1)/etc/amx/$(COMPONENT)/netmodel/interface_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/netmodel/interface_functions.odl $(1)/etc/amx/$(COMPONENT)/netmodel/interface_functions.odl
 	$(INSTALL) -D -p -m 0644 odl/netmodel/query_definition.odl $(1)/etc/amx/$(COMPONENT)/netmodel/query_definition.odl
 	$(INSTALL) -d -m 0755 $(1)$(BINDIR)
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(1)$(INITDIR)/$(COMPONENT)

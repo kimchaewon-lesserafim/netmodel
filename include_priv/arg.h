@@ -107,4 +107,49 @@ bool arg_get_traverse(traverse_mode_t* mode,
                       const amxc_var_t* args,
                       const char* name,
                       amxd_status_t* status);
+
+/**
+   @brief
+   Translate a string argument holding an interface name into an Intf.
+
+   @param intf The target to store the Intf into.
+   @param args The argument list to search.
+   @param name Name of the string argument to parse.
+   @param status If parsing fails, an error code will be set in this variable. This argument may be NULL.
+   @return True if the argument could be parsed successfully. False if parsing the argument failed (i.e. Intf does not exist).
+ */
+bool arg_get_intf(intf_t** intf,
+                  const amxc_var_t* args,
+                  const char* name,
+                  amxd_status_t* status);
+
+/**
+   @brief
+   Get a string argument from the argument list.
+
+   @param target The target to store the string into.
+   @param args The argument list to search.
+   @param name Name of the string argument to find.
+   @param status If parsing fails, an error code will be set in this variable. This argument may be NULL.
+   @return True if the argument could be found.
+ */
+bool arg_get_string(const char** target,
+                    const amxc_var_t* args,
+                    const char* name,
+                    amxd_status_t* status);
+
+/**
+   @brief
+   Get a variant argument from the argument list.
+
+   @param target The target to store the variant.
+   @param args The argument list to search.
+   @param name Name of the argument to find.
+   @param status If parsing fails, an error code will be set in this variable. This argument may be NULL.
+   @return True if the argument could be found.
+ */
+bool arg_get_var(amxc_var_t* target,
+                 const amxc_var_t* args,
+                 const char* name,
+                 amxd_status_t* status);
 #endif // __NETMODEL_ARG_H__

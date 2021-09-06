@@ -65,6 +65,7 @@
 
 #include "intf.h"
 #include "traverse.h"
+#include "arg.h"
 #include "dm_intf.h"
 
 #define ME "netmodel"
@@ -289,4 +290,75 @@ void _intf_flags_changed(UNUSED const char* const sig_name,
 
     amxc_set_clean(&to);
     amxc_set_clean(&from);
+}
+
+static void intf_update_flag(amxd_object_t* obj, const char* flag, bool add) {
+    amxc_var_t ret;
+    amxc_var_t args;
+
+    amxc_var_init(&ret);
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "flag", flag);
+    amxc_var_add_key(cstring_t, &args, "condition", "");
+    amxc_var_add_key(cstring_t, &args, "traverse", "this");
+
+    if(add) {
+        _setFlag(obj, NULL, &args, &ret);
+    } else {
+        _clearFlag(obj, NULL, &args, &ret);
+    }
+
+    amxc_var_clean(&ret);
+    amxc_var_clean(&args);
+}
+
+void _intf_status_changed(UNUSED const char* const sig_name,
+                          const amxc_var_t* const data,
+                          UNUSED void* const priv) {
+    amxd_object_t* obj = amxd_dm_signal_get_object(nm_get_dm(), data);
+    bool status = GETP_BOOL(data, "parameters.Status.to");
+
+    intf_update_flag(obj, "up", status);
+}
+
+void _intf_enable_changed(UNUSED const char* const sig_name,
+                          const amxc_var_t* const data,
+                          UNUSED void* const priv) {
+    amxd_object_t* obj = amxd_dm_signal_get_object(nm_get_dm(), data);
+    bool enable = GETP_BOOL(data, "parameters.Enable.to");
+
+    intf_update_flag(obj, "enabled", enable);
+}
+
+void _intf_changed(UNUSED const char* const sig_name,
+                   const amxc_var_t* const data,
+                   UNUSED void* const priv) {
+    amxd_object_t* obj = amxd_dm_signal_get_object(nm_get_dm(), data);
+    amxd_object_t* intf_obj = amxd_dm_findf(nm_get_dm(), "NetModel.Intf.");
+    amxc_var_t* params = GET_ARG(data, "parameters");
+    amxc_string_t str;
+    amxc_set_t set;
+
+    amxc_string_init(&str, 0);
+    amxc_set_init(&set, false);
+
+    when_null(params, exit);
+    when_null(intf_obj, exit);
+    when_null(obj, exit);
+
+    amxc_var_for_each(param, params) {
+        amxc_string_set(&str, amxc_var_key(param));
+        while(amxd_object_get_parent(obj) != intf_obj) {
+            amxc_string_prependf(&str, "%s.", amxd_object_get_name(obj, AMXD_OBJECT_NAMED));
+            obj = amxd_object_get_parent(obj);
+        }
+        amxc_set_add_flag(&set, amxc_string_get(&str, 0));
+    }
+
+    update_queries(&set, REASON_PARAM);
+
+exit:
+    amxc_string_clean(&str);
+    amxc_set_clean(&set);
 }

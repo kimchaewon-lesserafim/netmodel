@@ -71,7 +71,8 @@ extern "C"
 enum query_update_reason {
     REASON_FLAG,
     REASON_LINK,
-    REASON_INTF
+    REASON_INTF,
+    REASON_PARAM
 };
 
 // init/cleanup functions
@@ -108,6 +109,46 @@ amxd_status_t _closeQuery(amxd_object_t* object,
                           amxc_var_t* args,
                           amxc_var_t* ret);
 
+amxd_status_t _isUp(amxd_object_t* object,
+                    amxd_function_t* func,
+                    amxc_var_t* args,
+                    amxc_var_t* ret);
+
+amxd_status_t _isLinkedTo(amxd_object_t* object,
+                          amxd_function_t* func,
+                          amxc_var_t* args,
+                          amxc_var_t* ret);
+
+amxd_status_t _getIntfs(amxd_object_t* object,
+                        amxd_function_t* func,
+                        amxc_var_t* args,
+                        amxc_var_t* ret);
+
+amxd_status_t _luckyIntf(amxd_object_t* object,
+                         amxd_function_t* func,
+                         amxc_var_t* args,
+                         amxc_var_t* ret);
+
+amxd_status_t _getParameters(amxd_object_t* object,
+                             amxd_function_t* func,
+                             amxc_var_t* args,
+                             amxc_var_t* ret);
+
+amxd_status_t _getFirstParameter(amxd_object_t* object,
+                                 amxd_function_t* func,
+                                 amxc_var_t* args,
+                                 amxc_var_t* ret);
+
+amxd_status_t _setParameters(amxd_object_t* object,
+                             amxd_function_t* func,
+                             amxc_var_t* args,
+                             amxc_var_t* ret);
+
+amxd_status_t _setFirstParameter(amxd_object_t* object,
+                                 amxd_function_t* func,
+                                 amxc_var_t* args,
+                                 amxc_var_t* ret);
+
 // Event handlers
 void _interface_added(const char* const sig_name,
                       const amxc_var_t* const data,
@@ -136,6 +177,18 @@ void _llintf_removed(const char* const sig_name,
 void _intf_flags_changed(const char* const sig_name,
                          const amxc_var_t* const data,
                          void* const priv);
+
+void _intf_status_changed(const char* const sig_name,
+                          const amxc_var_t* const data,
+                          void* const priv);
+
+void _intf_enable_changed(const char* const sig_name,
+                          const amxc_var_t* const data,
+                          void* const priv);
+
+void _intf_changed(const char* const sig_name,
+                   const amxc_var_t* const data,
+                   void* const priv);
 
 // Action handlers
 amxd_status_t _query_removed(amxd_object_t* object,

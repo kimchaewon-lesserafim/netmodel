@@ -78,20 +78,13 @@
 #include "dm_query.h"
 
 #include "test_netmodel_query.h"
+#include "test_utility.h"
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;
 static const char* odl_defs = "../../odl/netmodel_definition.odl";
 
 static const int nr_of_intfs = 1;
-
-static void handle_events(void) {
-    printf("Handling events ");
-    while(amxp_signal_read() == 0) {
-        printf(".");
-    }
-    printf("\n");
-}
 
 int test_query_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
@@ -100,30 +93,11 @@ int test_query_setup(UNUSED void** state) {
     int i = 0;
     char name[64];
 
-    assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
-    assert_int_equal(amxo_parser_init(&parser), 0);
     assert_int_equal(amxd_trans_init(&trans), 0);
 
+    test_init_dm(&dm, &parser);
     root_obj = amxd_dm_get_root(&dm);
     assert_non_null(root_obj);
-
-    amxo_resolver_ftab_add(&parser, "interface_added", AMXO_FUNC(_interface_added));
-    amxo_resolver_ftab_add(&parser, "interface_removed", AMXO_FUNC(_interface_removed));
-    amxo_resolver_ftab_add(&parser, "ulintf_added", AMXO_FUNC(_ulintf_added));
-    amxo_resolver_ftab_add(&parser, "ulintf_removed", AMXO_FUNC(_ulintf_removed));
-    amxo_resolver_ftab_add(&parser, "llintf_added", AMXO_FUNC(_llintf_added));
-    amxo_resolver_ftab_add(&parser, "llintf_removed", AMXO_FUNC(_llintf_removed));
-    amxo_resolver_ftab_add(&parser, "linkIntfs", AMXO_FUNC(_linkIntfs));
-    amxo_resolver_ftab_add(&parser, "unlinkIntfs", AMXO_FUNC(_unlinkIntfs));
-    amxo_resolver_ftab_add(&parser, "scanMibDir", AMXO_FUNC(_scanMibDir));
-    amxo_resolver_ftab_add(&parser, "intf_flags_changed", AMXO_FUNC(_intf_flags_changed));
-    amxo_resolver_ftab_add(&parser, "setFlag", AMXO_FUNC(_setFlag));
-    amxo_resolver_ftab_add(&parser, "clearFlag", AMXO_FUNC(_clearFlag));
-    amxo_resolver_ftab_add(&parser, "hasFlag", AMXO_FUNC(_hasFlag));
-    amxo_resolver_ftab_add(&parser, "getResult", AMXO_FUNC(_getResult));
-    amxo_resolver_ftab_add(&parser, "openQuery", AMXO_FUNC(_openQuery));
-    amxo_resolver_ftab_add(&parser, "closeQuery", AMXO_FUNC(_closeQuery));
-    amxo_resolver_ftab_add(&parser, "query_removed", AMXO_FUNC(_query_removed));
 
     retval = amxo_parser_parse_file(&parser, odl_defs, root_obj);
     printf("PARSER MESSAGE = %s\n", amxc_string_get(&parser.msg, 0));
@@ -156,45 +130,17 @@ int test_query_teardown(UNUSED void** state) {
     return 0;
 }
 
-#if 0
-static amxd_status_t invoke_flag_func(amxd_object_t* intf_obj,
-                                      const char* func,
-                                      const char* flag,
-                                      const char* condition,
-                                      const char* traverse,
-                                      amxc_var_t* ret) {
+static amxd_status_t invoke_query_func(amxd_object_t* intf_obj,
+                                       const char* func,
+                                       const char* flag,
+                                       const char* condition,
+                                       const char* traverse,
+                                       const char* subscriber,
+                                       const char* cl,
+                                       amxc_var_t* ret) {
     amxc_var_t args;
     amxc_var_init(&args);
     amxd_status_t status = amxd_status_unknown_error;
-
-    amxc_var_clean(ret);
-
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "flag", flag);
-    amxc_var_add_key(cstring_t, &args, "condition", condition);
-    amxc_var_add_key(cstring_t, &args, "traverse", traverse);
-    status = amxd_object_invoke_function(intf_obj, func, &args, ret);
-    handle_events();
-
-    amxc_var_clean(&args);
-
-    return status;
-}
-#endif
-
-static amxd_status_t invoke_dm_func(amxd_object_t* intf_obj,
-                                    const char* func,
-                                    const char* flag,
-                                    const char* condition,
-                                    const char* traverse,
-                                    const char* subscriber,
-                                    const char* cl,
-                                    amxc_var_t* ret) {
-    amxc_var_t args;
-    amxc_var_init(&args);
-    amxd_status_t status = amxd_status_unknown_error;
-
-    amxc_var_clean(ret);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "flag", flag);
@@ -202,8 +148,7 @@ static amxd_status_t invoke_dm_func(amxd_object_t* intf_obj,
     amxc_var_add_key(cstring_t, &args, "traverse", traverse);
     amxc_var_add_key(cstring_t, &args, "subscriber", subscriber);
     amxc_var_add_key(cstring_t, &args, "class", cl);
-    status = amxd_object_invoke_function(intf_obj, func, &args, ret);
-    handle_events();
+    status = invoke_dm_func(intf_obj, func, &args, ret);
 
     amxc_var_clean(&args);
 
@@ -226,25 +171,25 @@ void test_query_open(UNUSED void** state) {
     amxc_var_init(&ret_cmp);
 
     // Open query
-    assert_int_equal(invoke_dm_func(intf_obj, "openQuery", "red", "!blue", "down", "me", "hasFlag", &ret), 0);
+    assert_int_equal(invoke_query_func(intf_obj, "openQuery", "red", "!blue", "down", "me", "hasFlag", &ret), 0);
     check_query_open(&ret, intf_obj);
 
     // Opening the same query multiple times should return the same id
-    assert_int_equal(invoke_dm_func(intf_obj, "openQuery", "red", "!blue", "down", "me", "hasFlag", &ret_cmp), 0);
+    assert_int_equal(invoke_query_func(intf_obj, "openQuery", "red", "!blue", "down", "me", "hasFlag", &ret_cmp), 0);
     check_query_open(&ret_cmp, intf_obj);
     assert_int_equal(amxc_var_constcast(uint32_t, &ret), amxc_var_constcast(uint32_t, &ret_cmp));
 
     // Not all params are mandatory
-    assert_int_equal(invoke_dm_func(intf_obj, "openQuery", "red", NULL, NULL, "me", "hasFlag", &ret), 0);
+    assert_int_equal(invoke_query_func(intf_obj, "openQuery", "red", NULL, NULL, "me", "hasFlag", &ret), 0);
     check_query_open(&ret, intf_obj);
 
     // Nonexistent class
-    assert_int_not_equal(invoke_dm_func(intf_obj, "openQuery", "red", "!blue", "down", "me", "nope", &ret), 0);
+    assert_int_not_equal(invoke_query_func(intf_obj, "openQuery", "red", "!blue", "down", "me", "nope", &ret), 0);
 
     // Missing mandatory params
-    assert_int_not_equal(invoke_dm_func(intf_obj, "openQuery", "red", "!blue", "down", NULL, "hasFlag", &ret), 0);
-    assert_int_not_equal(invoke_dm_func(intf_obj, "openQuery", NULL, "!blue", "down", "me", "hasFlag", &ret), 0);
-    assert_int_not_equal(invoke_dm_func(intf_obj, "openQuery", "red", "!blue", "down", "me", NULL, &ret), 0);
+    assert_int_not_equal(invoke_query_func(intf_obj, "openQuery", "red", "!blue", "down", NULL, "hasFlag", &ret), 0);
+    assert_int_not_equal(invoke_query_func(intf_obj, "openQuery", NULL, "!blue", "down", "me", "hasFlag", &ret), 0);
+    assert_int_not_equal(invoke_query_func(intf_obj, "openQuery", "red", "!blue", "down", "me", NULL, &ret), 0);
 }
 
 void test_query_close(UNUSED void** state) {
@@ -256,30 +201,30 @@ void test_query_close(UNUSED void** state) {
     amxc_var_init(&ret);
 
     // Open query
-    assert_int_equal(invoke_dm_func(intf_obj, "openQuery", "red", "!blue", "down", "me", "hasFlag", &ret), 0);
+    assert_int_equal(invoke_query_func(intf_obj, "openQuery", "red", "!blue", "down", "me", "hasFlag", &ret), 0);
     check_query_open(&ret, intf_obj);
     id = amxc_var_constcast(uint32_t, &ret);
 
     // Close query
-    assert_int_equal(invoke_dm_func(intf_obj, "closeQuery", "red", "!blue", "down", "me", "hasFlag", &ret), 0);
+    assert_int_equal(invoke_query_func(intf_obj, "closeQuery", "red", "!blue", "down", "me", "hasFlag", &ret), 0);
     assert_null(amxd_object_findf(intf_obj, "Query.%d.", id));
 
     // Queries must be closed as many times as they are opened to be completely removed
     for(unsigned int i = 0; i < 10; i++) {
-        assert_int_equal(invoke_dm_func(intf_obj, "openQuery", "red", "!blue", "down", "me", "hasFlag", &ret), 0);
+        assert_int_equal(invoke_query_func(intf_obj, "openQuery", "red", "!blue", "down", "me", "hasFlag", &ret), 0);
         check_query_open(&ret, intf_obj);
         id = amxc_var_constcast(uint32_t, &ret);
     }
 
     for(unsigned int i = 0; i < 9; i++) {
-        assert_int_equal(invoke_dm_func(intf_obj, "closeQuery", "red", "!blue", "down", "me", "hasFlag", &ret), 0);
+        assert_int_equal(invoke_query_func(intf_obj, "closeQuery", "red", "!blue", "down", "me", "hasFlag", &ret), 0);
         assert_non_null(amxd_object_findf(intf_obj, "Query.%d.", id));
     }
-    assert_int_equal(invoke_dm_func(intf_obj, "closeQuery", "red", "!blue", "down", "me", "hasFlag", &ret), 0);
+    assert_int_equal(invoke_query_func(intf_obj, "closeQuery", "red", "!blue", "down", "me", "hasFlag", &ret), 0);
     assert_null(amxd_object_findf(intf_obj, "Query.%d.", id));
 
     // Close nonexisting query
-    assert_int_not_equal(invoke_dm_func(intf_obj, "closeQuery", "nope", "!blue", "down", "me", "hasFlag", &ret), 0);
+    assert_int_not_equal(invoke_query_func(intf_obj, "closeQuery", "nope", "!blue", "down", "me", "hasFlag", &ret), 0);
 }
 
 void test_query_trigger(UNUSED void** state) {
@@ -292,21 +237,21 @@ void test_query_trigger(UNUSED void** state) {
     amxc_var_init(&ret);
 
     // Open query
-    assert_int_equal(invoke_dm_func(intf_obj, "openQuery", "red", "!blue", "down", "me", "hasFlag", &ret), 0);
+    assert_int_equal(invoke_query_func(intf_obj, "openQuery", "red", "!blue", "down", "me", "hasFlag", &ret), 0);
     check_query_open(&ret, intf_obj);
     id = amxc_var_constcast(uint32_t, &ret);
     query_obj = amxd_object_findf(intf_obj, "Query.%d.", id);
 
     // Get the query result, should be false
-    assert_int_equal(invoke_dm_func(query_obj, "getResult", NULL, NULL, NULL, NULL, NULL, &ret), 0);
+    assert_int_equal(invoke_query_func(query_obj, "getResult", NULL, NULL, NULL, NULL, NULL, &ret), 0);
     assert_true(amxc_var_type_of(&ret) == AMXC_VAR_ID_BOOL);
     assert_false(amxc_var_constcast(bool, &ret));
 
     // Add the "red" flag
-    assert_int_equal(invoke_dm_func(intf_obj, "setFlag", "red", "", "down", NULL, NULL, &ret), 0);
+    assert_int_equal(invoke_query_func(intf_obj, "setFlag", "red", "", "down", NULL, NULL, &ret), 0);
 
     // Get the query result, should be true now
-    assert_int_equal(invoke_dm_func(query_obj, "getResult", NULL, NULL, NULL, NULL, NULL, &ret), 0);
+    assert_int_equal(invoke_query_func(query_obj, "getResult", NULL, NULL, NULL, NULL, NULL, &ret), 0);
     assert_true(amxc_var_type_of(&ret) == AMXC_VAR_ID_BOOL);
     assert_true(amxc_var_constcast(bool, &ret));
 }

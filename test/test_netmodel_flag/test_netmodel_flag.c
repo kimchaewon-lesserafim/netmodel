@@ -76,20 +76,13 @@
 #include "dm_intf.h"
 
 #include "test_netmodel_flag.h"
+#include "test_utility.h"
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;
 static const char* odl_defs = "../../odl/netmodel_definition.odl";
 
 static const int nr_of_intfs = 3;
-
-static void handle_events(void) {
-    printf("Handling events ");
-    while(amxp_signal_read() == 0) {
-        printf(".");
-    }
-    printf("\n");
-}
 
 int test_flag_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
@@ -98,26 +91,11 @@ int test_flag_setup(UNUSED void** state) {
     int i = 0;
     char name[64];
 
-    assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
-    assert_int_equal(amxo_parser_init(&parser), 0);
     assert_int_equal(amxd_trans_init(&trans), 0);
 
+    test_init_dm(&dm, &parser);
     root_obj = amxd_dm_get_root(&dm);
     assert_non_null(root_obj);
-
-    amxo_resolver_ftab_add(&parser, "interface_added", AMXO_FUNC(_interface_added));
-    amxo_resolver_ftab_add(&parser, "interface_removed", AMXO_FUNC(_interface_removed));
-    amxo_resolver_ftab_add(&parser, "ulintf_added", AMXO_FUNC(_ulintf_added));
-    amxo_resolver_ftab_add(&parser, "ulintf_removed", AMXO_FUNC(_ulintf_removed));
-    amxo_resolver_ftab_add(&parser, "llintf_added", AMXO_FUNC(_llintf_added));
-    amxo_resolver_ftab_add(&parser, "llintf_removed", AMXO_FUNC(_llintf_removed));
-    amxo_resolver_ftab_add(&parser, "linkIntfs", AMXO_FUNC(_linkIntfs));
-    amxo_resolver_ftab_add(&parser, "unlinkIntfs", AMXO_FUNC(_unlinkIntfs));
-    amxo_resolver_ftab_add(&parser, "scanMibDir", AMXO_FUNC(_scanMibDir));
-    amxo_resolver_ftab_add(&parser, "intf_flags_changed", AMXO_FUNC(_intf_flags_changed));
-    amxo_resolver_ftab_add(&parser, "setFlag", AMXO_FUNC(_setFlag));
-    amxo_resolver_ftab_add(&parser, "clearFlag", AMXO_FUNC(_clearFlag));
-    amxo_resolver_ftab_add(&parser, "hasFlag", AMXO_FUNC(_hasFlag));
 
     retval = amxo_parser_parse_file(&parser, odl_defs, root_obj);
     printf("PARSER MESSAGE = %s\n", amxc_string_get(&parser.msg, 0));
@@ -164,14 +142,11 @@ static amxd_status_t invoke_flag_func(amxd_object_t* intf_obj,
     amxc_var_init(&args);
     amxd_status_t status = amxd_status_unknown_error;
 
-    amxc_var_clean(ret);
-
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "flag", flag);
     amxc_var_add_key(cstring_t, &args, "condition", condition);
     amxc_var_add_key(cstring_t, &args, "traverse", traverse);
-    status = amxd_object_invoke_function(intf_obj, func, &args, ret);
-    handle_events();
+    status = invoke_dm_func(intf_obj, func, &args, ret);
 
     amxc_var_clean(&args);
 
