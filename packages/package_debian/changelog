@@ -1,3 +1,11 @@
+netmodel (1.1.0) unstable; urgency=medium
+
+  * Issue: PCF-115 Implement query functionality
+  * Issue: PCF-116 [Netmodel] Interface flags implementation
+  * Issue: PCF-267 [Netmodel] Implement data model functions
+
+ -- SAH bot <support.opensource@softathome.com>  Tue, 07 Sep 2021 11:36:18 +0000
+
 netmodel (1.0.2) unstable; urgency=medium
 
   * Issue: PCF-143 [Netmodel] Update changelogs
