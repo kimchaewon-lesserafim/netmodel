@@ -1,3 +1,11 @@
+netmodel (1.1.0) unstable; urgency=medium
+
+  * Implement query functionality
+  * [Netmodel] Interface flags implementation
+  * [Netmodel] Implement data model functions
+
+ -- SAH bot <support.opensource@softathome.com>  Tue, 07 Sep 2021 11:36:18 +0000
+
 netmodel (1.0.2) unstable; urgency=medium
 
   * [Netmodel] Update changelogs
