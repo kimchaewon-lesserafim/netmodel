@@ -73,6 +73,7 @@ struct _intf {
     amxc_llist_t llintfs;
     amxc_llist_t ulintfs;
     amxc_set_t* flagset;
+    amxd_object_t* object;
 };
 
 struct _intf_link {
@@ -205,6 +206,22 @@ intf_link_t* intf_ulintfs(intf_t* intf) {
         return NULL;
     }
     return amxc_container_of(amxc_llist_get_first(&intf->ulintfs), intf_link_t, it);
+}
+
+amxd_object_t* intf_object(intf_t* intf) {
+    if(intf == NULL) {
+        SAH_TRACEZ_ERROR(ME, "intf is NULL");
+        return NULL;
+    }
+    return intf->object;
+}
+
+void intf_object_set(intf_t* intf, amxd_object_t* object) {
+    if(intf == NULL) {
+        SAH_TRACEZ_ERROR(ME, "intf is NULL");
+        return;
+    }
+    intf->object = object;
 }
 
 intf_t* intf_link_current(intf_link_t* link) {

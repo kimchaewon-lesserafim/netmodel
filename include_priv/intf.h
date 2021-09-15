@@ -192,6 +192,24 @@ intf_link_t* intf_ulintfs(intf_t* intf);
 
 /**
    @brief
+   Get the datamodel object associated with this intf.
+
+   @param intf The Intf to get the object of.
+   @return A pointer to the object.
+ */
+amxd_object_t* intf_object(intf_t* intf);
+
+/**
+   @brief
+   Set a datamodel object to be associated with this intf.
+
+   @param intf The Intf to associate the object with.
+   @param object The object to associate the intf with.
+ */
+void intf_object_set(intf_t* intf, amxd_object_t* object);
+
+/**
+   @brief
    Retrieve the Intf that is represented by the current iterator.
 
    @param link The current LLIntf/ULIntf iterator.

@@ -234,6 +234,7 @@ void _interface_added(UNUSED const char* const sig_name,
     inst = amxd_object_findf(obj, "%s", name);
     when_null(inst, exit);
 
+    intf_object_set(intf, inst);
     inst->priv = intf;
 
     update_queries(NULL, REASON_INTF);
