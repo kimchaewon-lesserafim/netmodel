@@ -221,6 +221,7 @@ void _interface_added(UNUSED const char* const sig_name,
     intf_t* intf = NULL;
     amxd_object_t* obj = NULL;
     amxd_object_t* inst = NULL;
+    const char* flags = NULL;
 
     obj = amxd_dm_signal_get_object(nm_get_dm(), data);
     when_null(obj, exit);
@@ -237,6 +238,13 @@ void _interface_added(UNUSED const char* const sig_name,
     intf_object_set(intf, inst);
     inst->priv = intf;
 
+    // If Flags are given, parse them
+    flags = GETP_CHAR(data, "parameters.Flags");
+    if(flags != NULL) {
+        intf_update_flag(inst, flags, true);
+    }
+
+    update_mibs(inst);
     update_queries(NULL, REASON_INTF);
 
 exit:
@@ -292,7 +300,7 @@ void _intf_flags_changed(UNUSED const char* const sig_name,
     amxd_object_t* object = amxd_dm_signal_get_object(nm_get_dm(), data);
 
     // Update mibs
-    amxo_parser_apply_mibs(nm_get_parser(), object, nm_intf_matches);
+    update_mibs(object);
 
     // Get the difference between to and from
     amxc_set_init(&from, false);
@@ -362,4 +370,8 @@ void _intf_changed(UNUSED const char* const sig_name,
 exit:
     amxc_string_clean(&str);
     amxc_set_clean(&set);
+}
+
+void update_mibs(amxd_object_t* object) {
+    amxo_parser_apply_mibs(nm_get_parser(), object, nm_intf_matches);
 }

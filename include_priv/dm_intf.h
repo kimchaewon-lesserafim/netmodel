@@ -82,6 +82,7 @@ void init_queries(void);
 void cleanup_queries(void);
 
 void update_queries(const amxc_set_t* flags, enum query_update_reason reason);
+void update_mibs(amxd_object_t* object);
 
 // Datamodel functions
 amxd_status_t _setFlag(amxd_object_t* object,
