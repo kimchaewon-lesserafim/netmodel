@@ -69,7 +69,6 @@
 #include <stdbool.h>
 
 #include "netmodel.h"
-#include "dm_netmodel.h"
 
 typedef struct _intf intf_t;           /**< @brief Internal data type used to reference an Intf. */
 typedef struct _intf_link intf_link_t; /**< @brief Handle for iterating over LLIntf/ULIntf dependencies. */

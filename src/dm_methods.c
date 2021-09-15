@@ -62,6 +62,7 @@
 #include <debug/sahtrace.h>
 
 #include "intf.h"
+#include "dm_netmodel.h"
 
 #define ME "netmodel"
 
