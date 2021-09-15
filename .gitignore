@@ -1,2 +1,5 @@
 **/output/*
 **/run_test
+*.swp
+tags
+*.out
