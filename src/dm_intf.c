@@ -127,6 +127,82 @@ static void intf_link_handler(intf_t* ulintf, intf_t* llintf, bool value, UNUSED
     amxd_trans_clean(&trans);
 }
 
+static void intf_update_flag(amxd_object_t* obj, const char* flag, bool add) {
+    amxc_var_t ret;
+    amxc_var_t args;
+
+    amxc_var_init(&ret);
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "flag", flag);
+    amxc_var_add_key(cstring_t, &args, "condition", "");
+    amxc_var_add_key(cstring_t, &args, "traverse", "this");
+
+    if(add) {
+        _setFlag(obj, NULL, &args, &ret);
+    } else {
+        _clearFlag(obj, NULL, &args, &ret);
+    }
+
+    amxc_var_clean(&ret);
+    amxc_var_clean(&args);
+}
+
+static amxp_expr_status_t nm_custom_field_fetcher(amxp_expr_t* expr,
+                                                  amxc_var_t* value,
+                                                  const char* path,
+                                                  void* priv) {
+    amxp_expr_status_t status = amxp_expr_status_unknown_error;
+    amxd_object_t* intf_obj = (amxd_object_t*) priv;
+    intf_t* intf = (intf_t*) intf_obj->priv;
+
+    if(path[0] == '.') {
+        // Field is object path.
+        status = amxd_object_expr_get_field(expr, value, path, intf_obj);
+    } else {
+        // Field is flag.
+        amxc_var_set(bool, value, amxc_set_has_flag(intf_flagset(intf), path));
+        status = amxp_expr_status_ok;
+    }
+
+    return status;
+}
+
+static bool nm_intf_matches(amxd_object_t* intf,
+                            amxp_expr_t* expression) {
+    return amxp_expr_evaluate(expression, nm_custom_field_fetcher, intf, NULL);
+}
+
+static void ul_ll_updated(const amxc_var_t* data,
+                          enum link_layer layer,
+                          enum link_action action) {
+    amxd_object_t* obj = NULL;
+    const char* ulintf = NULL;
+    const char* llintf = NULL;
+    intf_t* ul = NULL;
+    intf_t* ll = NULL;
+
+    obj = amxd_dm_signal_get_object(nm_get_dm(), data);
+    when_null(obj, exit);
+
+    ulintf = layer == UPPER ? amxd_object_get_name(amxd_object_get_parent(obj), AMXD_OBJECT_NAMED) : GET_CHAR(data, "name");
+    llintf = layer == UPPER ? GET_CHAR(data, "name") : amxd_object_get_name(amxd_object_get_parent(obj), AMXD_OBJECT_NAMED);
+
+    ul = intf_find(ulintf);
+    ll = intf_find(llintf);
+    when_null(ul, exit);
+    when_null(ll, exit);
+
+    if(action == LINK) {
+        intf_link(ul, ll);
+    } else {
+        intf_unlink(ul, ll);
+    }
+
+exit:
+    return;
+}
+
 void init_intf(void) {
     intf_add_linklistener(NULL, NULL, intf_link_handler, NULL, true);
 }
@@ -181,36 +257,6 @@ void _interface_removed(UNUSED const char* const sig_name,
     update_queries(NULL, REASON_INTF);
 }
 
-static void ul_ll_updated(const amxc_var_t* data,
-                          enum link_layer layer,
-                          enum link_action action) {
-    amxd_object_t* obj = NULL;
-    const char* ulintf = NULL;
-    const char* llintf = NULL;
-    intf_t* ul = NULL;
-    intf_t* ll = NULL;
-
-    obj = amxd_dm_signal_get_object(nm_get_dm(), data);
-    when_null(obj, exit);
-
-    ulintf = layer == UPPER ? amxd_object_get_name(amxd_object_get_parent(obj), AMXD_OBJECT_NAMED) : GET_CHAR(data, "name");
-    llintf = layer == UPPER ? GET_CHAR(data, "name") : amxd_object_get_name(amxd_object_get_parent(obj), AMXD_OBJECT_NAMED);
-
-    ul = intf_find(ulintf);
-    ll = intf_find(llintf);
-    when_null(ul, exit);
-    when_null(ll, exit);
-
-    if(action == LINK) {
-        intf_link(ul, ll);
-    } else {
-        intf_unlink(ul, ll);
-    }
-
-exit:
-    return;
-}
-
 void _ulintf_added(UNUSED const char* const sig_name,
                    const amxc_var_t* const data,
                    UNUSED void* const priv) {
@@ -233,31 +279,6 @@ void _llintf_removed(UNUSED const char* const sig_name,
                      const amxc_var_t* const data,
                      UNUSED void* const priv) {
     ul_ll_updated(data, UPPER, UNLINK);
-}
-
-static amxp_expr_status_t nm_custom_field_fetcher(amxp_expr_t* expr,
-                                                  amxc_var_t* value,
-                                                  const char* path,
-                                                  void* priv) {
-    amxp_expr_status_t status = amxp_expr_status_unknown_error;
-    amxd_object_t* intf_obj = (amxd_object_t*) priv;
-    intf_t* intf = (intf_t*) intf_obj->priv;
-
-    if(path[0] == '.') {
-        // Field is object path.
-        status = amxd_object_expr_get_field(expr, value, path, intf_obj);
-    } else {
-        // Field is flag.
-        amxc_var_set(bool, value, amxc_set_has_flag(intf_flagset(intf), path));
-        status = amxp_expr_status_ok;
-    }
-
-    return status;
-}
-
-static bool nm_intf_matches(amxd_object_t* intf,
-                            amxp_expr_t* expression) {
-    return amxp_expr_evaluate(expression, nm_custom_field_fetcher, intf, NULL);
 }
 
 void _intf_flags_changed(UNUSED const char* const sig_name,
@@ -290,27 +311,6 @@ void _intf_flags_changed(UNUSED const char* const sig_name,
 
     amxc_set_clean(&to);
     amxc_set_clean(&from);
-}
-
-static void intf_update_flag(amxd_object_t* obj, const char* flag, bool add) {
-    amxc_var_t ret;
-    amxc_var_t args;
-
-    amxc_var_init(&ret);
-    amxc_var_init(&args);
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "flag", flag);
-    amxc_var_add_key(cstring_t, &args, "condition", "");
-    amxc_var_add_key(cstring_t, &args, "traverse", "this");
-
-    if(add) {
-        _setFlag(obj, NULL, &args, &ret);
-    } else {
-        _clearFlag(obj, NULL, &args, &ret);
-    }
-
-    amxc_var_clean(&ret);
-    amxc_var_clean(&args);
 }
 
 void _intf_status_changed(UNUSED const char* const sig_name,
