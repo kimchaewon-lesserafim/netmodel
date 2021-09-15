@@ -59,6 +59,24 @@
 ****************************************************************************/
 
 %populate {
-    object NetModel {
+    object NetModel.Intf {
+        instance add("lan") {
+            parameter Name = "lan";
+            parameter Enable = false;
+            parameter Status = true;
+            parameter Flags = "tr181-intf ipv4";
+        }
+        instance add("wan") {
+            parameter Name = "wan";
+            parameter Enable = false;
+            parameter Status = false;
+            parameter Flags = "tr181-intf ipv4";
+        }
+        instance add("loopback") {
+            parameter Name = "loopback";
+            parameter Enable = false;
+            parameter Status = false;
+            parameter Flags = "tr181-intf ipv4";
+        }
     }
 }
