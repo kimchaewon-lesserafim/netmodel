@@ -61,6 +61,7 @@
 %config {
     name = "netmodel";
     import-dbg = true;
+    dm-eventing-enabled = true;
 
     // Default MIB directory
     default_mib_dir = "/etc/amx/netmodel/mibs";
@@ -79,10 +80,11 @@
     // Other options
     // SAHTRACE
     sahtrace = {
-        type = "syslog",
-        level = 200
+        type = "file",
+        file = "/home/alexander/workspace/logfile",
+        level = 500
     };
-    trace-zones = {netmodel = 200};
+    trace-zones = {netmodel = 500, ip_mib = 500};
 }
 
 #include "mod_sahtrace.odl";
