@@ -241,6 +241,8 @@ void _interface_added(UNUSED const char* const sig_name,
     // If Flags are given, parse them
     flags = GETP_CHAR(data, "parameters.Flags");
     if(flags != NULL) {
+        // Clear and set the flags to trigger an object-changed event, TODO find some nicer way to do this
+        intf_update_flag(inst, flags, false);
         intf_update_flag(inst, flags, true);
     }
 
