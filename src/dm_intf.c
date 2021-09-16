@@ -295,28 +295,19 @@ void _intf_flags_changed(UNUSED const char* const sig_name,
                          UNUSED void* const priv) {
     amxc_set_t from;
     amxc_set_t to;
-    amxc_set_t* base = NULL;
-    amxc_set_t* operand = NULL;
     amxd_object_t* object = amxd_dm_signal_get_object(nm_get_dm(), data);
 
     // Update mibs
     update_mibs(object);
 
-    // Get the difference between to and from
+    // Get the differences between to and from
     amxc_set_init(&from, false);
     amxc_set_init(&to, false);
     amxc_set_parse(&from, GETP_CHAR(data, "parameters.Flags.from"));
     amxc_set_parse(&to, GETP_CHAR(data, "parameters.Flags.to"));
-    if(amxc_set_get_count(&from, NULL) > amxc_set_get_count(&to, NULL)) {
-        base = &from;
-        operand = &to;
-    } else {
-        base = &to;
-        operand = &from;
-    }
-    amxc_set_subtract(base, operand);
+    amxc_set_symmetric_difference(&from, &to);
 
-    update_queries(base, REASON_FLAG);
+    update_queries(&from, REASON_FLAG);
 
     amxc_set_clean(&to);
     amxc_set_clean(&from);

@@ -118,7 +118,7 @@
              * Flag names are arbitrary, the only restriction is that they must not contain spaces
              * @version 1.0
              */
-            %read-only ssv_string Flags;
+            ssv_string Flags;
 
             /**
              * Upper layer dependency
