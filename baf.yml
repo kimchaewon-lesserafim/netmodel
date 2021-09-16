@@ -52,8 +52,8 @@ artifacts:
 - source: "odl/$(COMPONENT)_definition.odl"
   destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl"
   permissions: "0644"
-- source: "odl/$(COMPONENT)_defaults.odl"
-  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl"
+- source: "odl/$(COMPONENT)_defaults/*"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/"
   permissions: "0644"
 
 - source: "odl/netmodel/interface_definition.odl"

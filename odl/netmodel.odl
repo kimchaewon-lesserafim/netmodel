@@ -66,16 +66,17 @@
     // Default MIB directory
     default_mib_dir = "/etc/amx/netmodel/mibs";
 
-    odl = {
+    storage-path = "${rw_data_path}/${name}/";
+    %global odl = {
         dm-save = true,
         dm-save-on-changed = true,
         dm-save-delay = 1000,
+        dm-defaults = "${name}_defaults/",
         directory = "${storage-path}/odl"
     };
 
     // main files
     definition_file = "${name}_definition.odl";
-    defaults_file = "${name}_defaults.odl";
 
     // Other options
     // SAHTRACE

@@ -10,7 +10,8 @@ define install_to
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(1)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl
+	$(INSTALL) -d -m 0755 $(1)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/* $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
 	$(INSTALL) -D -p -m 0644 odl/netmodel/interface_definition.odl $(1)/etc/amx/$(COMPONENT)/netmodel/interface_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/netmodel/interface_functions.odl $(1)/etc/amx/$(COMPONENT)/netmodel/interface_functions.odl
 	$(INSTALL) -D -p -m 0644 odl/netmodel/query_definition.odl $(1)/etc/amx/$(COMPONENT)/netmodel/query_definition.odl
