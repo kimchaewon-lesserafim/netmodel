@@ -175,15 +175,15 @@ include "netmodel/interface_functions.odl";
         filter 'path matches "NetModel\.Intf\.[0-9]+\.LLIntf\.$"';
 
     on event "dm:object-changed" call intf_flags_changed
-        filter 'path matches "NetModel\.Intf\.*" &&
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.$" &&
                 contains("parameters.Flags")';
 
     on event "dm:object-changed" call intf_status_changed
-        filter 'path matches "NetModel\.Intf\.*" &&
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.$" &&
                 contains("parameters.Status")';
 
     on event "dm:object-changed" call intf_enable_changed
-        filter 'path matches "NetModel\.Intf\.*" &&
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.$" &&
                 contains("parameters.Enable")';
 
     on event "dm:object-changed" call intf_changed
