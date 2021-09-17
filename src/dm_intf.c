@@ -246,7 +246,6 @@ void _interface_added(UNUSED const char* const sig_name,
         intf_update_flag(inst, flags, true);
     }
 
-    update_mibs(inst);
     update_queries(NULL, REASON_INTF);
 
 exit:
