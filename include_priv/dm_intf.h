@@ -191,6 +191,10 @@ void _intf_changed(const char* const sig_name,
                    const amxc_var_t* const data,
                    void* const priv);
 
+void _mib_changed(const char* const sig_name,
+                  const amxc_var_t* const data,
+                  void* const priv);
+
 // Action handlers
 amxd_status_t _query_removed(amxd_object_t* object,
                              amxd_param_t* param,

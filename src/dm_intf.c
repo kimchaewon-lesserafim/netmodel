@@ -238,14 +238,12 @@ void _interface_added(UNUSED const char* const sig_name,
     intf_object_set(intf, inst);
     inst->priv = intf;
 
-    // If Flags are given, parse them
     flags = GETP_CHAR(data, "parameters.Flags");
     if(flags != NULL) {
-        // Clear and set the flags to trigger an object-changed event, TODO find some nicer way to do this
-        intf_update_flag(inst, flags, false);
         intf_update_flag(inst, flags, true);
     }
 
+    update_mibs(inst);
     update_queries(NULL, REASON_INTF);
 
 exit:
@@ -362,6 +360,12 @@ void _intf_changed(UNUSED const char* const sig_name,
 exit:
     amxc_string_clean(&str);
     amxc_set_clean(&set);
+}
+
+void _mib_changed(UNUSED const char* const sig_name,
+                  UNUSED const amxc_var_t* const data,
+                  UNUSED void* const priv) {
+    update_queries(NULL, REASON_PARAM);
 }
 
 void update_mibs(amxd_object_t* object) {

@@ -188,4 +188,7 @@ include "netmodel/interface_functions.odl";
 
     on event "dm:object-changed" call intf_changed
         filter 'path matches "NetModel\.Intf\.*"';
+
+    on event regexp("dm:mib-*") call mib_changed
+        filter 'path matches "NetModel\.Intf\.*"';
 }
