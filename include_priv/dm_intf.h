@@ -72,7 +72,8 @@ enum query_update_reason {
     REASON_FLAG,
     REASON_LINK,
     REASON_INTF,
-    REASON_PARAM
+    REASON_PARAM,
+    REASON_MIB
 };
 
 // init/cleanup functions

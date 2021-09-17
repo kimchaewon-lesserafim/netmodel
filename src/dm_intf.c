@@ -365,7 +365,7 @@ exit:
 void _mib_changed(UNUSED const char* const sig_name,
                   UNUSED const amxc_var_t* const data,
                   UNUSED void* const priv) {
-    update_queries(NULL, REASON_PARAM);
+    update_queries(NULL, REASON_MIB);
 }
 
 void update_mibs(amxd_object_t* object) {

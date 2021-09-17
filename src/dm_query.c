@@ -255,6 +255,11 @@ void update_queries(const amxc_set_t* set, enum query_update_reason reason) {
                     query_invalidate(q);
                 }
                 break;
+            case REASON_MIB:
+                if(strstr(query_class_function(query_class(q))->name, "Parameter") != NULL) {
+                    query_invalidate(q);
+                }
+                break;
             }
         }
     }
