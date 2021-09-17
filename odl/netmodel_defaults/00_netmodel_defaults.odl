@@ -62,7 +62,7 @@
     object NetModel.Intf {
         instance add("lan") {
             parameter Name = "lan";
-            parameter Flags = "ipv4";
+            parameter Flags = "ipv4 up enabled";
         }
         instance add("wan") {
             parameter Name = "wan";
@@ -70,7 +70,7 @@
         }
         instance add("loopback") {
             parameter Name = "loopback";
-            parameter Flags = "ipv4";
+            parameter Flags = "ipv4 up enabled";
         }
     }
 }
