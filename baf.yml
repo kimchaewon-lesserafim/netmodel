@@ -28,8 +28,10 @@ configs:
 makefiles:
   compile:
     - directory: "src"
+    - directory: "mibs/src/ip"
   clean:
     - directory: "src"
+    - directory: "mibs/src/ip"
     - directory: "test"
   doc:
     - directory: "doc"
@@ -41,29 +43,21 @@ makefiles:
       target: "coverage"
 
 artifacts:
-- source: "output/$(MACHINE)/$(COMPONENT).so"
-  destination: "/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so"
+- source: "output/$(MACHINE)/*.so"
+  destination: "/usr/lib/amx/$(COMPONENT)/"
   permissions: "0755"
   version: False
 
-- source: "odl/$(COMPONENT).odl"
-  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT).odl"
-  permissions: "0644"
-- source: "odl/$(COMPONENT)_definition.odl"
-  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl"
-  permissions: "0644"
-- source: "odl/$(COMPONENT)_defaults/*"
-  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/"
+- source: "odl/*.odl"
+  destination: "/etc/amx/$(COMPONENT)/"
   permissions: "0644"
 
-- source: "odl/netmodel/interface_definition.odl"
-  destination: "/etc/amx/$(COMPONENT)/netmodel/interface_definition.odl"
+- source: "odl/$(COMPONENT)/*.odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)/"
   permissions: "0644"
-- source: "odl/netmodel/interface_functions.odl"
-  destination: "/etc/amx/$(COMPONENT)/netmodel/interface_functions.odl"
-  permissions: "0644"
-- source: "odl/netmodel/query_definition.odl"
-  destination: "/etc/amx/$(COMPONENT)/netmodel/query_definition.odl"
+
+- source: "mibs/*.odl"
+  destination: "/etc/amx/$(COMPONENT)/mibs/"
   permissions: "0644"
 
 - source: "$(BINDIR)/amxrt"
