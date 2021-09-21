@@ -152,8 +152,8 @@ static void set_rm_var_str(amxd_object_t* const object, const char* const name, 
 static void cb(UNUSED const char* const sig_name, const amxc_var_t* const data, void* const priv) {
     amxd_object_t* obj = (amxd_object_t*)priv;
 
-    // set_nm_var_str(obj, "Status_ext", GETP_CHAR(data, "parameters.Status.to"));
-    set_nm_var_str(obj, "Status_ext", GETP_CHAR(data, "parameters.LastName.to"));
+    set_nm_var_str(obj, "Status_ext", GETP_CHAR(data, "parameters.Status.to"));
+    //set_nm_var_str(obj, "Status_ext", GETP_CHAR(data, "parameters.LastName.to"));
 }
 
 static int subscribe(amxd_object_t* const object) {
@@ -162,14 +162,14 @@ static int subscribe(amxd_object_t* const object) {
     amxc_var_t* var = NULL;
     amxc_string_t str;
     const char* name = amxd_object_get_name(object, AMXD_OBJECT_NAMED);
-    // const char* expr = "notification == 'dm:object-changed' && contains('parameters.Status.to')";
-    const char* expr = "notification == 'dm:object-changed' && contains('parameters.LastName.to')";
+    const char* expr = "notification == 'dm:object-changed' && contains('parameters.Status.to')";
+    //const char* expr = "notification == 'dm:object-changed' && contains('parameters.LastName.to')";
     const char* remote_obj_path = NULL;
 
     amxc_var_init(&data);
     amxc_string_init(&str, 0);
-    // amxc_string_setf(&str, "IP.Interface.[Alias == '%s'].", name);
-    amxc_string_setf(&str, "Phonebook.Contact.[FirstName == '%s'].", name);
+    amxc_string_setf(&str, "IP.Interface.[Alias == '%s'].", name);
+    //amxc_string_setf(&str, "Phonebook.Contact.[FirstName == '%s'].", name);
 
     ret = amxb_get(ctx, amxc_string_get(&str, 0), 0, &data, 5);
     if(ret != AMXB_STATUS_OK) {
@@ -189,8 +189,8 @@ static int subscribe(amxd_object_t* const object) {
         goto exit;
     }
 
-    // set_nm_var_str(object, "Status_ext", GETP_CHAR(var, "Status"));
-    set_nm_var_str(object, "Status_ext", GETP_CHAR(var, "LastName"));
+    set_nm_var_str(object, "Status_ext", GETP_CHAR(var, "Status"));
+    //set_nm_var_str(object, "Status_ext", GETP_CHAR(var, "LastName"));
     set_nm_var_str(object, "InterfacePath", remote_obj_path);
 
     ret = 0;
@@ -222,11 +222,11 @@ static int __attribute__((constructor)) mib_init(void) {
 
     SAH_TRACEZ_INFO(ME, "Mib init triggered");
 
-    // ctx = amxb_be_who_has("IP.Interface.");
-    ctx = amxb_be_who_has("Phonebook.Contact.");
+    ctx = amxb_be_who_has("IP.Interface.");
+    //ctx = amxb_be_who_has("Phonebook.Contact.");
     if (NULL == ctx) {
-        // SAH_TRACEZ_ERROR(ME, "Could not find provider for IP.Interface.");
-        SAH_TRACEZ_ERROR(ME, "Could not find provider for Phonebook.Contact.");
+        SAH_TRACEZ_ERROR(ME, "Could not find provider for IP.Interface.");
+        //SAH_TRACEZ_ERROR(ME, "Could not find provider for Phonebook.Contact.");
         goto exit;
     }
 
@@ -278,8 +278,8 @@ void _intf_status_ext_changed(UNUSED const char* const sig_name,
     amxd_object_t* obj = amxd_dm_signal_get_object(nm_get_dm(), data);
     when_null(obj, exit);
 
-    set_rm_var_str(obj, "LastName", status);
-    // set_rm_var_str(obj, "Status", status);
+    //set_rm_var_str(obj, "LastName", status);
+    set_rm_var_str(obj, "Status", status);
 exit:
     return;
 }
