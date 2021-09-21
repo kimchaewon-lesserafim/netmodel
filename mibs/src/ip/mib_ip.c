@@ -183,9 +183,11 @@ static int subscribe(amxd_object_t* const object) {
     when_null(var, exit);
     remote_obj_path = amxc_var_key(var);
 
+    SAH_TRACEZ_INFO(ME, "Going to subscribe on object %s with expr %s", remote_obj_path, expr);
+
     ret = amxb_subscribe(ctx, remote_obj_path, expr, cb, object);
     if(ret != AMXB_STATUS_OK) {
-        SAH_TRACEZ_ERROR(ME, "Failed to subscribe for object %s", remote_obj_path);
+        SAH_TRACEZ_ERROR(ME, "Failed to subscribe for object %s, ret = %d", remote_obj_path, ret);
         goto exit;
     }
 

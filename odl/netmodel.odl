@@ -81,8 +81,8 @@
     // Other options
     // SAHTRACE
     sahtrace = {
-        type = "file",
-        file = "/home/alexander/workspace/logfile",
+        type = "syslog",
+        //file = "/home/alexander/workspace/logfile",
         level = 500
     };
     trace-zones = {netmodel = 500, ip_mib = 500};
