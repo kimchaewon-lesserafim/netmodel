@@ -74,6 +74,8 @@
 #include <amxb/amxb.h>
 #include <debug/sahtrace.h>
 
+#include "netmodel.h"
+
 /**********************************************************
 * Macro definitions
 **********************************************************/
@@ -111,75 +113,58 @@ void _intf_status_ext_changed(const char* const sig_name,
 * Functions
 **********************************************************/
 
-static amxc_string_t* object_path_to_name(const char* path) {
-    amxc_llist_t list;
-    amxc_string_t str;
-    amxc_string_t* ret = NULL;
+static void set_nm_var_str(const amxd_object_t* const object, const char* const name, const char* const value) {
+    amxd_trans_t trans;
+    amxd_status_t status = amxd_status_unknown_error;
 
-    amxc_llist_init(&list);
-    amxc_string_init(&str, 0);
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, object);
+    amxd_trans_set_value(cstring_t, &trans, name, value);
+    status = amxd_trans_apply(&trans, nm_get_dm());
+    if(status != amxd_status_ok) {
+        SAH_TRACEZ_WARNING(ME, "Failed to set parameter %s", name);
+    }
 
-    amxc_string_set(&str, path);
-    amxc_string_split_to_llist(&str, &list, '.');
-    ret = amxc_container_of(amxc_llist_take_at(&list, amxc_llist_size(&list) - 2), amxc_string_t, it);
-
-    amxc_llist_clean(&list, amxc_string_list_it_free);
-    amxc_string_clean(&str);
-
-    return ret;
+    amxd_trans_clean(&trans);
 }
 
-static void set_var(const char* const object, const char* const name, const char* const value) {
+static void set_rm_var_str(amxd_object_t* const object, const char* const name, const char* const value) {
     amxc_var_t values;
     amxc_var_t ret;
     int status = AMXB_ERROR_UNKNOWN;
+    const char* remote_obj_path = amxd_object_get_cstring_t(object, "InterfacePath", NULL);
 
     amxc_var_init(&values);
     amxc_var_init(&ret);
     amxc_var_set_type(&values, AMXC_VAR_ID_HTABLE);
-
     amxc_var_add_key(cstring_t, &values, name, value);
 
-    status = amxb_set(ctx, object, &values, &ret, 5);
+    status = amxb_set(ctx, remote_obj_path, &values, &ret, 5);
     if(status != AMXB_STATUS_OK) {
-        SAH_TRACEZ_ERROR(ME, "Failed to set %s to %s for object %s", name, value, object);
+        SAH_TRACEZ_ERROR(ME, "Failed to set %s to %s for object %s", name, value, remote_obj_path);
     }
 
     amxc_var_clean(&ret);
     amxc_var_clean(&values);
 }
 
-static void set_nm_var(const char* const intf, const char* const name, const char* const value) {
-    amxc_string_t str;
-
-    amxc_string_init(&str, 0);
-    amxc_string_setf(&str, "NetModel.Intf.%s.", intf);
-    set_var(amxc_string_get(&str, 0), name, value);
-
-    amxc_string_clean(&str);
-}
-
-static void set_rm_var(const char* const intf, const char* const name, const char* const value) {
-    amxc_var_t* var = amxc_var_get_key(&local_storage, intf, AMXC_VAR_FLAG_DEFAULT);
-
-    set_var(amxc_var_constcast(cstring_t, var), name, value);
-}
-
 static void cb(UNUSED const char* const sig_name, const amxc_var_t* const data, void* const priv) {
-    const char* name = (const char*) priv;
+    amxd_object_t* obj = (amxd_object_t*)priv;
 
-    // set_nm_var(name, "Status_ext", GETP_CHAR(data, "parameters.Status.to"));
-    set_nm_var(name, "Status_ext", GETP_CHAR(data, "parameters.LastName.to"));
+    // set_nm_var_str(obj, "Status_ext", GETP_CHAR(data, "parameters.Status.to"));
+    set_nm_var_str(obj, "Status_ext", GETP_CHAR(data, "parameters.LastName.to"));
 }
 
-static int subscribe(const char* const name) {
+static int subscribe(amxd_object_t* const object) {
     int ret = -1;
     amxc_var_t data;
     amxc_var_t* var = NULL;
-    amxc_var_t* var_name = NULL;
     amxc_string_t str;
+    const char* name = amxd_object_get_name(object, AMXD_OBJECT_NAMED);
     // const char* expr = "notification == 'dm:object-changed' && contains('parameters.Status.to')";
     const char* expr = "notification == 'dm:object-changed' && contains('parameters.LastName.to')";
+    const char* remote_obj_path = NULL;
 
     amxc_var_init(&data);
     amxc_string_init(&str, 0);
@@ -196,19 +181,17 @@ static int subscribe(const char* const name) {
     when_null(var, exit);
     var = GETI_ARG(var, 0);
     when_null(var, exit);
+    remote_obj_path = amxc_var_key(var);
 
-    var_name = amxc_var_add_new_key(&local_storage, name);
-    amxc_var_set(cstring_t, var_name, amxc_var_key(var));
-
-    ret = amxb_subscribe(ctx, amxc_var_key(var), expr, cb, (void*)amxc_var_key(var_name));
+    ret = amxb_subscribe(ctx, remote_obj_path, expr, cb, object);
     if(ret != AMXB_STATUS_OK) {
-        SAH_TRACEZ_ERROR(ME, "Failed to subscribe for object %s", amxc_var_key(var));
+        SAH_TRACEZ_ERROR(ME, "Failed to subscribe for object %s", remote_obj_path);
         goto exit;
     }
 
-    // set_nm_var(name, "Status_ext", GETP_CHAR(var, "Status"));
-    set_nm_var(name, "Status_ext", GETP_CHAR(var, "LastName"));
-    set_nm_var(name, "InterfacePath", amxc_var_key(var));
+    // set_nm_var_str(object, "Status_ext", GETP_CHAR(var, "Status"));
+    set_nm_var_str(object, "Status_ext", GETP_CHAR(var, "LastName"));
+    set_nm_var_str(object, "InterfacePath", remote_obj_path);
 
     ret = 0;
 
@@ -218,15 +201,20 @@ exit:
     return ret;
 }
 
-static int unsubscribe(const char* const name) {
-    amxc_var_t* var = amxc_var_get_key(&local_storage, name, AMXC_VAR_FLAG_DEFAULT);
+static int unsubscribe(amxd_object_t* const object) {
+    int ret = -1;
+    const char* remote_obj_path = amxd_object_get_cstring_t(object, "InterfacePath", NULL);
+    when_str_empty(remote_obj_path, exit);
 
-    amxb_unsubscribe(ctx, amxc_var_constcast(cstring_t, var), cb, (void*)amxc_var_key(var));
+    amxb_unsubscribe(ctx, remote_obj_path, cb, object);
 
-    set_nm_var(name, "Status_ext", "Unknown");
-    set_nm_var(name, "InterfacePath", "");
+    set_nm_var_str(object, "Status_ext", "Unknown");
+    set_nm_var_str(object, "InterfacePath", "");
 
-    return 0;
+    ret = 0;
+
+exit:
+    return ret;
 }
 
 static int __attribute__((constructor)) mib_init(void) {
@@ -255,62 +243,43 @@ static int __attribute__((destructor)) mib_clean(void) {
     SAH_TRACEZ_INFO(ME, "Mib clean triggered");
     ctx = NULL;
     amxc_var_clean(&local_storage);
+
     return 0;
 }
 
 void _mib_added(UNUSED const char* const sig_name,
                 const amxc_var_t* const data,
                 UNUSED void* const priv) {
-    const char* name = NULL;
-    amxc_string_t* str = NULL;
+    amxd_object_t* obj = amxd_dm_signal_get_object(nm_get_dm(), data);
+    when_null(obj, exit);
 
-    str = object_path_to_name(GET_CHAR(data, "object"));
-    name = amxc_string_get(str, 0);
+    subscribe(obj);
 
-    subscribe(name);
-
-    amxc_string_delete(&str);
+exit:
+    return;
 }
 
 void _mib_removed(UNUSED const char* const sig_name,
                   const amxc_var_t* const data,
                   UNUSED void* const priv) {
-    const char* name = NULL;
-    amxc_string_t* str = NULL;
-    amxc_var_t* var = NULL;
+    amxd_object_t* obj = amxd_dm_signal_get_object(nm_get_dm(), data);
+    when_null(obj, exit);
 
-    str = object_path_to_name(GET_CHAR(data, "object"));
-    name = amxc_string_get(str, 0);
-
-    // Check if there is an existing subscription
-    var = amxc_var_get_key(&local_storage, name, AMXC_VAR_FLAG_DEFAULT);
-    if(var == NULL) {
-        SAH_TRACEZ_ERROR(ME, "No subscription found for intf %s", name);
-        goto exit;
-    }
-
-    unsubscribe(name);
-
-    // Remove the name from the local storage
-    amxc_var_take_it(var);
-    amxc_var_delete(&var);
+    unsubscribe(obj);
 
 exit:
-    amxc_string_delete(&str);
+    return;
 }
 
 void _intf_status_ext_changed(UNUSED const char* const sig_name,
                               const amxc_var_t* const data,
                               UNUSED void* const priv) {
     const char* status = GETP_CHAR(data, "parameters.Status_ext.to");
-    const char* name = NULL;
-    amxc_string_t* str = NULL;
+    amxd_object_t* obj = amxd_dm_signal_get_object(nm_get_dm(), data);
+    when_null(obj, exit);
 
-    str = object_path_to_name(GET_CHAR(data, "object"));
-    name = amxc_string_get(str, 0);
-
-    set_rm_var(name, "LastName", status);
-    // set_rm_var(name, "Status", status);
-
-    amxc_string_delete(&str);
+    set_rm_var_str(obj, "LastName", status);
+    // set_rm_var_str(obj, "Status", status);
+exit:
+    return;
 }

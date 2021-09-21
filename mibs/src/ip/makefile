@@ -32,8 +32,8 @@ else
 	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=c11
 endif
 
-LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC
-LDFLAGS += -lamxc -lamxp -lamxd -lamxb -lamxo -lsahtrace
+LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC -L$(OBJDIR)
+LDFLAGS += -lamxc -lamxp -lamxd -lamxb -lamxo -lsahtrace -l:netmodel.so
 
 # targets
 all: $(TARGET_SO) $(TARGET_A)
