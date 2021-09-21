@@ -13,6 +13,8 @@ define install_to
 	$(INSTALL) -D -p -m 0644 odl/*.odl $(1)/etc/amx/$(COMPONENT)/
 	$(INSTALL) -d -m 0755 $(1)//etc/amx/$(COMPONENT)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/*.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)/
+	$(INSTALL) -d -m 0755 $(1)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/*.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
 	$(INSTALL) -d -m 0755 $(1)//etc/amx/$(COMPONENT)/mibs
 	$(INSTALL) -D -p -m 0644 mibs/*.odl $(1)/etc/amx/$(COMPONENT)/mibs/
 	$(INSTALL) -d -m 0755 $(1)$(BINDIR)

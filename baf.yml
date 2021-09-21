@@ -56,6 +56,10 @@ artifacts:
   destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)/"
   permissions: "0644"
 
+- source: "odl/$(COMPONENT)_defaults/*.odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/"
+  permissions: "0644"
+
 - source: "mibs/*.odl"
   destination: "/etc/amx/$(COMPONENT)/mibs/"
   permissions: "0644"
