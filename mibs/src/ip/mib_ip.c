@@ -91,7 +91,6 @@
 **********************************************************/
 
 static amxb_bus_ctx_t* ctx = NULL;
-static amxc_var_t local_storage;
 
 /**********************************************************
 * Function Prototypes
@@ -232,9 +231,6 @@ static int __attribute__((constructor)) mib_init(void) {
         goto exit;
     }
 
-    amxc_var_init(&local_storage);
-    amxc_var_set_type(&local_storage, AMXC_VAR_ID_HTABLE);
-
     ret = 0;
 
 exit:
@@ -244,7 +240,6 @@ exit:
 static int __attribute__((destructor)) mib_clean(void) {
     SAH_TRACEZ_INFO(ME, "Mib clean triggered");
     ctx = NULL;
-    amxc_var_clean(&local_storage);
 
     return 0;
 }
