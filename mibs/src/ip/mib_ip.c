@@ -112,6 +112,12 @@ void _intf_status_ext_changed(const char* const sig_name,
 * Functions
 **********************************************************/
 
+static void update_bus_ctx(void) {
+    if(ctx == NULL) {
+        ctx = amxb_be_who_has("IP.Interface.");
+    }
+}
+
 static void set_nm_var_str(const amxd_object_t* const object, const char* const name, const char* const value) {
     amxd_trans_t trans;
     amxd_status_t status = amxd_status_unknown_error;
@@ -165,6 +171,8 @@ static int subscribe(amxd_object_t* const object) {
     //const char* expr = "notification == 'dm:object-changed' && contains('parameters.LastName.to')";
     const char* remote_obj_path = NULL;
 
+    update_bus_ctx();
+
     amxc_var_init(&data);
     amxc_string_init(&str, 0);
     amxc_string_setf(&str, "IP.Interface.[Alias == '%s'].", name);
@@ -206,6 +214,8 @@ static int unsubscribe(amxd_object_t* const object) {
     int ret = -1;
     const char* remote_obj_path = amxd_object_get_cstring_t(object, "InterfacePath", NULL);
     when_str_empty(remote_obj_path, exit);
+
+    update_bus_ctx();
 
     amxb_unsubscribe(ctx, remote_obj_path, cb, object);
 
