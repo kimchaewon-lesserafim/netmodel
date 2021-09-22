@@ -99,7 +99,7 @@
              * The textual name used to identify the interface, which is chosen by the CPE
              * @version 1.0
              */
-            %read-only string Name;
+            %persistent %read-only string Name;
 
             /**
              * The accumulated time in seconds since the interface entered its current operational state.
@@ -118,7 +118,7 @@
              * Flag names are arbitrary, the only restriction is that they must not contain spaces
              * @version 1.0
              */
-            ssv_string Flags;
+            %persistent ssv_string Flags;
 
             /**
              * Path to the mapped Interface Instance, this parameter depends on the dedicated ipv4, ipv6, vlan, ethernet or ppp flag.
@@ -130,7 +130,7 @@
              * Upper layer dependency
              * @version 1.0
              */
-            object ULIntf[] {
+            %persistent object ULIntf[] {
                 /**
                  * The textual name used to identify the interface, which is chosen by the CPE
                  * @version 1.0
@@ -142,7 +142,7 @@
              * Lower layer dependency
              * @version 1.0
              */
-            object LLIntf[] {
+            %persistent object LLIntf[] {
                 /**
                  * The textual name used to identify the interface, which is chosen by the CPE
                  * @version 1.0
