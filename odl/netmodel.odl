@@ -88,12 +88,15 @@
     trace-zones = {netmodel = 500, ip_mib = 500};
 }
 
+requires "IP.Interface.";
+
 #include "mod_sahtrace.odl";
 
 import "mod-dmext.so";
 import "${name}.so" as "${name}";
 
 include "${definition_file}";
+include "${default_mib_dir}";
 
 %define {
     entry-point netmodel.nm_main;
