@@ -69,7 +69,6 @@
 #include <stdbool.h>
 
 #include "netmodel.h"
-#include "dm_netmodel.h"
 
 typedef struct _intf intf_t;           /**< @brief Internal data type used to reference an Intf. */
 typedef struct _intf_link intf_link_t; /**< @brief Handle for iterating over LLIntf/ULIntf dependencies. */
@@ -190,6 +189,24 @@ intf_link_t* intf_llintfs(intf_t* intf);
         ULIntfs, this function returns a NULL pointer.
  */
 intf_link_t* intf_ulintfs(intf_t* intf);
+
+/**
+   @brief
+   Get the datamodel object associated with this intf.
+
+   @param intf The Intf to get the object of.
+   @return A pointer to the object.
+ */
+amxd_object_t* intf_object(intf_t* intf);
+
+/**
+   @brief
+   Set a datamodel object to be associated with this intf.
+
+   @param intf The Intf to associate the object with.
+   @param object The object to associate the intf with.
+ */
+void intf_object_set(intf_t* intf, amxd_object_t* object);
 
 /**
    @brief

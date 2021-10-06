@@ -127,58 +127,50 @@ static void intf_link_handler(intf_t* ulintf, intf_t* llintf, bool value, UNUSED
     amxd_trans_clean(&trans);
 }
 
-void init_intf(void) {
-    intf_add_linklistener(NULL, NULL, intf_link_handler, NULL, true);
-}
+static void intf_update_flag(amxd_object_t* obj, const char* flag, bool add) {
+    amxc_var_t ret;
+    amxc_var_t args;
 
-void cleanup_intf(void) {
-    intf_del_linklistener(NULL, NULL, intf_link_handler, NULL, true);
-    while(intf_first() != NULL) {
-        intf_destroy(intf_first());
-    }
-}
+    amxc_var_init(&ret);
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "flag", flag);
+    amxc_var_add_key(cstring_t, &args, "condition", "");
+    amxc_var_add_key(cstring_t, &args, "traverse", "this");
 
-void _interface_added(UNUSED const char* const sig_name,
-                      const amxc_var_t* const data,
-                      UNUSED void* const priv) {
-    const char* name = NULL;
-    intf_t* intf = NULL;
-    amxd_object_t* obj = NULL;
-    amxd_object_t* inst = NULL;
-
-    obj = amxd_dm_signal_get_object(nm_get_dm(), data);
-    when_null(obj, exit);
-
-    name = GET_CHAR(data, "name");
-    if(intf_find(name) == NULL) {
-        intf = intf_create(name);
-    }
-    when_null(intf, exit);
-
-    inst = amxd_object_findf(obj, "%s", name);
-    when_null(inst, exit);
-
-    inst->priv = intf;
-
-    update_queries(NULL, REASON_INTF);
-
-exit:
-    return;
-}
-
-void _interface_removed(UNUSED const char* const sig_name,
-                        const amxc_var_t* const data,
-                        UNUSED void* const priv) {
-    const char* name = NULL;
-    intf_t* intf = NULL;
-
-    name = GET_CHAR(data, "name");
-    intf = intf_find(name);
-    if(intf != NULL) {
-        intf_destroy(intf);
+    if(add) {
+        _setFlag(obj, NULL, &args, &ret);
+    } else {
+        _clearFlag(obj, NULL, &args, &ret);
     }
 
-    update_queries(NULL, REASON_INTF);
+    amxc_var_clean(&ret);
+    amxc_var_clean(&args);
+}
+
+static amxp_expr_status_t nm_custom_field_fetcher(amxp_expr_t* expr,
+                                                  amxc_var_t* value,
+                                                  const char* path,
+                                                  void* priv) {
+    amxp_expr_status_t status = amxp_expr_status_unknown_error;
+    amxd_object_t* intf_obj = (amxd_object_t*) priv;
+    intf_t* intf = (intf_t*) intf_obj->priv;
+
+    if(path[0] == '.') {
+        // Field is object path.
+        status = amxd_object_expr_get_field(expr, value, path, intf_obj);
+    } else {
+        // Field is flag.
+        amxc_var_set(bool, value, amxc_set_has_flag(intf_flagset(intf), path));
+        status = amxp_expr_status_ok;
+    }
+
+    return status;
+}
+
+static bool nm_intf_matches(amxd_object_t* intf,
+                            amxp_expr_t* expression) {
+    return amxp_expr_evaluate(expression, nm_custom_field_fetcher, intf, NULL);
 }
 
 static void ul_ll_updated(const amxc_var_t* data,
@@ -211,6 +203,96 @@ exit:
     return;
 }
 
+static void update_builtin_flags(amxd_object_t* const object, amxc_set_t* const changed) {
+    amxd_trans_t trans;
+    intf_t* intf = (intf_t*) object->priv;
+    amxc_set_t* flags = NULL;
+
+    when_null(intf, exit);
+    flags = intf_flagset(intf);
+
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+
+    if(amxc_set_has_flag(changed, "up")) {
+        amxd_trans_set_value(bool, &trans, "Status", amxc_set_has_flag(flags, "up"));
+    }
+
+    if(amxc_set_has_flag(changed, "enabled")) {
+        amxd_trans_set_value(bool, &trans, "Enable", amxc_set_has_flag(flags, "enabled"));
+    }
+
+    if(amxd_trans_apply(&trans, nm_get_dm()) != amxd_status_ok) {
+        SAH_TRACEZ_ERROR(ME, "Failed to update Status/Enable parameter");
+    }
+
+exit:
+    amxd_trans_clean(&trans);
+    return;
+}
+
+void init_intf(void) {
+    intf_add_linklistener(NULL, NULL, intf_link_handler, NULL, true);
+}
+
+void cleanup_intf(void) {
+    intf_del_linklistener(NULL, NULL, intf_link_handler, NULL, true);
+    while(intf_first() != NULL) {
+        intf_destroy(intf_first());
+    }
+}
+
+void _interface_added(UNUSED const char* const sig_name,
+                      const amxc_var_t* const data,
+                      UNUSED void* const priv) {
+    const char* name = NULL;
+    intf_t* intf = NULL;
+    amxd_object_t* obj = NULL;
+    amxd_object_t* inst = NULL;
+    const char* flags = NULL;
+
+    obj = amxd_dm_signal_get_object(nm_get_dm(), data);
+    when_null(obj, exit);
+
+    name = GET_CHAR(data, "name");
+    if(intf_find(name) == NULL) {
+        intf = intf_create(name);
+    }
+    when_null(intf, exit);
+
+    inst = amxd_object_findf(obj, "%s", name);
+    when_null(inst, exit);
+
+    intf_object_set(intf, inst);
+    inst->priv = intf;
+
+    flags = GETP_CHAR(data, "parameters.Flags");
+    if(flags != NULL) {
+        intf_update_flag(inst, flags, true);
+    }
+
+    update_mibs(inst);
+    update_queries(NULL, REASON_INTF);
+
+exit:
+    return;
+}
+
+void _interface_removed(UNUSED const char* const sig_name,
+                        const amxc_var_t* const data,
+                        UNUSED void* const priv) {
+    const char* name = NULL;
+    intf_t* intf = NULL;
+
+    name = GET_CHAR(data, "name");
+    intf = intf_find(name);
+    if(intf != NULL) {
+        intf_destroy(intf);
+    }
+
+    update_queries(NULL, REASON_INTF);
+}
+
 void _ulintf_added(UNUSED const char* const sig_name,
                    const amxc_var_t* const data,
                    UNUSED void* const priv) {
@@ -235,82 +317,31 @@ void _llintf_removed(UNUSED const char* const sig_name,
     ul_ll_updated(data, UPPER, UNLINK);
 }
 
-static amxp_expr_status_t nm_custom_field_fetcher(amxp_expr_t* expr,
-                                                  amxc_var_t* value,
-                                                  const char* path,
-                                                  void* priv) {
-    amxp_expr_status_t status = amxp_expr_status_unknown_error;
-    amxd_object_t* intf_obj = (amxd_object_t*) priv;
-    intf_t* intf = (intf_t*) intf_obj->priv;
-
-    if(path[0] == '.') {
-        // Field is object path.
-        status = amxd_object_expr_get_field(expr, value, path, intf_obj);
-    } else {
-        // Field is flag.
-        amxc_var_set(bool, value, amxc_set_has_flag(intf_flagset(intf), path));
-        status = amxp_expr_status_ok;
-    }
-
-    return status;
-}
-
-static bool nm_intf_matches(amxd_object_t* intf,
-                            amxp_expr_t* expression) {
-    return amxp_expr_evaluate(expression, nm_custom_field_fetcher, intf, NULL);
-}
-
 void _intf_flags_changed(UNUSED const char* const sig_name,
                          const amxc_var_t* const data,
                          UNUSED void* const priv) {
     amxc_set_t from;
     amxc_set_t to;
-    amxc_set_t* base = NULL;
-    amxc_set_t* operand = NULL;
     amxd_object_t* object = amxd_dm_signal_get_object(nm_get_dm(), data);
 
     // Update mibs
-    amxo_parser_apply_mibs(nm_get_parser(), object, nm_intf_matches);
+    update_mibs(object);
 
-    // Get the difference between to and from
+    // Get the differences between to and from
     amxc_set_init(&from, false);
     amxc_set_init(&to, false);
     amxc_set_parse(&from, GETP_CHAR(data, "parameters.Flags.from"));
     amxc_set_parse(&to, GETP_CHAR(data, "parameters.Flags.to"));
-    if(amxc_set_get_count(&from, NULL) > amxc_set_get_count(&to, NULL)) {
-        base = &from;
-        operand = &to;
-    } else {
-        base = &to;
-        operand = &from;
-    }
-    amxc_set_subtract(base, operand);
+    amxc_set_symmetric_difference(&from, &to);
 
-    update_queries(base, REASON_FLAG);
+    update_queries(&from, REASON_FLAG);
+
+    if(amxc_set_has_flag(&from, "enabled") || amxc_set_has_flag(&from, "up")) {
+        update_builtin_flags(object, &from);
+    }
 
     amxc_set_clean(&to);
     amxc_set_clean(&from);
-}
-
-static void intf_update_flag(amxd_object_t* obj, const char* flag, bool add) {
-    amxc_var_t ret;
-    amxc_var_t args;
-
-    amxc_var_init(&ret);
-    amxc_var_init(&args);
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "flag", flag);
-    amxc_var_add_key(cstring_t, &args, "condition", "");
-    amxc_var_add_key(cstring_t, &args, "traverse", "this");
-
-    if(add) {
-        _setFlag(obj, NULL, &args, &ret);
-    } else {
-        _clearFlag(obj, NULL, &args, &ret);
-    }
-
-    amxc_var_clean(&ret);
-    amxc_var_clean(&args);
 }
 
 void _intf_status_changed(UNUSED const char* const sig_name,
@@ -361,4 +392,14 @@ void _intf_changed(UNUSED const char* const sig_name,
 exit:
     amxc_string_clean(&str);
     amxc_set_clean(&set);
+}
+
+void _mib_changed(UNUSED const char* const sig_name,
+                  UNUSED const amxc_var_t* const data,
+                  UNUSED void* const priv) {
+    update_queries(NULL, REASON_MIB);
+}
+
+void update_mibs(amxd_object_t* object) {
+    amxo_parser_apply_mibs(nm_get_parser(), object, nm_intf_matches);
 }

@@ -97,7 +97,7 @@ static void flag_update_dm_intf(intf_t* intf) {
     amxd_trans_init(&trans);
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
 
-    obj = amxd_dm_findf(nm_get_dm(), "NetModel.Intf.%s.", intf_name(intf));
+    obj = intf_object(intf);
     if(obj == NULL) {
         SAH_TRACEZ_ERROR(ME, "Could not find datamodel object for intf %s", intf_name(intf));
         goto exit;
@@ -106,6 +106,7 @@ static void flag_update_dm_intf(intf_t* intf) {
     flag_str = amxc_set_to_string(intf_flagset(intf));
     amxd_trans_select_object(&trans, obj);
     amxd_trans_set_value(cstring_t, &trans, "Flags", flag_str);
+
     if(amxd_trans_apply(&trans, nm_get_dm()) != amxd_status_ok) {
         SAH_TRACEZ_ERROR(ME, "Failed to update flags for intf %s", intf_name(intf));
     }

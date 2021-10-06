@@ -72,7 +72,8 @@ enum query_update_reason {
     REASON_FLAG,
     REASON_LINK,
     REASON_INTF,
-    REASON_PARAM
+    REASON_PARAM,
+    REASON_MIB
 };
 
 // init/cleanup functions
@@ -82,6 +83,7 @@ void init_queries(void);
 void cleanup_queries(void);
 
 void update_queries(const amxc_set_t* flags, enum query_update_reason reason);
+void update_mibs(amxd_object_t* object);
 
 // Datamodel functions
 amxd_status_t _setFlag(amxd_object_t* object,
@@ -189,6 +191,10 @@ void _intf_enable_changed(const char* const sig_name,
 void _intf_changed(const char* const sig_name,
                    const amxc_var_t* const data,
                    void* const priv);
+
+void _mib_changed(const char* const sig_name,
+                  const amxc_var_t* const data,
+                  void* const priv);
 
 // Action handlers
 amxd_status_t _query_removed(amxd_object_t* object,

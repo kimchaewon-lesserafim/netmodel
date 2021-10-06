@@ -92,6 +92,9 @@ static void nm_init(amxd_dm_t* dm,
 
     init_intf();
     init_queries();
+
+    // Load defaults
+    amxo_parser_parse_string(parser, "?include '${odl.directory}/${name}.odl':'${odl.dm-defaults}';", amxd_dm_get_root(dm));
 }
 
 static void nm_exit(UNUSED amxd_dm_t* dm,

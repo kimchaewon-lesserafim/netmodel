@@ -105,6 +105,7 @@ static void test_init_function_resolvers(amxo_parser_t* parser) {
     amxo_resolver_ftab_add(parser, "getFirstParameter", AMXO_FUNC(_getFirstParameter));
     amxo_resolver_ftab_add(parser, "setFirstParameter", AMXO_FUNC(_setFirstParameter));
     amxo_resolver_ftab_add(parser, "intf_changed", AMXO_FUNC(_intf_changed));
+    amxo_resolver_ftab_add(parser, "mib_changed", AMXO_FUNC(_mib_changed));
 }
 
 void test_init_dm(amxd_dm_t* dm, amxo_parser_t* parser) {

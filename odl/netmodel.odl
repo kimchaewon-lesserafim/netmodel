@@ -65,16 +65,17 @@
     // Default MIB directory
     default_mib_dir = "/etc/amx/netmodel/mibs";
 
+    storage-path = "${rw_data_path}/${name}/";
     odl = {
         dm-save = true,
         dm-save-on-changed = true,
         dm-save-delay = 1000,
+        dm-defaults = "${name}_defaults/",
         directory = "${storage-path}/odl"
     };
 
     // main files
     definition_file = "${name}_definition.odl";
-    defaults_file = "${name}_defaults.odl";
 
     // Other options
     // SAHTRACE
@@ -82,8 +83,10 @@
         type = "syslog",
         level = 200
     };
-    trace-zones = {netmodel = 200};
+    trace-zones = {netmodel = 200, ip_mib = 200};
 }
+
+requires "IP.Interface.";
 
 #include "mod_sahtrace.odl";
 
@@ -91,7 +94,6 @@ import "mod-dmext.so";
 import "${name}.so" as "${name}";
 
 include "${definition_file}";
-include "${defaults_file}";
 
 %define {
     entry-point netmodel.nm_main;
