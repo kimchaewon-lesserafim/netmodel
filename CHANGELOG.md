@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.2.0 - 2021-10-06(12:46:41 +0000)
+
+### New
+
+- Create Tr181 Interface clients
+
 ## Release v1.1.0 - 2021-09-07(11:36:18 +0000)
 
 ### New
