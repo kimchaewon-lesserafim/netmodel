@@ -59,7 +59,9 @@ changelog:
 
 doc:
 	$(MAKE) -C doc doc
+
 	$(MAKE) -C  doc
+
 
 test:
 	$(MAKE) -C test run

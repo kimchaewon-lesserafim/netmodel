@@ -134,13 +134,16 @@ exit:
 
 static void set_initial_values(const amxd_object_t* const object,
                                const amxc_var_t* const values) {
+    amxc_string_t str;
     amxd_trans_t* trans = nm_trans_create(object);
     const char* status = GETP_CHAR(values, "Status") == NULL ? "Unknown" : GETP_CHAR(values, "Status");
 
     when_null(trans, exit);
+    amxc_string_init(&str, 0);
+    amxc_string_setf(&str, "Device.%s", amxc_var_key(values));
 
     amxd_trans_set_param(trans, "Status_ext", GETP_ARG(values, "Status"));
-    amxd_trans_set_value(cstring_t, trans, "InterfacePath", amxc_var_key(values));
+    amxd_trans_set_value(cstring_t, trans, "InterfacePath", amxc_string_get(&str, 0));
     amxd_trans_set_param(trans, "NetDevName", GETP_ARG(values, "Name"));
     amxd_trans_set_value(bool, trans, "Status", strcmp(status, "Up") == 0);
     amxd_trans_set_param(trans, "Enable", GETP_ARG(values, "Enable"));
@@ -148,6 +151,7 @@ static void set_initial_values(const amxd_object_t* const object,
     nm_trans_apply(trans);
 
 exit:
+    amxc_string_clean(&str);
     return;
 }
 
