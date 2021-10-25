@@ -9,10 +9,11 @@ PKGDIR = ./output/$(MACHINE)/pkg/
 define install_to
 	$(INSTALL) -d -m 0755 $(1)//usr/lib/amx/$(COMPONENT)
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/*.so $(1)/usr/lib/amx/$(COMPONENT)/
-	$(INSTALL) -d -m 0755 $(1)//etc/amx/$(COMPONENT)
-	$(INSTALL) -D -p -m 0644 odl/*.odl $(1)/etc/amx/$(COMPONENT)/
-	$(INSTALL) -d -m 0755 $(1)//etc/amx/$(COMPONENT)/$(COMPONENT)
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/*.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)/
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_definition.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_functions.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_functions.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/query_definition.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)/query_definition.odl
 	$(INSTALL) -d -m 0755 $(1)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/*.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
 	$(INSTALL) -d -m 0755 $(1)//etc/amx/$(COMPONENT)/mibs
@@ -58,10 +59,15 @@ changelog:
 	$(call create_changelog)
 
 doc:
-	$(MAKE) -C doc doc
+	$(eval ODLFILES += odl/$(COMPONENT)_definition.odl)
+	$(eval ODLFILES += odl/$(COMPONENT)/interface_definition.odl)
+	$(eval ODLFILES += odl/$(COMPONENT)/interface_functions.odl)
+	$(eval ODLFILES += odl/$(COMPONENT)/query_definition.odl)
 
-	$(MAKE) -C  doc
-
+	mkdir -p output/xml
+	mkdir -p output/html
+	amxo-cg -Gxml,output/xml/$(COMPONENT).xml $(or $(ODLFILES), "")
+	amxo-xml-to -x html -o output-dir=output/html -o title="$(COMPONENT)" -o version=$(VERSION) -o sub-title="Datamodel reference" output/xml/*.xml
 
 test:
 	$(MAKE) -C test run
