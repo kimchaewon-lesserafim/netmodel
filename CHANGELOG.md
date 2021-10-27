@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.3.0 - 2021-10-27(08:40:07 +0000)
+
+### New
+
+- Send events when (un)linking interfaces
+
+### Other
+
+- [BAF] add support for amx docgen
+- [BAF] add support for amx docgen
+
 ## Release v1.2.1 - 2021-10-23(07:09:33 +0000)
 
 ### Changes
