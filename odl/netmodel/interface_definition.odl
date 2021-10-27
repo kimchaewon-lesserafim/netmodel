@@ -127,6 +127,12 @@
             %protected string InterfacePath;
 
             /**
+             * Alias of the mapped Interface Instance, this parameter depends on the dedicated ipv4, ipv6, vlan, ethernet or ppp flag.
+             * @version 1.0
+             */
+            %protected string InterfaceAlias;
+
+            /**
              * Upper layer dependency
              * @version 1.0
              */

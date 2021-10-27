@@ -104,6 +104,57 @@ static void update_link_intf(amxd_trans_t* trans,
     }
 }
 
+static void param_to_var(amxd_object_t* obj,
+                         const char* const param_name,
+                         const char* const key,
+                         amxc_var_t* var) {
+    amxc_var_t* param = amxc_var_add_new_key(var, key);
+    amxd_object_get_param(obj, param_name, param);
+}
+
+static int fill_event_data(const char* const ulintf,
+                           const char* const llintf,
+                           amxc_var_t* data) {
+    int ret = -1;
+    amxd_object_t* obj = NULL;
+
+    obj = amxd_dm_findf(nm_get_dm(), "NetModel.Intf.%s.", ulintf);
+    when_null(obj, exit);
+
+    param_to_var(obj, "InterfacePath", "HigherLayer", data);
+    param_to_var(obj, "InterfaceAlias", "HigherAlias", data);
+
+    obj = amxd_dm_findf(nm_get_dm(), "NetModel.Intf.%s.", llintf);
+    when_null(obj, exit);
+
+    param_to_var(obj, "InterfacePath", "LowerLayer", data);
+    param_to_var(obj, "InterfaceAlias", "LowerAlias", data);
+
+    ret = 0;
+
+exit:
+    return ret;
+}
+
+static void send_link_event(const char* const ulintf,
+                            const char* const llintf,
+                            const char* const signal) {
+    amxc_var_t data;
+    amxd_object_t* obj = amxd_dm_findf(nm_get_dm(), "NetModel.");
+
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+
+    when_null(obj, exit);
+    when_failed(fill_event_data(ulintf, llintf, &data), exit);
+
+    amxd_object_emit_signal(obj, signal, &data);
+
+exit:
+    amxc_var_clean(&data);
+    return;
+}
+
 static void intf_link_handler(intf_t* ulintf, intf_t* llintf, bool value, UNUSED void* userdata) {
     amxd_trans_t trans;
     amxd_status_t status = amxd_status_unknown_error;
@@ -121,6 +172,8 @@ static void intf_link_handler(intf_t* ulintf, intf_t* llintf, bool value, UNUSED
     if(status != amxd_status_ok) {
         SAH_TRACEZ_ERROR(ME, "Failed to update upper/lower layer interfaces");
     }
+
+    send_link_event(ulintf_str, llintf_str, value ? "nm:link" : "nm:unlink");
 
     update_queries(NULL, REASON_LINK);
 
@@ -203,6 +256,21 @@ exit:
     return;
 }
 
+static void update_builtin_flag(amxd_trans_t* trans,
+                                amxd_object_t* obj,
+                                const char* const dm_param,
+                                const char* const flag,
+                                const amxc_set_t* const flagset,
+                                const amxc_set_t* const changed) {
+    bool dm_var = amxd_object_get_value(bool, obj, dm_param, NULL);
+    bool flag_var = amxc_set_has_flag(flagset, flag);
+
+    if(amxc_set_has_flag(changed, flag) &&
+       ( dm_var != flag_var)) {
+        amxd_trans_set_value(bool, trans, dm_param, flag_var);
+    }
+}
+
 static void update_builtin_flags(amxd_object_t* const object, amxc_set_t* const changed) {
     amxd_trans_t trans;
     intf_t* intf = (intf_t*) object->priv;
@@ -214,13 +282,8 @@ static void update_builtin_flags(amxd_object_t* const object, amxc_set_t* const 
     amxd_trans_init(&trans);
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
 
-    if(amxc_set_has_flag(changed, "up")) {
-        amxd_trans_set_value(bool, &trans, "Status", amxc_set_has_flag(flags, "up"));
-    }
-
-    if(amxc_set_has_flag(changed, "enabled")) {
-        amxd_trans_set_value(bool, &trans, "Enable", amxc_set_has_flag(flags, "enabled"));
-    }
+    update_builtin_flag(&trans, object, "Status", "up", flags, changed);
+    update_builtin_flag(&trans, object, "Enable", "enabled", flags, changed);
 
     if(amxd_trans_apply(&trans, nm_get_dm()) != amxd_status_ok) {
         SAH_TRACEZ_ERROR(ME, "Failed to update Status/Enable parameter");

@@ -95,6 +95,18 @@
          * @version 1.0
          */
         void scanMibDir(%in %mandatory string path);
+
+        /**
+         * Event sent when two interfaces are linked.
+         * @version 1.0
+         */
+        event "nm:link";
+
+        /**
+         * Event sent when two interfaces are unlinked.
+         * @version 1.0
+         */
+        event "nm:unlink";
     }
 }
 

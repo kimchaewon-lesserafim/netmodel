@@ -260,6 +260,13 @@ static void del_instance(const char* template_format, const char* template_name,
     modify_instance(template_format, template_name, instance, false);
 }
 
+static void test_link_event_handler(UNUSED const char* const sig_name,
+                                    UNUSED const amxc_var_t* const data,
+                                    void* const priv) {
+    int* counter = (int*) priv;
+    (*counter)++;
+}
+
 void test_linked_after_linkintfs_call(UNUSED void** state) {
     const char* ulintf = "intf_0";
     const char* llintf = "intf_1";
@@ -329,3 +336,22 @@ void test_unlinked_after_llintf_removed(UNUSED void** state) {
     del_instance("NetModel.Intf.%s.LLIntf.", ulintf, llintf);
     assert_true(is_unlinked(ulintf, llintf));
 }
+
+void test_linked_events(UNUSED void** state) {
+    const char* ulintf = "intf_0";
+    const char* llintf = "intf_1";
+    int link_count = 0;
+    int unlink_count = 0;
+
+    amxp_slot_connect(&dm.sigmngr, "nm:link", NULL, test_link_event_handler, &link_count);
+    amxp_slot_connect(&dm.sigmngr, "nm:unlink", NULL, test_link_event_handler, &unlink_count);
+
+    link_intfs(ulintf, llintf);
+    handle_events();
+    assert_int_equal(link_count, 1);
+
+    unlink_intfs(ulintf, llintf);
+    handle_events();
+    assert_int_equal(unlink_count, 1);
+}
+

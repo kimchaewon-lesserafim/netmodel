@@ -144,6 +144,7 @@ static void set_initial_values(const amxd_object_t* const object,
 
     amxd_trans_set_param(trans, "Status_ext", GETP_ARG(values, "Status"));
     amxd_trans_set_value(cstring_t, trans, "InterfacePath", amxc_string_get(&str, 0));
+    amxd_trans_set_param(trans, "InterfaceAlias", GETP_ARG(values, "Alias"));
     amxd_trans_set_param(trans, "NetDevName", GETP_ARG(values, "Name"));
     amxd_trans_set_value(bool, trans, "Status", strcmp(status, "Up") == 0);
     amxd_trans_set_param(trans, "Enable", GETP_ARG(values, "Enable"));
@@ -248,6 +249,7 @@ static int unsubscribe(amxd_object_t* const object) {
 
     amxd_trans_set_value(cstring_t, trans, "Status_ext", "Unknown");
     amxd_trans_set_value(cstring_t, trans, "InterfacePath", "");
+    amxd_trans_set_value(cstring_t, trans, "InterfaceAlias", "");
 
     nm_trans_apply(trans);
 
