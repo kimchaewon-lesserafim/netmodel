@@ -84,6 +84,10 @@
         level = 200
     };
     trace-zones = {netmodel = 200, ip_mib = 200};
+
+    ubus = {
+        register-on-start-event = true
+    };
 }
 
 requires "IP.Interface.";
