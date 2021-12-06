@@ -72,5 +72,9 @@
             parameter Name = "loopback";
             parameter Flags = "ipv4";
         }
+        instance add("guest") {
+            parameter Name = "guest";
+            parameter Flags = "ipv4";
+        }
     }
 }
