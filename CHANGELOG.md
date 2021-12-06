@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.3.2 - 2021-12-06(14:14:11 +0000)
+
+### Fixes
+
+- [amx][NetModel] Handle events from entry point events before sending app:start
+
 ## Release v1.3.1 - 2021-11-15(16:07:30 +0000)
 
 ### Other
