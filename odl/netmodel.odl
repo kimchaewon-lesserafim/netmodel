@@ -65,6 +65,9 @@
     // Default MIB directory
     default_mib_dir = "/etc/amx/netmodel/mibs";
 
+    // Handle events from entry point before making the dm available on the bus
+    dm-events-before-start = true;
+
     storage-path = "${rw_data_path}/${name}/";
     odl = {
         dm-save = true,
