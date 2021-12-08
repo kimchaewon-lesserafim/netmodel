@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.3.3 - 2021-12-08(16:12:24 +0000)
+
+### Changes
+
+- [amx][NetModel] Add guest interface to defaults
+
 ## Release v1.3.2 - 2021-12-06(14:14:11 +0000)
 
 ### Fixes
