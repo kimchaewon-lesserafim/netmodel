@@ -106,6 +106,9 @@ static amxd_status_t query_update_dm(query_t* q, query_op_t op) {
         when_null(instance, exit);
         amxd_trans_select_object(&trans, instance);
         str = amxc_var_dyncast(cstring_t, query_result(q));
+        if(str == NULL) {
+            str = strdup("");
+        }
         amxd_trans_set_value(cstring_t, &trans, "ResultString", str);
         break;
     case QUERY_CLOSE:
@@ -203,6 +206,9 @@ void init_queries(void) {
     query_class_register("luckyIntf");
     query_class_register("getParameters");
     query_class_register("getFirstParameter");
+    query_class_register("getAddrs");
+    query_class_register("luckyAddr");
+    query_class_register("luckyAddrAddress");
 }
 
 void cleanup_queries(void) {
@@ -257,6 +263,11 @@ void update_queries(const amxc_set_t* set, enum query_update_reason reason) {
                 break;
             case REASON_MIB:
                 if(strstr(query_class_function(query_class(q))->name, "Parameter") != NULL) {
+                    query_invalidate(q);
+                }
+                break;
+            case REASON_ADDR:
+                if(strstr(query_class_function(query_class(q))->name, "Addr") != NULL) {
                     query_invalidate(q);
                 }
                 break;

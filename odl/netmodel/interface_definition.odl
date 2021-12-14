@@ -193,8 +193,14 @@ include "netmodel/interface_functions.odl";
                 contains("parameters.Enable")';
 
     on event "dm:object-changed" call intf_changed
-        filter 'path matches "NetModel\.Intf\.*"';
+        filter 'path matches "NetModel\.Intf\.[0-9]+"';
 
     on event regexp("dm:mib-*") call mib_changed
-        filter 'path matches "NetModel\.Intf\.*"';
+        filter 'path matches "NetModel\.Intf\.[0-9]+"';
+
+    on event regexp("dm:instance-*") call addr_changed
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.IPv[4,6]Address\.$"';
+
+    on event "dm:object-changed" call addr_changed
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.IPv[4,6]Address\."';
 }

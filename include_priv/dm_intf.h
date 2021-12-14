@@ -73,7 +73,8 @@ enum query_update_reason {
     REASON_LINK,
     REASON_INTF,
     REASON_PARAM,
-    REASON_MIB
+    REASON_MIB,
+    REASON_ADDR
 };
 
 // init/cleanup functions
@@ -151,6 +152,21 @@ amxd_status_t _setFirstParameter(amxd_object_t* object,
                                  amxc_var_t* args,
                                  amxc_var_t* ret);
 
+amxd_status_t _getAddrs(amxd_object_t* object,
+                        amxd_function_t* func,
+                        amxc_var_t* args,
+                        amxc_var_t* ret);
+
+amxd_status_t _luckyAddr(amxd_object_t* object,
+                         amxd_function_t* func,
+                         amxc_var_t* args,
+                         amxc_var_t* ret);
+
+amxd_status_t _luckyAddrAddress(amxd_object_t* object,
+                                amxd_function_t* func,
+                                amxc_var_t* args,
+                                amxc_var_t* ret);
+
 // Event handlers
 void _interface_added(const char* const sig_name,
                       const amxc_var_t* const data,
@@ -195,6 +211,10 @@ void _intf_changed(const char* const sig_name,
 void _mib_changed(const char* const sig_name,
                   const amxc_var_t* const data,
                   void* const priv);
+
+void _addr_changed(const char* const sig_name,
+                   const amxc_var_t* const data,
+                   void* const priv);
 
 // Action handlers
 amxd_status_t _query_removed(amxd_object_t* object,
