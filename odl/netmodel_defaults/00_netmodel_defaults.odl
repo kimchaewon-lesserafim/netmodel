@@ -60,21 +60,5 @@
 
 %populate {
     object NetModel.Intf {
-        instance add("lan") {
-            parameter Name = "lan";
-            parameter Flags = "ipv4";
-        }
-        instance add("wan") {
-            parameter Name = "wan";
-            parameter Flags = "ipv4";
-        }
-        instance add("loopback") {
-            parameter Name = "loopback";
-            parameter Flags = "ipv4";
-        }
-        instance add("guest") {
-            parameter Name = "guest";
-            parameter Flags = "ipv4";
-        }
     }
 }

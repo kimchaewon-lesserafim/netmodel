@@ -38,11 +38,9 @@ endef
 # targets
 all:
 	$(MAKE) -C src all
-	$(MAKE) -C mibs/src/ip all
 
 clean:
 	$(MAKE) -C src clean
-	$(MAKE) -C mibs/src/ip clean
 	$(MAKE) -C test clean
 
 install: all
