@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.4.1 - 2021-12-16(15:13:06 +0000)
+
+### Fixes
+
+- implement ip client and ip mib
+
 ## Release v1.4.0 - 2021-12-14(17:27:13 +0000)
 
 ### New
