@@ -93,8 +93,6 @@
     };
 }
 
-requires "IP.Interface.";
-
 #include "mod_sahtrace.odl";
 
 import "mod-dmext.so";
