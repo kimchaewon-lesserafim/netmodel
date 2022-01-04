@@ -1,3 +1,9 @@
+netmodel (1.5.0) unstable; urgency=medium
+
+  * create mib_ethernet
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 04 Jan 2022 08:19:46 +0000
+
 netmodel (1.4.1) unstable; urgency=medium
 
   * implement ip client and ip mib
