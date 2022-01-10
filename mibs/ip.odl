@@ -77,7 +77,7 @@ import "mib_ip.so";
         /**
         * Maps to IP.Interface.{i}.Name
         */
-        %protected string NetDevName;
+        string NetDevName;
 
         object IPv4Address[] {
             /**
@@ -117,18 +117,14 @@ import "mib_ip.so";
              *
              * @version 1.0
              */
-            string IPAddress {
-                on action validate call is_valid_ipv4;
-            }
+            string IPAddress;
 
             /**
              * Subnet mask.
              *
              * @version 1.0
              */
-            string SubnetMask {
-                on action validate call is_valid_ipv4;
-            }
+            string SubnetMask;
 
             /**
              * Addressing method used to assign the IP address. Enumeration of:
@@ -213,9 +209,7 @@ import "mib_ip.so";
              *
              * @version 1.0
              */
-            %persistent string IPAddress {
-                on action validate call is_valid_ipv6;
-            }
+            %persistent string IPAddress;
 
             /**
              * Mechanism via which the IP address was assigned. Enumeration of:

@@ -281,6 +281,7 @@ static void update_builtin_flags(amxd_object_t* const object, amxc_set_t* const 
 
     amxd_trans_init(&trans);
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, object);
 
     update_builtin_flag(&trans, object, "Status", "up", flags, changed);
     update_builtin_flag(&trans, object, "Enable", "enabled", flags, changed);
@@ -414,6 +415,19 @@ void _intf_status_changed(UNUSED const char* const sig_name,
     bool status = GETP_BOOL(data, "parameters.Status.to");
 
     intf_update_flag(obj, "up", status);
+}
+
+void _intf_status_ext_changed(UNUSED const char* const sig_name,
+                              const amxc_var_t* const data,
+                              UNUSED void* const priv) {
+    amxd_object_t* obj = amxd_dm_signal_get_object(nm_get_dm(), data);
+    const char* status_ext = GETP_CHAR(data, "parameters.Status_ext.to");
+    when_str_empty(status_ext, exit);
+
+    intf_update_flag(obj, "up", strcmp(status_ext, "Up") == 0);
+
+exit:
+    return;
 }
 
 void _intf_enable_changed(UNUSED const char* const sig_name,

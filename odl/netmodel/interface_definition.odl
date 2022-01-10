@@ -124,13 +124,13 @@
              * Path to the mapped Interface Instance, this parameter depends on the dedicated ipv4, ipv6, vlan, ethernet or ppp flag.
              * @version 1.0
              */
-            %protected string InterfacePath;
+            string InterfacePath;
 
             /**
              * Alias of the mapped Interface Instance, this parameter depends on the dedicated ipv4, ipv6, vlan, ethernet or ppp flag.
              * @version 1.0
              */
-            %protected string InterfaceAlias;
+            string InterfaceAlias;
 
             /**
              * Upper layer dependency
@@ -187,6 +187,10 @@ include "netmodel/interface_functions.odl";
     on event "dm:object-changed" call intf_status_changed
         filter 'path matches "NetModel\.Intf\.[0-9]+\.$" &&
                 contains("parameters.Status")';
+
+    on event "dm:object-changed" call intf_status_ext_changed
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.$" &&
+                contains("parameters.Status_ext")';
 
     on event "dm:object-changed" call intf_enable_changed
         filter 'path matches "NetModel\.Intf\.[0-9]+\.$" &&

@@ -200,6 +200,10 @@ void _intf_status_changed(const char* const sig_name,
                           const amxc_var_t* const data,
                           void* const priv);
 
+void _intf_status_ext_changed(const char* const sig_name,
+                              const amxc_var_t* const data,
+                              void* const priv);
+
 void _intf_enable_changed(const char* const sig_name,
                           const amxc_var_t* const data,
                           void* const priv);
