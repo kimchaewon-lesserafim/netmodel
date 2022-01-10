@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.6.0 - 2022-01-10(12:49:40 +0000)
+
+### New
+
+- Create DHCPv4 Client mapping in NetModel
+
+### Changes
+
+- implement ip client and ip mib
+
 ## Release v1.5.0 - 2022-01-04(08:19:46 +0000)
 
 ### New

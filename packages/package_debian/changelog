@@ -1,3 +1,10 @@
+netmodel (1.6.0) unstable; urgency=medium
+
+  * Create DHCPv4 Client mapping in NetModel
+  * implement ip client and ip mib
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 10 Jan 2022 12:49:40 +0000
+
 netmodel (1.5.0) unstable; urgency=medium
 
   * create mib_ethernet
