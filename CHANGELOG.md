@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.8.0 - 2022-01-14(08:47:18 +0000)
+
+### New
+
+- IP client startup does not always work properly
+
 ## Release v1.7.0 - 2022-01-11(10:03:07 +0000)
 
 ### New
