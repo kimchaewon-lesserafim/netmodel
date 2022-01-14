@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.9.0 - 2022-01-14(12:54:02 +0000)
+
+### New
+
+- Support queries on TR181 paths that are not yet present
+
 ## Release v1.8.0 - 2022-01-14(08:47:18 +0000)
 
 ### New

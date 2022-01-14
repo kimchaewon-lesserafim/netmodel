@@ -1,3 +1,9 @@
+netmodel (1.9.0) unstable; urgency=medium
+
+  * Support queries on TR181 paths that are not yet present
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 14 Jan 2022 12:54:03 +0000
+
 netmodel (1.8.0) unstable; urgency=medium
 
   * IP client startup does not always work properly
