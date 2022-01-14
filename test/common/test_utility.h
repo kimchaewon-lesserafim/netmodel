@@ -61,6 +61,20 @@
 #ifndef __TEST_UTILITY_H__
 #define __TEST_UTILITY_H__
 
+#include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
+#include <amxp/amxp.h>
+
+#include <amxd/amxd_dm.h>
+#include <amxd/amxd_object.h>
+#include <amxd/amxd_transaction.h>
+
+#include <amxo/amxo.h>
+
+#include <amxb/amxb_register.h>
+#include <amxb/amxb_be.h>
+#include <amxb/amxb_connect.h>
+
 void test_init_dm(amxd_dm_t* dm, amxo_parser_t* parser);
 void handle_events(void);
 

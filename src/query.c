@@ -489,34 +489,45 @@ query_class_t* query_class(query_t* q) {
 }
 
 void query_invalidate(query_t* q) {
-    amxc_var_t result;
+    amxc_var_t ret;
     amxc_var_t args;
     amxd_status_t status = amxd_status_unknown_error;
-    int ret = 0;
+    char* prev_result = NULL;
+    char* result = NULL;
 
-    amxc_var_init(&result);
+    amxc_var_init(&ret);
     amxc_var_init(&args);
 
     // Invoking the function takes the arguments from the args variable, make a copy
     amxc_var_copy(&args, &q->args);
-    status = amxd_object_invoke_function(q->intf, q->query_class->function->name, &args, &result);
+    status = amxd_object_invoke_function(q->intf, q->query_class->function->name, &args, &ret);
     if(status != amxd_status_ok) {
         SAH_TRACEZ_ERROR(ME, "Failed to execute query function %s, return value: %d", q->query_class->function->name, status);
         goto exit;
     }
 
-    // If the comparison fails, trigger an update anyway
-    // This is the case for lists and htables
-    // If their contents have not changed, there will be no update of the query object
-    if((amxc_var_compare(&result, &q->result, &ret) != 0) || (ret != 0)) {
+    // Use dyncast to string to compare results
+    // This also works for lists & htables
+    result = amxc_var_dyncast(cstring_t, &ret);
+    if(result == NULL) {
+        result = strdup("");
+    }
+    prev_result = amxc_var_dyncast(cstring_t, &q->result);
+    if(prev_result == NULL) {
+        prev_result = strdup("");
+    }
+
+    if(strcmp(result, prev_result) != 0) {
         amxc_var_clean(&q->result);
-        amxc_var_copy(&q->result, &result);
+        amxc_var_copy(&q->result, &ret);
         query_notify_triggered(q);
     }
 
 exit:
-    amxc_var_clean(&result);
+    amxc_var_clean(&ret);
     amxc_var_clean(&args);
+    free(result);
+    free(prev_result);
 }
 
 void query_add_listener(query_listener_t* l, void* userdata) {

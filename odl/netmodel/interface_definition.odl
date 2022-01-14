@@ -207,4 +207,12 @@ include "netmodel/interface_functions.odl";
 
     on event "dm:object-changed" call addr_changed
         filter 'path matches "NetModel\.Intf\.[0-9]+\.IPv[4,6]Address\."';
+
+    on event "dm:object-changed" call path_changed
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.$" &&
+                contains("parameters.InterfacePath")';
+
+    on event "dm:instance-added" call path_changed
+        filter 'path matches "NetModel\.Intf\.$" &&
+                contains("parameters.InterfacePath")';
 }

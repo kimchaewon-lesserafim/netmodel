@@ -76,6 +76,20 @@ typedef enum {
     QUERY_CLOSE
 } query_op_t;
 
+static void query_emit_updated(amxd_object_t* obj, query_t* q) {
+    amxc_var_t sig_data;
+    amxc_var_t* data = NULL;
+
+    amxc_var_init(&sig_data);
+    amxc_var_set_type(&sig_data, AMXC_VAR_ID_HTABLE);
+    data = amxc_var_add_new_key(&sig_data, "query_result");
+    amxc_var_copy(data, query_result(q));
+
+    amxd_object_emit_signal(obj, "query-updated", &sig_data);
+
+    amxc_var_clean(&sig_data);
+}
+
 static amxd_status_t query_update_dm(query_t* q, query_op_t op) {
     amxd_trans_t trans;
     amxd_status_t status = amxd_status_unknown_error;
@@ -110,6 +124,7 @@ static amxd_status_t query_update_dm(query_t* q, query_op_t op) {
             str = strdup("");
         }
         amxd_trans_set_value(cstring_t, &trans, "ResultString", str);
+        query_emit_updated(instance, q);
         break;
     case QUERY_CLOSE:
         when_null(instance, exit);
@@ -209,6 +224,7 @@ void init_queries(void) {
     query_class_register("getAddrs");
     query_class_register("luckyAddr");
     query_class_register("luckyAddrAddress");
+    query_class_register("resolvePath");
 }
 
 void cleanup_queries(void) {
@@ -268,6 +284,11 @@ void update_queries(const amxc_set_t* set, enum query_update_reason reason) {
                 break;
             case REASON_ADDR:
                 if(strstr(query_class_function(query_class(q))->name, "Addr") != NULL) {
+                    query_invalidate(q);
+                }
+                break;
+            case REASON_PATH:
+                if(strstr(query_class_function(query_class(q))->name, "Path") != NULL) {
                     query_invalidate(q);
                 }
                 break;

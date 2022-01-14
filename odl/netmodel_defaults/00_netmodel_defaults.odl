@@ -60,5 +60,8 @@
 
 %populate {
     object NetModel.Intf {
+        instance add("resolver") {
+            parameter Name = "resolver";
+        }
     }
 }

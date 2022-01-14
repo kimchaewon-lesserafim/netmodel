@@ -91,6 +91,14 @@
              * @version 1.0
              */
             variant getResult();
+
+            /**
+             * Event sent when the result of a query is updated.
+             * The "query_result" field in the event data will contain a variant with
+             * the new query result.
+             * @version 1.0
+             */
+            event "query-updated";
         }
 
         /*

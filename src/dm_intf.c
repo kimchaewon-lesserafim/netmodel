@@ -483,6 +483,12 @@ void _addr_changed(UNUSED const char* const sig_name,
     update_queries(NULL, REASON_ADDR);
 }
 
+void _path_changed(UNUSED const char* const sig_name,
+                   UNUSED const amxc_var_t* const data,
+                   UNUSED void* const priv) {
+    update_queries(NULL, REASON_PATH);
+}
+
 void update_mibs(amxd_object_t* object) {
     amxo_parser_apply_mibs(nm_get_parser(), object, nm_intf_matches);
 }

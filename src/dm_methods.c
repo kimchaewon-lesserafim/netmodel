@@ -59,11 +59,13 @@
 ****************************************************************************/
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <debug/sahtrace.h>
 
 #include "intf.h"
-#include "dm_netmodel.h"
 #include "populate.h"
+#include "dm_netmodel.h"
+#include "dm_intf.h"
 
 #define ME "netmodel"
 
@@ -99,6 +101,39 @@ static amxd_status_t parse_link_args(amxc_var_t* args, intf_t** ulintf, intf_t**
 
 exit:
     return status;
+}
+
+static void resolve_path(amxb_bus_ctx_t* ctx,
+                         const char* const path,
+                         amxc_var_t* list) {
+    amxc_var_t data;
+    amxc_var_t* objects = NULL;
+
+    amxc_var_init(&data);
+    when_null(ctx, exit);
+
+    when_failed(amxb_get(ctx, path, 0, &data, 2), exit);
+    objects = GETP_ARG(&data, "0");
+    when_null(objects, exit);
+
+    amxc_var_for_each(var, objects) {
+        amxc_llist_t nm_list;
+
+        amxc_llist_init(&nm_list);
+        amxd_dm_resolve_pathf(nm_get_dm(),
+                              &nm_list,
+                              "NetModel.Intf.['Device.%s' in InterfacePath]",
+                              amxc_var_key(var));
+
+        amxc_llist_iterate(it, &nm_list) {
+            amxd_object_t* obj = amxd_dm_findf(nm_get_dm(), "%s", amxc_string_get(amxc_string_from_llist_it(it), 0));
+            amxc_var_add(cstring_t, list, amxd_object_get_name(obj, AMXD_OBJECT_NAMED));
+        }
+        amxc_llist_clean(&nm_list, amxc_string_list_it_free);
+    }
+
+exit:
+    amxc_var_clean(&data);
 }
 
 amxd_status_t _linkIntfs(UNUSED amxd_object_t* object,
@@ -168,5 +203,46 @@ amxd_status_t _registerSync(UNUSED amxd_object_t* object,
     status = amxd_status_ok;
 
 exit:
+    return status;
+}
+
+amxd_status_t _resolvePath(UNUSED amxd_object_t* object,
+                           UNUSED amxd_function_t* func,
+                           amxc_var_t* args,
+                           amxc_var_t* ret) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t list;
+    amxd_path_t path;
+    char* fixed_part = NULL;
+    char* first = NULL;
+    amxb_bus_ctx_t* ctx = NULL;
+
+    amxc_var_init(&list);
+    amxc_var_set_type(&list, AMXC_VAR_ID_LIST);
+
+    status = amxd_path_init(&path, GET_CHAR(args, "path"));
+    when_failed(status, exit);
+
+    first = amxd_path_get_first(&path, false);
+    if((first != NULL) && (strcmp("Device.", first) == 0)) {
+        free(first);
+        first = amxd_path_get_first(&path, true);
+    }
+
+    fixed_part = amxd_path_get_fixed_part(&path, false);
+    ctx = amxb_be_who_has(fixed_part);
+    when_null(ctx, exit_ok);
+
+    resolve_path(ctx, amxd_path_get(&path, AMXD_OBJECT_TERMINATE), &list);
+
+exit_ok:
+    amxc_var_move(ret, &list);
+    status = amxd_status_ok;
+
+exit:
+    free(fixed_part);
+    free(first);
+    amxc_var_clean(&list);
+    amxd_path_clean(&path);
     return status;
 }

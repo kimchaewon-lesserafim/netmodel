@@ -88,11 +88,13 @@ static const int nr_of_intfs = 3;
 
 int test_functions_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
+    amxb_bus_ctx_t* bus_ctx = NULL;
     int retval = 0;
     amxd_trans_t trans;
     int i = 0;
-    char name[64];
+    amxc_string_t str;
 
+    amxc_string_init(&str, 0);
     assert_int_equal(amxd_trans_init(&trans), 0);
 
     test_init_dm(&dm, &parser);
@@ -110,9 +112,11 @@ int test_functions_setup(UNUSED void** state) {
     amxd_trans_select_pathf(&trans, "NetModel.Intf.");
 
     for(i = 0; i < nr_of_intfs; i++) {
-        snprintf(name, sizeof(name), "intf_%d", i);
-        amxd_trans_add_inst(&trans, 0, name);
-        amxd_trans_set_value(cstring_t, &trans, "Name", name);
+        amxc_string_setf(&str, "intf_%d", i);
+        amxd_trans_add_inst(&trans, 0, amxc_string_get(&str, 0));
+        amxd_trans_set_value(cstring_t, &trans, "Name", amxc_string_get(&str, 0));
+        amxc_string_setf(&str, "Device.NetModel.Intf.%d.", i + 1);
+        amxd_trans_set_value(cstring_t, &trans, "InterfacePath", amxc_string_get(&str, 0));
         amxd_trans_select_pathf(&trans, ".^");
     }
 
@@ -123,7 +127,15 @@ int test_functions_setup(UNUSED void** state) {
     intf_link(intf_find("intf_1"), intf_find("intf_2"));
     handle_events();
 
+    // Create dummy/fake bus connections
+    test_register_dummy_be();
+    assert_int_equal(amxb_connect(&bus_ctx, "dummy:/tmp/dummy.sock"), 0);
+    assert_int_equal(amxo_connection_add(&parser, amxb_get_fd(bus_ctx), connection_read, "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx), 0);
+    // Register data model
+    assert_int_equal(amxb_register(bus_ctx, &dm), 0);
+
     amxd_trans_clean(&trans);
+    amxc_string_clean(&str);
     return 0;
 }
 
@@ -131,6 +143,7 @@ int test_functions_teardown(UNUSED void** state) {
     assert_int_equal(_nm_main(1, &dm, &parser), 0);
     amxo_parser_clean(&parser);
     amxd_dm_clean(&dm);
+    test_unregister_dummy_be();
 
     return 0;
 }
@@ -177,6 +190,22 @@ static amxd_status_t invoke_dm_func_t(amxd_object_t* obj,
     amxc_var_init(&args);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "target", target);
+    status = invoke_dm_func(obj, func, &args, ret);
+    amxc_var_clean(&args);
+
+    return status;
+}
+
+static amxd_status_t invoke_dm_func_p(amxd_object_t* obj,
+                                      const char* func,
+                                      const char* path,
+                                      amxc_var_t* ret) {
+    amxc_var_t args;
+    amxd_status_t status = amxd_status_unknown_error;
+
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "path", path);
     status = invoke_dm_func(obj, func, &args, ret);
     amxc_var_clean(&args);
 
@@ -530,4 +559,31 @@ void test_func_setFirstParameter(UNUSED void** state) {
 
     amxc_var_clean(&ret);
     amxc_var_clean(&var);
+}
+
+void test_func_resolvePath(UNUSED void** state) {
+    amxd_object_t* intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_0");
+    amxc_var_t ret;
+
+    assert_non_null(intf_obj);
+    amxc_var_init(&ret);
+
+    assert_int_equal(invoke_dm_func_p(intf_obj, "resolvePath", "NetModel.Intf.*.", &ret), 0);
+    assert_int_equal((amxc_llist_size(amxc_var_constcast(amxc_llist_t, &ret))), 3);
+
+    assert_int_equal(invoke_dm_func_p(intf_obj, "resolvePath", "Device.NetModel.Intf.*.", &ret), 0);
+    assert_int_equal((amxc_llist_size(amxc_var_constcast(amxc_llist_t, &ret))), 3);
+
+    assert_int_equal(invoke_dm_func_p(intf_obj, "resolvePath", "Does.Not.Exist", &ret), 0);
+    assert_int_equal((amxc_llist_size(amxc_var_constcast(amxc_llist_t, &ret))), 0);
+
+    assert_int_equal(invoke_dm_func_p(intf_obj, "resolvePath", "NetModel.Intf.intf_0.", &ret), 0);
+    assert_int_equal((amxc_llist_size(amxc_var_constcast(amxc_llist_t, &ret))), 1);
+
+    assert_int_equal(invoke_dm_func_p(intf_obj, "resolvePath", "", &ret), 0);
+    assert_int_equal((amxc_llist_size(amxc_var_constcast(amxc_llist_t, &ret))), 0);
+
+    assert_int_not_equal(invoke_dm_func_p(intf_obj, "resolvePath", NULL, &ret), 0);
+
+    amxc_var_clean(&ret);
 }
