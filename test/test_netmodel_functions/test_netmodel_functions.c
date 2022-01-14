@@ -531,5 +531,3 @@ void test_func_setFirstParameter(UNUSED void** state) {
     amxc_var_clean(&ret);
     amxc_var_clean(&var);
 }
-
-

@@ -97,6 +97,7 @@ static void test_init_function_resolvers(amxo_parser_t* parser) {
     amxo_resolver_ftab_add(parser, "isUp", AMXO_FUNC(_isUp));
     amxo_resolver_ftab_add(parser, "intf_status_changed", AMXO_FUNC(_intf_status_changed));
     amxo_resolver_ftab_add(parser, "intf_enable_changed", AMXO_FUNC(_intf_enable_changed));
+    amxo_resolver_ftab_add(parser, "intf_status_ext_changed", AMXO_FUNC(_intf_status_ext_changed));
     amxo_resolver_ftab_add(parser, "isLinkedTo", AMXO_FUNC(_isLinkedTo));
     amxo_resolver_ftab_add(parser, "getIntfs", AMXO_FUNC(_getIntfs));
     amxo_resolver_ftab_add(parser, "luckyIntf", AMXO_FUNC(_luckyIntf));
@@ -110,6 +111,7 @@ static void test_init_function_resolvers(amxo_parser_t* parser) {
     amxo_resolver_ftab_add(parser, "intf_changed", AMXO_FUNC(_intf_changed));
     amxo_resolver_ftab_add(parser, "mib_changed", AMXO_FUNC(_mib_changed));
     amxo_resolver_ftab_add(parser, "addr_changed", AMXO_FUNC(_addr_changed));
+    amxo_resolver_ftab_add(parser, "registerSync", AMXO_FUNC(_registerSync));
 }
 
 void test_init_dm(amxd_dm_t* dm, amxo_parser_t* parser) {
@@ -120,11 +122,8 @@ void test_init_dm(amxd_dm_t* dm, amxo_parser_t* parser) {
 }
 
 void handle_events(void) {
-    printf("Handling events ");
     while(amxp_signal_read() == 0) {
-        printf(".");
     }
-    printf("\n");
 }
 
 amxd_status_t invoke_dm_func(amxd_object_t* intf_obj,

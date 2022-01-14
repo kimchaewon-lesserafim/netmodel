@@ -1,0 +1,13 @@
+%define {
+    object Bridging {
+        object Bridge[] {
+            %unique %key string Alias;
+            string Name;
+            object Port[] {
+                %unique %key string Alias;
+                string Name;
+                bool ManagementPort;
+            }
+        }
+    }
+}

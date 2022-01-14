@@ -1,0 +1,7 @@
+%populate {
+    object Bridging.Bridge.lan.Port {
+        instance add("extra") {
+            parameter Name = "eth3";
+        }
+    }
+}

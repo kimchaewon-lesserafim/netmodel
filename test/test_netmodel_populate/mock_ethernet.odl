@@ -1,0 +1,16 @@
+%define {
+    object Ethernet {
+        object Interface[] {
+            %unique %key string Alias;
+            string Name;
+        }
+        object Link[] {
+            %unique %key string Alias;
+            string Name;
+        }
+        object VLANTermination[] {
+            %unique %key string Alias;
+            string Name;
+        }
+    }
+}

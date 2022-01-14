@@ -133,7 +133,9 @@ static int get_addr_info(amxc_var_t* info,
     amxc_var_t* param = NULL;
     amxc_string_t str;
     int ret = -1;
-    const char* status = amxd_object_get_value(cstring_t, ip_addr, "Status", NULL);
+    char* status = amxd_object_get_value(cstring_t, ip_addr, "Status", NULL);
+    char* scope = NULL;
+    char* flags = NULL;
 
     amxc_string_init(&str, 0);
     amxc_set_init(&flagset, false);
@@ -142,9 +144,11 @@ static int get_addr_info(amxc_var_t* info,
     when_str_empty(status, exit);
     when_false((strcmp(status, "Enabled") == 0), exit);
 
-    amxc_string_setf(&str, "%s %s %s", ctx->family->flag,
-                     amxd_object_get_value(cstring_t, ip_addr, "Scope", NULL),
-                     amxd_object_get_value(cstring_t, ip_addr, "Flags", NULL));
+    scope = amxd_object_get_value(cstring_t, ip_addr, "Scope", NULL);
+    when_null(scope, exit);
+    flags = amxd_object_get_value(cstring_t, ip_addr, "Flags", NULL);
+    when_null(flags, exit);
+    amxc_string_setf(&str, "%s %s %s", ctx->family->flag, scope, flags);
     amxc_set_parse(&flagset, amxc_string_get(&str, 0));
     when_false(amxp_expr_eval_set(&ctx->condition, &flagset, NULL), exit);
 
@@ -168,6 +172,9 @@ static int get_addr_info(amxc_var_t* info,
 exit:
     amxc_set_clean(&flagset);
     amxc_string_clean(&str);
+    free(status);
+    free(scope);
+    free(flags);
     return ret;
 }
 

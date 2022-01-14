@@ -69,5 +69,8 @@ amxd_status_t invoke_dm_func(amxd_object_t* intf_obj,
                              amxc_var_t* args,
                              amxc_var_t* ret);
 
+int test_register_dummy_be(void);
+int test_unregister_dummy_be(void);
+void connection_read(int fd, void* priv);
 
 #endif // __TEST_UTILITY_H__
