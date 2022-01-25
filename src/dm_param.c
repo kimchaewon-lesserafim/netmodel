@@ -96,7 +96,7 @@ static amxd_status_t execute_intf_param_function(amxd_object_t* object,
     when_false(arg_get_traverse(&mode, args, "traverse", &status), exit);
     when_false(arg_get_expr(&ctx->condition, args, "flag", &status), exit);
 
-    when_false(arg_get_string(&ctx->path, args, "name", &status), exit);
+    when_false(arg_get_string(&ctx->path, args, "name", &status), exit_expr);
     str = strdup(ctx->path);
     ctx->param = strrchr(str, '.');
     if(ctx->param != NULL) {
@@ -118,8 +118,9 @@ static amxd_status_t execute_intf_param_function(amxd_object_t* object,
 
     status = amxd_status_ok;
 
-exit:
+exit_expr:
     amxp_expr_clean(&ctx->condition);
+exit:
     free(str);
     return status;
 }

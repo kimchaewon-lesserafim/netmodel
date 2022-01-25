@@ -263,19 +263,19 @@ amxd_status_t _isUp(amxd_object_t* object,
     traverse_tree_t* tree = NULL;
 
     when_false(arg_get_expr(&condition, args, "flag", &status), exit);
-    when_false(arg_get_traverse(&mode, args, "traverse", &status), exit);
+    when_false(arg_get_traverse(&mode, args, "traverse", &status), exit_expr);
 
     intf = (intf_t*) object->priv;
     if(intf == NULL) {
         SAH_TRACEZ_ERROR(ME, "failed to get interface");
         status = amxd_status_parameter_not_found;
-        goto exit;
+        goto exit_expr;
     }
 
     tree = traverse_tree_create(mode, intf);
     if(tree == NULL) {
         SAH_TRACEZ_ERROR(ME, "failed to create traverse tree");
-        goto exit;
+        goto exit_expr;
     }
 
     amxc_var_set(bool, ret, node_is_up(tree, &condition) == NODE_UP);
@@ -284,7 +284,8 @@ amxd_status_t _isUp(amxd_object_t* object,
 
     status = amxd_status_ok;
 
-exit:
+exit_expr:
     amxp_expr_clean(&condition);
+exit:
     return status;
 }

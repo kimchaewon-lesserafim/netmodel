@@ -106,7 +106,7 @@ static amxd_status_t execute_intf_addr_function(amxd_object_t* object,
     tree = traverse_tree_create(mode, intf);
     if(tree == NULL) {
         SAH_TRACEZ_ERROR(ME, "failed to create traverse tree");
-        goto exit;
+        goto exit_expr;
     }
 
     ctx->family = &addr_family_ipv4;
@@ -119,8 +119,9 @@ static amxd_status_t execute_intf_addr_function(amxd_object_t* object,
 
     status = amxd_status_ok;
 
-exit:
+exit_expr:
     amxp_expr_clean(&ctx->condition);
+exit:
     return status;
 }
 
