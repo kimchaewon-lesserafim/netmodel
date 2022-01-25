@@ -1,3 +1,9 @@
+netmodel (1.9.1) unstable; urgency=medium
+
+  * Prevent amxp_expr_clean of uninitialized expression
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 25 Jan 2022 15:24:11 +0000
+
 netmodel (1.9.0) unstable; urgency=medium
 
   * Support queries on TR181 paths that are not yet present

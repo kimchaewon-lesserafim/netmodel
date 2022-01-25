@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.9.1 - 2022-01-25(15:24:10 +0000)
+
+### Fixes
+
+- Prevent amxp_expr_clean of uninitialized expression
+
 ## Release v1.9.0 - 2022-01-14(12:54:02 +0000)
 
 ### New
