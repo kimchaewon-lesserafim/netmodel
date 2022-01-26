@@ -103,37 +103,60 @@ exit:
     return status;
 }
 
-static void resolve_path(amxb_bus_ctx_t* ctx,
-                         const char* const path,
+static void get_intfs_by_interface_path(const char* intf_path, amxc_var_t* list) {
+    amxc_llist_t nm_list;
+
+    amxc_llist_init(&nm_list);
+    amxd_dm_resolve_pathf(nm_get_dm(),
+                          &nm_list,
+                          "NetModel.Intf.['Device.%s' in InterfacePath]",
+                          intf_path);
+
+    amxc_llist_iterate(it, &nm_list) {
+        amxd_object_t* obj = amxd_dm_findf(nm_get_dm(), "%s", amxc_string_get(amxc_string_from_llist_it(it), 0));
+        amxc_var_add(cstring_t, list, amxd_object_get_name(obj, AMXD_OBJECT_NAMED));
+    }
+    amxc_llist_clean(&nm_list, amxc_string_list_it_free);
+}
+
+static void resolve_path(const char* const path,
                          amxc_var_t* list) {
     amxc_var_t data;
-    amxc_var_t* objects = NULL;
+    amxd_path_t p;
+    char* fixed_part = NULL;
+
+    // Commented out because of HOP-918
+    // amxc_var_t* objects = NULL;
+    // amxb_bus_ctx_t* ctx = NULL;
 
     amxc_var_init(&data);
-    when_null(ctx, exit);
+    amxd_path_init(&p, path);
 
-    when_failed(amxb_get(ctx, path, 0, &data, 2), exit);
-    objects = GETP_ARG(&data, "0");
-    when_null(objects, exit);
-
-    amxc_var_for_each(var, objects) {
-        amxc_llist_t nm_list;
-
-        amxc_llist_init(&nm_list);
-        amxd_dm_resolve_pathf(nm_get_dm(),
-                              &nm_list,
-                              "NetModel.Intf.['Device.%s' in InterfacePath]",
-                              amxc_var_key(var));
-
-        amxc_llist_iterate(it, &nm_list) {
-            amxd_object_t* obj = amxd_dm_findf(nm_get_dm(), "%s", amxc_string_get(amxc_string_from_llist_it(it), 0));
-            amxc_var_add(cstring_t, list, amxd_object_get_name(obj, AMXD_OBJECT_NAMED));
-        }
-        amxc_llist_clean(&nm_list, amxc_string_list_it_free);
+    // Check if path is a search path
+    // If not, there is no need for a lookup
+    fixed_part = amxd_path_get_fixed_part(&p, false);
+    when_null(fixed_part, exit);
+    if(strcmp(fixed_part, path) == 0) {
+        get_intfs_by_interface_path(path, list);
+        goto exit;
     }
+
+    // Commented out because of HOP-918
+    // The amxb_call is causing crashes in ubus
+    // ctx = amxb_be_who_has(fixed_part);
+    // when_null(ctx, exit);
+    // when_failed(amxb_get(ctx, path, 0, &data, 2), exit);
+    // objects = GETP_ARG(&data, "0");
+    // when_null(objects, exit);
+
+    // amxc_var_for_each(var, objects) {
+    //  get_intfs_by_interface_path(amxc_var_key(var), list);
+    // }
 
 exit:
     amxc_var_clean(&data);
+    free(fixed_part);
+    amxd_path_clean(&p);
 }
 
 amxd_status_t _linkIntfs(UNUSED amxd_object_t* object,
@@ -213,9 +236,7 @@ amxd_status_t _resolvePath(UNUSED amxd_object_t* object,
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t list;
     amxd_path_t path;
-    char* fixed_part = NULL;
     char* first = NULL;
-    amxb_bus_ctx_t* ctx = NULL;
 
     amxc_var_init(&list);
     amxc_var_set_type(&list, AMXC_VAR_ID_LIST);
@@ -229,18 +250,12 @@ amxd_status_t _resolvePath(UNUSED amxd_object_t* object,
         first = amxd_path_get_first(&path, true);
     }
 
-    fixed_part = amxd_path_get_fixed_part(&path, false);
-    ctx = amxb_be_who_has(fixed_part);
-    when_null(ctx, exit_ok);
+    resolve_path(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), &list);
 
-    resolve_path(ctx, amxd_path_get(&path, AMXD_OBJECT_TERMINATE), &list);
-
-exit_ok:
     amxc_var_move(ret, &list);
     status = amxd_status_ok;
 
 exit:
-    free(fixed_part);
     free(first);
     amxc_var_clean(&list);
     amxd_path_clean(&path);
