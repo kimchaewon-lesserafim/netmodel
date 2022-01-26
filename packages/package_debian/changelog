@@ -1,3 +1,9 @@
+netmodel (1.9.2) unstable; urgency=medium
+
+  * Only use index paths when opening NetModel queries
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 26 Jan 2022 19:50:52 +0000
+
 netmodel (1.9.1) unstable; urgency=medium
 
   * Prevent amxp_expr_clean of uninitialized expression
