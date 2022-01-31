@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.10.0 - 2022-01-31(15:30:20 +0000)
+
+### New
+
+- Integrate support for bridging in NetModel
+
 ## Release v1.9.2 - 2022-01-26(19:50:52 +0000)
 
 ### Changes
