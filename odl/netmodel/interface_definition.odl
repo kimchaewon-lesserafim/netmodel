@@ -102,18 +102,6 @@
             %persistent %read-only string Name;
 
             /**
-             * The accumulated time in seconds since the interface entered its current operational state.
-             * @version 1.0
-             */
-            %read-only uint32 LastChange;
-
-            /**
-             * Last time when the interface status has changed
-             * @version 1.0
-             */
-            %read-only datetime LastChangeTime;
-
-            /**
              * Space separated list of flag names, including the built-in flags "enabled" and "up".
              * Flag names are arbitrary, the only restriction is that they must not contain spaces
              * @version 1.0

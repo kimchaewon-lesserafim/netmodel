@@ -62,6 +62,10 @@
     object NetModel.Intf {
         instance add("resolver") {
             parameter Name = "resolver";
+            parameter Enable = true;
+            parameter Status = true;
+            parameter Status_ext = "Up";
+            parameter Flags = "up";
         }
     }
 }

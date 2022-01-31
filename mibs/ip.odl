@@ -63,15 +63,15 @@
 
 import "mib_ip.so";
 
-/**
- * MIB is loaded on all network devices that have (or had) an ip address
- *
- * All devices matching expression: "ip" are extended with this MIB
- *
- * @version 1.0
- */
 %define
 {
+    /**
+     * MIB is loaded on all network devices that have (or had) an ip address
+     *
+     * All devices matching expression: "ip" are extended with this MIB
+     *
+     * @version 1.0
+     */
     mib ip {
 
         /**
@@ -79,6 +79,9 @@ import "mib_ip.so";
         */
         string NetDevName;
 
+        /**
+         * @version 1.0
+         */
         object IPv4Address[] {
             /**
              * Enables or disables this IPv4 address.
@@ -88,12 +91,7 @@ import "mib_ip.so";
             bool Enable = false;
 
             /**
-             * The status of this IPv4Address table entry. Enumeration of:
-             *
-             * - Disabled
-             * - Enabled
-             * - Error_Misconfigured
-             * - Error (OPTIONAL)
+             * The status of this IPv4Address table entry.
              *
              * @version 1.0
              */
@@ -103,8 +101,6 @@ import "mib_ip.so";
 
             /**
              * A non-volatile unique key used to reference this instance.
-             * Alias provides a mechanism for a Controller to label this
-             * instance for future reference.
              *
              * @version 1.0
              */
@@ -127,26 +123,24 @@ import "mib_ip.so";
             string SubnetMask;
 
             /**
-             * Addressing method used to assign the IP address. Enumeration of:
-             *
-             * - DHCP
-             * - IKEv2 (Assigned by IKEv2 [RFC5996])
-             * - AutoIP
-             * - IPCP
-             * - Static
-             *
              * @version 1.0
              */
-            string AddressingType = "Static" {
-                on action validate call check_enum ["DHCP", "IKEv2", "AutoIP", "IPCP", "Static"];
-            }
+            string Scope;
 
-            string Scope = "";
-            string Flags = "";
-            string Peer = "";
-            uint8 PrefixLen = 0;
+            /**
+             * @version 1.0
+             */
+            string Flags;
+
+            /**
+             * @version 1.0
+             */
+            string Peer;
         }
 
+        /**
+         * @version 1.0
+         */
         object IPv6Address[] {
             /**
              * Enables or disables this IPv6Address entry.
@@ -156,43 +150,12 @@ import "mib_ip.so";
             bool Enable = false;
 
             /**
-             * The status of this IPv6Address table entry. Enumeration of:
-             *
-             * - Disabled
-             * - Enabled
-             * - Error_Misconfigured
-             * - Error (OPTIONAL)
+             * The status of this IPv6Address table entry.
              *
              * @version 1.0
              */
-            string Status  = "Disabled" {
+            string Status = "Disabled" {
                 on action validate call check_enum ["Disabled", "Enabled", "Error_Misconfigured" , "Error"];
-            }
-
-            /**
-             * The status of IPAddress, indicating whether it can be used
-             * for communication. Enumeration of:
-             *
-             * - Preferred
-             * - Deprecated
-             * - Invalid
-             * - Inaccessible
-             * - Unknown
-             * - Tentative
-             * - Duplicate
-             * - Optimistic
-             *
-             * @version 1.0
-             */
-            string IPAddressStatus = "Invalid" {
-                on action validate call check_enum ["Preferred",
-                                                    "Deprecated",
-                                                    "Invalid",
-                                                    "Inaccessible",
-                                                    "Unknown",
-                                                    "Tentative",
-                                                    "Duplicate",
-                                                    "Optimistic"];
             }
 
             /**
@@ -212,27 +175,6 @@ import "mib_ip.so";
             %persistent string IPAddress;
 
             /**
-             * Mechanism via which the IP address was assigned. Enumeration of:
-
-             * - AutoConfigured
-             * - DHCPv6
-             * - IKEv2
-             * - MAP
-             * - WellKnown
-             * - Static
-             *
-             * @version 1.0
-             */
-            string Origin = "Static" {
-                on action validate call check_enum ["AutoConfigured",
-                                                    "DHCPv6",
-                                                    "IKEv2",
-                                                    "MAP",
-                                                    "WellKnown",
-                                                    "Static"];
-            }
-
-            /**
              * IPv6 address prefix.
              *
              * @version 1.0
@@ -240,33 +182,23 @@ import "mib_ip.so";
             string Prefix;
 
             /**
-             * The time at which this address will cease to be preferred (i.e. will become deprecated),
-             * or 0001-01-01T00:00:00Z if not known.
-             * For an infinite lifetime, the parameter value MUST be 9999-12-31T23:59:59Z.
-             *
              * @version 1.0
              */
-            datetime PreferredLifetime = "9999-12-31T23:59:59Z";
-
-            /**
-             * The time at which this address will cease to be valid (i.e. will become invalid),
-             * or 0001-01-01T00:00:00Z if not known.
-             * For an infinite lifetime, the parameter value MUST be 9999-12-31T23:59:59Z.
-             *
-             * @version 1.0
-             */
-            datetime ValidLifetime = "9999-12-31T23:59:59Z";
-
-            /**
-             * Indicates whether this is an anycast address.
-             *
-             * @version 1.0
-             */
-            bool Anycast = false;
-
             string Scope = "";
+
+            /**
+             * @version 1.0
+             */
             string Flags = "";
+
+            /**
+             * @version 1.0
+             */
             string Peer = "";
+
+            /**
+             * @version 1.0
+             */
             uint8 PrefixLen = 0;
         }
     }
