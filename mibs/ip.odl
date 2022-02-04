@@ -73,12 +73,6 @@ import "mib_ip.so";
      * @version 1.0
      */
     mib ip {
-
-        /**
-        * Maps to IP.Interface.{i}.Name
-        */
-        string NetDevName;
-
         /**
          * @version 1.0
          */

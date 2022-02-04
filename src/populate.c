@@ -82,7 +82,7 @@ amxb_bus_ctx_t* nm_ctx = NULL;
 amxc_var_t active_configs;
 
 static int nm_intf_setflag(const amxc_var_t* config, const char* path);
-static int nm_intf_add(const amxc_var_t* config, const char* alias, const char* path);
+static int nm_intf_add(const amxc_var_t* config, const char* alias, const char* name, const char* path);
 
 static bool nm_intf_exists(const char* nm_intf) {
     bool intf_exists = false;
@@ -230,7 +230,7 @@ static void new_instance_cb(UNUSED const char* signame,
     amxc_string_setf(&path, "%s%d.", GETP_CHAR(data, "path"), GETP_UINT32(data, "index"));
 
     if(str_empty(GETP_CHAR(config, "InterfaceReference"))) {
-        nm_intf_add(config, GETP_CHAR(data, "parameters.Alias"), amxc_string_get(&path, 0));
+        nm_intf_add(config, GETP_CHAR(data, "parameters.Alias"), GET_CHAR(data, "name"), amxc_string_get(&path, 0));
     } else {
         nm_intf_setflag(config, amxc_string_get(&path, 0));
     }
@@ -295,7 +295,7 @@ static void populate_with_initial_instance(amxc_var_t* config) {
 
     amxc_var_for_each(instance, instances) {
         if(str_empty(GETP_CHAR(config, "InterfaceReference"))) {
-            nm_intf_add(config, GETP_CHAR(instance, "Alias"), amxc_var_key(instance));
+            nm_intf_add(config, GETP_CHAR(instance, "Alias"), GETP_CHAR(instance, "Name"), amxc_var_key(instance));
         } else {
             nm_intf_setflag(config, amxc_var_key(instance));
         }
@@ -306,63 +306,61 @@ exit:
     amxc_string_clean(&expr);
 }
 
-static int nm_intf_add(const amxc_var_t* config, const char* alias, const char* path) {
+static int nm_intf_add(const amxc_var_t* config, const char* alias, const char* name, const char* path) {
     int rv = -1;
     amxc_var_t values;
     amxc_var_t ret;
     const char* prefix = GETP_CHAR(config, "Prefix");
-
-    amxc_string_t name;
+    amxc_string_t prefixed_alias;
     amxc_string_t full_path;
 
     amxc_var_init(&values);
     amxc_var_set_type(&values, AMXC_VAR_ID_HTABLE);
     amxc_var_init(&ret);
-
-    amxc_string_init(&name, 0);
+    amxc_string_init(&prefixed_alias, 0);
     amxc_string_init(&full_path, 0);
 
     amxc_string_setf(&full_path, "Device.%s", path);
-    amxc_string_set(&name, alias);
+    amxc_string_set(&prefixed_alias, alias);
 
     when_str_empty_trace(prefix, exit, ERROR, "No prefix could be found for %s", GETP_CHAR(config, "section_name"));
     //if the alias does not start with the prefix, add it
-    if(amxc_string_search(&name, prefix, 0) != 0) {
-        amxc_string_prependf(&name, "%s", prefix);
+    if(amxc_string_search(&prefixed_alias, prefix, 0) != 0) {
+        amxc_string_prependf(&prefixed_alias, "%s", prefix);
     }
 
     amxc_var_add_key(cstring_t, &values, "InterfacePath", amxc_string_get(&full_path, 0));
     amxc_var_add_key(cstring_t, &values, "InterfaceAlias", alias);
 
-    if(nm_intf_exists(amxc_string_get(&name, 0))) {
-        amxc_string_prependf(&name, "%s", "NetModel.Intf.");
-        amxc_string_appendf(&name, "%s", ".");
+    if(nm_intf_exists(amxc_string_get(&prefixed_alias, 0))) {
+        amxc_string_prependf(&prefixed_alias, "%s", "NetModel.Intf.");
+        amxc_string_appendf(&prefixed_alias, "%s", ".");
 
-        rv = amxb_set(nm_ctx, amxc_string_get(&name, 0), &values, &ret, 3);
-        when_failed_trace(rv, exit, ERROR, "Failed to update InterfacePath/Alias for %s rv: %d", amxc_string_get(&name, 0), rv);
+        rv = amxb_set(nm_ctx, amxc_string_get(&prefixed_alias, 0), &values, &ret, 3);
+        when_failed_trace(rv, exit, ERROR, "Failed to update InterfacePath/Alias for %s rv: %d", amxc_string_get(&prefixed_alias, 0), rv);
 
         amxc_var_clean(&values);
         amxc_var_set_type(&values, AMXC_VAR_ID_HTABLE);
         amxc_var_add_key(cstring_t, &values, "flag", GETP_CHAR(config, "Tags"));
 
         // Use setFlag to add flags, setting them via amxb_set will overwrite existing flags
-        rv = amxb_call(nm_ctx, amxc_string_get(&name, 0), "setFlag", &values, &ret, 3);
-        when_failed_trace(rv, exit, ERROR, "Failed to add Flags for %s rv: %d", amxc_string_get(&name, 0), rv);
+        rv = amxb_call(nm_ctx, amxc_string_get(&prefixed_alias, 0), "setFlag", &values, &ret, 3);
+        when_failed_trace(rv, exit, ERROR, "Failed to add Flags for %s rv: %d", amxc_string_get(&prefixed_alias, 0), rv);
 
-        SAH_TRACEZ_INFO(ME, "Updated NetModel interface %s", amxc_string_get(&name, 0));
+        SAH_TRACEZ_INFO(ME, "Updated NetModel interface %s", amxc_string_get(&prefixed_alias, 0));
     } else {
-        amxc_var_add_key(cstring_t, &values, "Name", amxc_string_get(&name, 0));
+        amxc_var_add_key(cstring_t, &values, "Name", name);
         amxc_var_add_key(cstring_t, &values, "Flags", GETP_CHAR(config, "Tags"));
 
-        rv = amxb_add(nm_ctx, "NetModel.Intf.", 0, amxc_string_get(&name, 0), &values, &ret, 3);
-        when_failed_trace(rv, exit, ERROR, "Failed to add %s to NetModel. rv: %d", amxc_string_get(&name, 0), rv);
-        SAH_TRACEZ_INFO(ME, "%s added to NetModel", amxc_string_get(&name, 0));
+        rv = amxb_add(nm_ctx, "NetModel.Intf.", 0, amxc_string_get(&prefixed_alias, 0), &values, &ret, 3);
+        when_failed_trace(rv, exit, ERROR, "Failed to add %s to NetModel. rv: %d", amxc_string_get(&prefixed_alias, 0), rv);
+        SAH_TRACEZ_INFO(ME, "%s added to NetModel", amxc_string_get(&prefixed_alias, 0));
     }
 
 exit:
     amxc_var_clean(&values);
     amxc_var_clean(&ret);
-    amxc_string_clean(&name);
+    amxc_string_clean(&prefixed_alias);
     amxc_string_clean(&full_path);
     return rv;
 }
