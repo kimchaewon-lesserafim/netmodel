@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.11.0 - 2022-02-04(17:23:25 +0000)
+
+### New
+
+- implement netdev client and netdev mib
+
 ## Release v1.10.0 - 2022-01-31(15:30:20 +0000)
 
 ### New
