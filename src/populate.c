@@ -323,10 +323,12 @@ static int nm_intf_add(const amxc_var_t* config, const char* alias, const char* 
     amxc_string_setf(&full_path, "Device.%s", path);
     amxc_string_set(&prefixed_alias, alias);
 
-    when_str_empty_trace(prefix, exit, ERROR, "No prefix could be found for %s", GETP_CHAR(config, "section_name"));
-    //if the alias does not start with the prefix, add it
-    if(amxc_string_search(&prefixed_alias, prefix, 0) != 0) {
-        amxc_string_prependf(&prefixed_alias, "%s", prefix);
+
+    if((prefix != NULL) && (*prefix != '\0')) {
+        //if the alias does not start with the prefix, add it
+        if(amxc_string_search(&prefixed_alias, prefix, 0) != 0) {
+            amxc_string_prependf(&prefixed_alias, "%s", prefix);
+        }
     }
 
     amxc_var_add_key(cstring_t, &values, "InterfacePath", amxc_string_get(&full_path, 0));
