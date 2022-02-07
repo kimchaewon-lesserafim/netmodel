@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.12.0 - 2022-02-07(17:00:14 +0000)
+
+### New
+
+- create netmodel client for tr181-logical
+
 ## Release v1.11.0 - 2022-02-04(17:23:25 +0000)
 
 ### New
