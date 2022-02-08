@@ -437,11 +437,13 @@ char* query_describe(query_t* q) {
     size = amxc_array_size(keys);
     for(unsigned int i = 0; i < size; i++) {
         const char* key = (const char*) amxc_array_get_data_at(keys, i);
-        const char* value = GET_CHAR(&q->args, key);
+        char* value = amxc_var_dyncast(cstring_t, GET_ARG(&q->args, key));
 
         amxc_string_append(&description, i == 0 ? "(" : " ", 1);
         amxc_string_appendf(&description, "%s=\"%s\"", key, value);
         amxc_string_append(&description, i == (size - 1) ? ")" : ",", 1);
+
+        free(value);
     }
     amxc_array_delete(&keys, NULL);
 

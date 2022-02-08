@@ -148,6 +148,23 @@ bool arg_get_string(const char** target,
     return true;
 }
 
+bool arg_get_uint16(uint16_t* target,
+                    const amxc_var_t* args,
+                    const char* name,
+                    amxd_status_t* status) {
+    uint32_t value = GETP_UINT32(args, name);
+    if(value == 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to parse uint16 arg \"%s\"", name);
+        if(status != NULL) {
+            *status = amxd_status_invalid_arg;
+        }
+        return false;
+    }
+    *target = value;
+
+    return true;
+}
+
 bool arg_get_var(amxc_var_t* target,
                  const amxc_var_t* args,
                  const char* name,

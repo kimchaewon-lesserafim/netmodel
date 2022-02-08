@@ -225,6 +225,7 @@ void init_queries(void) {
     query_class_register("luckyAddr");
     query_class_register("luckyAddrAddress");
     query_class_register("resolvePath");
+    query_class_register("getDHCPOption");
 }
 
 void cleanup_queries(void) {
@@ -243,7 +244,11 @@ void update_queries(const amxc_set_t* set, enum query_update_reason reason) {
         for(query_t* q = query_first(cl); q != NULL; q = query_next(q)) {
             traverse_mode_t traverse;
             amxc_set_t flag;
-            traverse_mode_parse(&traverse, GET_CHAR(query_args(q), "traverse"));
+            const char* str = GET_CHAR(query_args(q), "traverse");
+            if(str == NULL) {
+                str = "this"; // In case a query does not have a traverse arg (resolvePath)
+            }
+            traverse_mode_parse(&traverse, str);
             switch(reason) {
             case REASON_LINK:
                 if(( traverse != traverse_mode_this) && ( traverse != traverse_mode_all)) {
@@ -288,7 +293,12 @@ void update_queries(const amxc_set_t* set, enum query_update_reason reason) {
                 }
                 break;
             case REASON_PATH:
-                if(strstr(query_class_function(query_class(q))->name, "Path") != NULL) {
+                if(strcmp(query_class_function(query_class(q))->name, "resolvePath") == 0) {
+                    query_invalidate(q);
+                }
+                break;
+            case REASON_DHCP:
+                if(strcmp(query_class_function(query_class(q))->name, "getDHCPOption") == 0) {
                     query_invalidate(q);
                 }
                 break;

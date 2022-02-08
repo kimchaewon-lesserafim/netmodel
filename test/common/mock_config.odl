@@ -1,0 +1,7 @@
+%config {
+    name = "netmodel";
+
+    odl = {
+        dm-defaults = "../../odl/netmodel_defaults/"
+    };
+}

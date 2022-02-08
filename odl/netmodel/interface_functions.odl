@@ -193,7 +193,7 @@
          * @return A list of Addr objects
          * @version 1.0
          */
-        void getAddrs(%in string flag = "",
+        list getAddrs(%in string flag = "",
                       %in string traverse = "down");
 
         /**
@@ -205,8 +205,8 @@
          * @return An Addr object
          * @version 1.0
          */
-        void luckyAddr(%in string flag = "",
-                       %in string traverse = "down");
+        variant luckyAddr(%in string flag = "",
+                          %in string traverse = "down");
 
         /**
          * Get the Address parameter of the first active Addr object (enable == true) that occurs in the traverse tree.
@@ -217,8 +217,8 @@
          * @return An IP address in standard notation.
          * @version 1.0
          */
-        void luckyAddrAddress(%in string flag = "",
-                              %in string traverse = "down");
+        string luckyAddrAddress(%in string flag = "",
+                                %in string traverse = "down");
 
         /**
          * Resolve a TR-181 path to a list of matching Intfs
@@ -230,5 +230,25 @@
          * @version 1.0
          */
         list resolvePath(%in %mandatory string path);
+
+        /**
+         * Finds and parses the option value for a given type and tag of any bound DHCP client Intf
+         * in the traverse tree. If multiple Intfs in the traverse tree contain the requested option,
+         * the first one will be used.
+         * @param type The type of option to be queried. Enumeration of:
+         *             - req: DHCPv4 ReqOption
+         *             - sent: DHCPv4 SentOption
+         *             - req6: DHCPv6 ReceivedOption
+         *             - sent6: DHCPv6 SentOption
+         *             - ra: Router Advertisement Option
+         * @param tag The option tag
+         * @param traverse Traverse mode to build the traverse tree.
+         * @return A variant containing the parsed option value. The exact structure depends on the type and
+         *         tag.
+         * @version 1.0
+         */
+        variant getDHCPOption(%in %mandatory string type,
+                              %in %mandatory uint16 tag,
+                              %in string traverse = "down");
     }
 }

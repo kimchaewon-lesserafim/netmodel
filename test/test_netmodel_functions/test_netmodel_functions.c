@@ -82,14 +82,16 @@
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;
+static const char* mib_dir = "./";
 static const char* odl_defs = "../../odl/netmodel_definition.odl";
+static const char* dhcp_opts_odl = "mock_dhcp_populate.odl";
+static const char* test_config_odl = "../common/mock_config.odl";
 
 static const int nr_of_intfs = 3;
 
 int test_functions_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
     amxb_bus_ctx_t* bus_ctx = NULL;
-    int retval = 0;
     amxd_trans_t trans;
     int i = 0;
     amxc_string_t str;
@@ -101,9 +103,9 @@ int test_functions_setup(UNUSED void** state) {
     root_obj = amxd_dm_get_root(&dm);
     assert_non_null(root_obj);
 
-    retval = amxo_parser_parse_file(&parser, odl_defs, root_obj);
-    printf("PARSER MESSAGE = %s\n", amxc_string_get(&parser.msg, 0));
-    assert_int_equal(retval, 0);
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
+    assert_int_equal(amxo_parser_parse_file(&parser, test_config_odl, root_obj), 0);
+    assert_int_equal(amxo_parser_scan_mib_dir(&parser, mib_dir), 0);
 
     handle_events();
 
@@ -256,6 +258,27 @@ static amxd_status_t invoke_dm_func_n_v_f_t(amxd_object_t* obj,
 
     return status;
 }
+
+static amxd_status_t invoke_dm_func_t_t_t(amxd_object_t* obj,
+                                          const char* func,
+                                          const char* type,
+                                          uint16_t tag,
+                                          const char* traverse,
+                                          amxc_var_t* ret) {
+    amxc_var_t args;
+    amxd_status_t status = amxd_status_unknown_error;
+
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "type", type);
+    amxc_var_add_key(uint16_t, &args, "tag", tag);
+    amxc_var_add_key(cstring_t, &args, "traverse", traverse);
+    status = invoke_dm_func(obj, func, &args, ret);
+    amxc_var_clean(&args);
+
+    return status;
+}
+
 
 void test_func_isUp(UNUSED void** state) {
     amxd_object_t* intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_0");
@@ -585,6 +608,70 @@ void test_func_resolvePath(UNUSED void** state) {
     assert_int_equal((amxc_llist_size(amxc_var_constcast(amxc_llist_t, &ret))), 0);
 
     assert_int_not_equal(invoke_dm_func_p(intf_obj, "resolvePath", NULL, &ret), 0);
+
+    amxc_var_clean(&ret);
+}
+
+void test_func_getDHCPOption(UNUSED void** state) {
+    amxd_object_t* intf_obj = NULL;
+    amxd_object_t* root_obj = amxd_dm_get_root(&dm);
+    amxc_var_t ret;
+
+    assert_non_null(root_obj);
+    amxc_var_init(&ret);
+
+    // Load Intf containing dhcp options
+    assert_int_equal(amxo_parser_parse_file(&parser, dhcp_opts_odl, root_obj), 0);
+    handle_events();
+    intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.dhcp.");
+    assert_non_null(intf_obj);
+
+    // Check input args
+    assert_int_not_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", NULL, 1, "this", &ret), 0);
+    assert_int_not_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "invalid", 1, "this", &ret), 0);
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req", 1, "this", &ret), 0);
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req6", 1, "this", &ret), 0);
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "sent", 1, "this", &ret), 0);
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "sent6", 1, "this", &ret), 0);
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "ra", 1, "this", &ret), 0);
+
+    // V4 options present
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req", 1, "this", &ret), 0);
+    assert_false(amxc_var_is_null(&ret));
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req", 3, "this", &ret), 0);
+    assert_false(amxc_var_is_null(&ret));
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req", 6, "this", &ret), 0);
+    assert_false(amxc_var_is_null(&ret));
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req", 15, "this", &ret), 0);
+    assert_false(amxc_var_is_null(&ret));
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req", 51, "this", &ret), 0);
+    assert_false(amxc_var_is_null(&ret));
+
+    // V4 options not present
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req", 2, "this", &ret), 0);
+    assert_true(amxc_var_is_null(&ret));
+
+    // V6 options present
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req6", 1, "this", &ret), 0);
+    assert_false(amxc_var_is_null(&ret));
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req6", 2, "this", &ret), 0);
+    assert_false(amxc_var_is_null(&ret));
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req6", 3, "this", &ret), 0);
+    assert_false(amxc_var_is_null(&ret));
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req6", 7, "this", &ret), 0);
+    assert_false(amxc_var_is_null(&ret));
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req6", 25, "this", &ret), 0);
+    assert_false(amxc_var_is_null(&ret));
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req6", 31, "this", &ret), 0);
+    assert_false(amxc_var_is_null(&ret));
+
+    // V6 options not present
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req6", 5, "this", &ret), 0);
+    assert_true(amxc_var_is_null(&ret));
+
+    // V6 options not present multi
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req6", 4, "this", &ret), 0);
+    assert_int_equal(amxc_var_type_of(&ret), AMXC_VAR_ID_LIST);
 
     amxc_var_clean(&ret);
 }

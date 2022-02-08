@@ -1,0 +1,62 @@
+%populate {
+    object NetModel.Intf {
+        instance add("dhcp") {
+            extend using mib 'dhcpv4';
+            extend using mib 'dhcpv6';
+            parameter Name = "dhcp";
+            parameter Flags = "dhcpv4 dhcpv6";
+            object ReqOption {
+                instance add (1) {
+                    parameter Tag = 1;
+                    parameter Value = "FFFFFF00";
+                }
+                instance add (2) {
+                    parameter Tag = 3;
+                    parameter Value = "C0A81201";
+                }
+                instance add (3) {
+                    parameter Tag = 6;
+                    parameter Value = "C0A8100AC0A8100B";
+                }
+                instance add (4) {
+                    parameter Tag = 15;
+                    parameter Value = "62652E736F66746174686F6D652E636F6D";
+                }
+                instance add (5) {
+                    parameter Tag = 51;
+                    parameter Value = "0008DA78";
+                }
+            }
+            object ReceivedOption {
+                instance add (1) {
+                    parameter Tag = 1;
+                    parameter Value = "00030001021018010C01";
+                }
+                instance add (2) {
+                    parameter Tag = 2;
+                    parameter Value = "00030001D8FB5E5CE090";
+                }
+                instance add (3) {
+                    parameter Tag = 3;
+                    parameter Value = "0000000100000465000007080005001820010470D39B9100D11DDB22996869A4000008CA00000E10";
+                }
+                instance add (4) {
+                    parameter Tag = 3;
+                    parameter Value = "0000000100000465000007080005001820010470D39B9100D11DDB22996869A4000008CA00000E10";
+                }
+                instance add (5) {
+                    parameter Tag = 7;
+                    parameter Value = "FF";
+                }
+                instance add (6) {
+                    parameter Tag = 25;
+                    parameter Value = "000000010000046500000708001A0019000008CA00000E103C20010470D39B91E00000000000000000";
+                }
+                instance add (7) {
+                    parameter Tag = 31;
+                    parameter Value = "2A021802009437F0DAFB5EFFFE5CE090";
+                }
+            }
+        }
+    }
+}

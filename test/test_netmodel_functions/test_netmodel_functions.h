@@ -73,5 +73,6 @@ void test_func_setParameters(void** state);
 void test_func_setFirstParameter(void** state);
 void test_func_getFirstParameter(void** state);
 void test_func_resolvePath(void** state);
+void test_func_getDHCPOption(void** state);
 
 #endif // __TEST_NETMODEL_FUNCTIONS_H__

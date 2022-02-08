@@ -137,6 +137,20 @@ bool arg_get_string(const char** target,
                     const amxc_var_t* args,
                     const char* name,
                     amxd_status_t* status);
+/**
+   @brief
+   Get an uint16 argument from the argument list.
+
+   @param target The target to store the string into.
+   @param args The argument list to search.
+   @param name Name of the uint16 argument to find.
+   @param status If parsing fails, an error code will be set in this variable. This argument may be NULL.
+   @return True if the argument could be found.
+ */
+bool arg_get_uint16(uint16_t* target,
+                    const amxc_var_t* args,
+                    const char* name,
+                    amxd_status_t* status);
 
 /**
    @brief

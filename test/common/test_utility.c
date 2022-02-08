@@ -114,6 +114,8 @@ static void test_init_function_resolvers(amxo_parser_t* parser) {
     amxo_resolver_ftab_add(parser, "registerSync", AMXO_FUNC(_registerSync));
     amxo_resolver_ftab_add(parser, "resolvePath", AMXO_FUNC(_resolvePath));
     amxo_resolver_ftab_add(parser, "path_changed", AMXO_FUNC(_path_changed));
+    amxo_resolver_ftab_add(parser, "getDHCPOption", AMXO_FUNC(_getDHCPOption));
+    amxo_resolver_ftab_add(parser, "dhcp_changed", AMXO_FUNC(_dhcp_changed));
 }
 
 void test_init_dm(amxd_dm_t* dm, amxo_parser_t* parser) {

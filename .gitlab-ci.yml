@@ -1,5 +1,5 @@
 variables:
-  BUILD_DEPS: libamxc libamxj libamxd libamxp libamxb libamxo sah-lib-sahtrace-dev
+  BUILD_DEPS: libamxc libamxj libamxd libamxp libamxb libamxo libdhcpoptions sah-lib-sahtrace-dev
   BUILD_TARGET: netmodel
 
 include:
