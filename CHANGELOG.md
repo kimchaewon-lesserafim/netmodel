@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.13.0 - 2022-02-08(11:08:34 +0000)
+
+### New
+
+- [netmodel] Support getDHCPOption() queries
+
 ## Release v1.12.0 - 2022-02-07(17:00:14 +0000)
 
 ### New
