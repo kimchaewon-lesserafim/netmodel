@@ -66,6 +66,7 @@ extern "C"
 #endif
 
 #include "netmodel.h"
+#include "intf.h"
 #include "dm_netmodel.h"
 
 enum query_update_reason {
@@ -87,6 +88,8 @@ void cleanup_queries(void);
 
 void update_queries(const amxc_set_t* flags, enum query_update_reason reason);
 void update_mibs(amxd_object_t* object);
+
+intf_t* intf_get_priv(amxd_object_t* obj);
 
 // Datamodel functions
 amxd_status_t _setFlag(amxd_object_t* object,

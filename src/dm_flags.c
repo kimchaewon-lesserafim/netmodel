@@ -195,7 +195,7 @@ static amxd_status_t flag_execute_op(amxd_object_t* object,
     when_false(arg_get_expr(&condition, args, "condition", &status), exit_exp);
     when_false(arg_get_traverse(&mode, args, "traverse", &status), exit_cond);
 
-    intf = (intf_t*) object->priv;
+    intf = intf_get_priv(object);
     if(intf == NULL) {
         SAH_TRACEZ_ERROR(ME, "failed to get interface");
         status = amxd_status_parameter_not_found;
@@ -265,7 +265,7 @@ amxd_status_t _isUp(amxd_object_t* object,
     when_false(arg_get_expr(&condition, args, "flag", &status), exit);
     when_false(arg_get_traverse(&mode, args, "traverse", &status), exit_expr);
 
-    intf = (intf_t*) object->priv;
+    intf = intf_get_priv(object);
     if(intf == NULL) {
         SAH_TRACEZ_ERROR(ME, "failed to get interface");
         status = amxd_status_parameter_not_found;

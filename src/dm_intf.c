@@ -207,7 +207,7 @@ static amxp_expr_status_t nm_custom_field_fetcher(amxp_expr_t* expr,
                                                   void* priv) {
     amxp_expr_status_t status = amxp_expr_status_unknown_error;
     amxd_object_t* intf_obj = (amxd_object_t*) priv;
-    intf_t* intf = (intf_t*) intf_obj->priv;
+    intf_t* intf = intf_get_priv(intf_obj);
 
     if(path[0] == '.') {
         // Field is object path.
@@ -273,7 +273,7 @@ static void update_builtin_flag(amxd_trans_t* trans,
 
 static void update_builtin_flags(amxd_object_t* const object, amxc_set_t* const changed) {
     amxd_trans_t trans;
-    intf_t* intf = (intf_t*) object->priv;
+    intf_t* intf = intf_get_priv(object);
     amxc_set_t* flags = NULL;
 
     when_null(intf, exit);
@@ -306,37 +306,65 @@ void cleanup_intf(void) {
     }
 }
 
-void _interface_added(UNUSED const char* const sig_name,
-                      const amxc_var_t* const data,
-                      UNUSED void* const priv) {
-    const char* name = NULL;
+static intf_t* intf_init_priv_data(const char* name, const char* flags, amxd_object_t* obj) {
     intf_t* intf = NULL;
-    amxd_object_t* obj = NULL;
-    amxd_object_t* inst = NULL;
-    const char* flags = NULL;
 
-    obj = amxd_dm_signal_get_object(nm_get_dm(), data);
+    when_str_empty(name, exit);
     when_null(obj, exit);
 
-    name = GET_CHAR(data, "name");
-    if(intf_find(name) == NULL) {
+    intf = intf_find(name);
+    if(intf == NULL) {
         intf = intf_create(name);
     }
     when_null(intf, exit);
 
-    inst = amxd_object_findf(obj, "%s", name);
-    when_null(inst, exit);
+    intf_object_set(intf, obj);
+    obj->priv = intf;
 
-    intf_object_set(intf, inst);
-    inst->priv = intf;
-
-    flags = GETP_CHAR(data, "parameters.Flags");
     if(flags != NULL) {
-        intf_update_flag(inst, flags, true);
+        intf_update_flag(obj, flags, true);
     }
 
-    update_mibs(inst);
+    update_mibs(obj);
     update_queries(NULL, REASON_INTF);
+
+exit:
+    return intf;
+}
+
+intf_t* intf_get_priv(amxd_object_t* obj) {
+    intf_t* intf = NULL;
+
+    when_null(obj, exit);
+
+    intf = (intf_t*) obj->priv;
+    if(intf == NULL) {
+        const char* name = amxd_object_get_name(obj, AMXD_OBJECT_NAMED);
+        const char* flags = amxc_var_constcast(cstring_t, amxd_object_get_param_value(obj, "Flags"));
+        intf = intf_init_priv_data(name, flags, obj);
+    }
+
+exit:
+    return intf;
+}
+
+void _interface_added(UNUSED const char* const sig_name,
+                      const amxc_var_t* const data,
+                      UNUSED void* const priv) {
+    intf_t* intf = NULL;
+    amxd_object_t* obj = NULL;
+    amxd_object_t* inst = NULL;
+
+    obj = amxd_dm_signal_get_object(nm_get_dm(), data);
+    when_null(obj, exit);
+
+    inst = amxd_object_findf(obj, "%s", GET_CHAR(data, "name"));
+    when_null(inst, exit);
+
+    intf = intf_get_priv(inst);
+    if(intf == NULL) {
+        SAH_TRACEZ_ERROR(ME, "Failed to create intf private data");
+    }
 
 exit:
     return;

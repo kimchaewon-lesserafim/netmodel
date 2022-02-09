@@ -92,7 +92,7 @@ static amxd_status_t execute_intf_addr_function(amxd_object_t* object,
                                                 intf_addr_ctx_t* ctx) {
     amxd_status_t status = amxd_status_unknown_error;
     traverse_mode_t mode;
-    intf_t* intf = (intf_t*) object->priv;
+    intf_t* intf = intf_get_priv(object);
     traverse_tree_t* tree = NULL;
 
     if(intf == NULL) {
