@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.13.1 - 2022-02-09(07:51:50 +0000)
+
+### Fixes
+
+- [NetModel] Ensure that the private intf_t structure is created when needed
+
 ## Release v1.13.0 - 2022-02-08(11:08:34 +0000)
 
 ### New
