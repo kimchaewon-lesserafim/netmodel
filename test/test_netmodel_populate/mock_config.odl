@@ -15,7 +15,7 @@
     };
 
     nm_bridge = {
-        InstancePath = "Bridging.Bridge.*.Port.",
+        InstancePath = "Bridging\.Bridge\..*\.Port\.",
         FilterParam = "ManagementPort",
         FilterValue = "true",
         Tags = "bridge",
@@ -23,7 +23,7 @@
     };
 
     nm_port = {
-        InstancePath = "Bridging.Bridge.*.Port.",
+        InstancePath = "Bridging\.Bridge\..*\.Port\.",
         FilterParam = "ManagementPort",
         FilterValue = "false",
         Tags = "port",

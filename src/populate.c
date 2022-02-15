@@ -230,7 +230,7 @@ static void new_instance_cb(UNUSED const char* signame,
     amxc_string_setf(&path, "%s%d.", GETP_CHAR(data, "path"), GETP_UINT32(data, "index"));
 
     if(str_empty(GETP_CHAR(config, "InterfaceReference"))) {
-        nm_intf_add(config, GETP_CHAR(data, "parameters.Alias"), GET_CHAR(data, "name"), amxc_string_get(&path, 0));
+        nm_intf_add(config, GETP_CHAR(data, "parameters.Alias"), GETP_CHAR(data, "parameters.Name"), amxc_string_get(&path, 0));
     } else {
         nm_intf_setflag(config, amxc_string_get(&path, 0));
     }
@@ -238,15 +238,35 @@ static void new_instance_cb(UNUSED const char* signame,
     amxc_string_clean(&path);
 }
 
+static char* clean_instance_path(const char* instance_path) {
+    amxc_string_t path;
+    char* clean_path = NULL;
+
+    amxc_string_init(&path, 0);
+    when_null(instance_path, exit);
+
+    amxc_string_set(&path, instance_path);
+    amxc_string_replace(&path, "\\.", ".", UINT32_MAX);
+
+    clean_path = amxc_string_take_buffer(&path);
+
+exit:
+    amxc_string_clean(&path);
+    return clean_path;
+}
+
 static void listen_on_instance_paths(amxc_var_t* config) {
     amxc_string_t expr;
     const char* filter_param = GETP_CHAR(config, "FilterParam");
     const char* filter_value = GETP_CHAR(config, "FilterValue");
     const char* instance_path = GETP_CHAR(config, "InstancePath");
-    amxb_bus_ctx_t* ctx = amxb_be_who_has(instance_path);
+    char* clean_path = clean_instance_path(instance_path);
+    amxb_bus_ctx_t* ctx = amxb_be_who_has(clean_path);
     int rv = -1;
 
     amxc_string_init(&expr, 0);
+
+    when_null_trace(ctx, exit, ERROR, "No bus context found for %s", clean_path);
 
     if(!str_empty(filter_param) && !str_empty(filter_value)) {
         amxc_string_setf(&expr, "notification == 'dm:instance-added' && "
@@ -257,14 +277,16 @@ static void listen_on_instance_paths(amxc_var_t* config) {
                          "path matches \"^%s$\"", instance_path);
     }
 
-    rv = amxb_subscribe(ctx, instance_path, amxc_string_get(&expr, 0), new_instance_cb, config);
+    rv = amxb_subscribe(ctx, clean_path, amxc_string_get(&expr, 0), new_instance_cb, config);
     if(rv == AMXB_STATUS_OK) {
         SAH_TRACEZ_INFO(ME, "Successfully started listening for new instances of %s", instance_path);
     } else {
         SAH_TRACEZ_ERROR(ME, "Failed to start listening for new instances of %s", instance_path);
     }
 
+exit:
     amxc_string_clean(&expr);
+    free(clean_path);
 }
 
 static void populate_with_initial_instance(amxc_var_t* config) {
@@ -272,19 +294,21 @@ static void populate_with_initial_instance(amxc_var_t* config) {
     const char* filter_param = GETP_CHAR(config, "FilterParam");
     const char* filter_value = GETP_CHAR(config, "FilterValue");
     const char* instance_path = GETP_CHAR(config, "InstancePath");
-    amxb_bus_ctx_t* ctx = amxb_be_who_has(instance_path);
+    char* clean_path = clean_instance_path(instance_path);
+    amxb_bus_ctx_t* ctx = amxb_be_who_has(clean_path);
     int rv = -1;
     amxc_var_t data;
     amxc_var_t* instances = NULL;
 
     amxc_string_init(&expr, 0);
     amxc_var_init(&data);
-    when_null_trace(ctx, exit, ERROR, "No bus context found for %s", instance_path);
+
+    when_null_trace(ctx, exit, ERROR, "No bus context found for %s", clean_path);
 
     if(!str_empty(filter_param) && !str_empty(filter_value)) {
-        amxc_string_setf(&expr, "%s[%s == \"%s\"].", instance_path, filter_param, filter_value);
+        amxc_string_setf(&expr, "%s[%s == \"%s\"].", clean_path, filter_param, filter_value);
     } else {
-        amxc_string_setf(&expr, "%s*.", instance_path);
+        amxc_string_setf(&expr, "%s*.", clean_path);
     }
 
     rv = amxb_get(ctx, amxc_string_get(&expr, 0), 0, &data, 5);
@@ -304,6 +328,7 @@ static void populate_with_initial_instance(amxc_var_t* config) {
 exit:
     amxc_var_clean(&data);
     amxc_string_clean(&expr);
+    free(clean_path);
 }
 
 static int nm_intf_add(const amxc_var_t* config, const char* alias, const char* name, const char* path) {

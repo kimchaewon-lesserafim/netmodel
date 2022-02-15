@@ -193,7 +193,7 @@ void test_add_interface(UNUSED void** state) {
     assert_string_equal(value, "ethIntf-ETH0");
     value = GETP_CHAR(&params, "Name");
     assert_non_null(value);
-    assert_string_equal(value, "ETH0");
+    assert_string_equal(value, "eth0");
     value = GETP_CHAR(&params, "InterfaceAlias");
     assert_non_null(value);
     assert_string_equal(value, "ETH0");
@@ -230,7 +230,7 @@ void test_add_link(UNUSED void** state) {
     assert_string_equal(value, "ethLink-ETH0");
     value = GETP_CHAR(&params, "Name");
     assert_non_null(value);
-    assert_string_equal(value, "ETH0");
+    assert_string_equal(value, "eth0");
     value = GETP_CHAR(&params, "InterfaceAlias");
     assert_non_null(value);
     assert_string_equal(value, "ETH0");
@@ -267,7 +267,7 @@ void test_add_prefixed_link(UNUSED void** state) {
     assert_string_equal(value, "ethLink-ETH1");
     value = GETP_CHAR(&params, "Name");
     assert_non_null(value);
-    assert_string_equal(value, "ethLink-ETH1");
+    assert_string_equal(value, "eth1");
     value = GETP_CHAR(&params, "InterfaceAlias");
     assert_non_null(value);
     assert_string_equal(value, "ethLink-ETH1");
@@ -299,7 +299,7 @@ void test_add_filtered_intf(UNUSED void** state) {
     assert_string_equal(value, "bridge-lan");
     value = GETP_CHAR(&params, "Name");
     assert_non_null(value);
-    assert_string_equal(value, "lan");
+    assert_string_equal(value, "br-lan");
     value = GETP_CHAR(&params, "InterfaceAlias");
     assert_non_null(value);
     assert_string_equal(value, "lan");
@@ -317,7 +317,7 @@ void test_add_filtered_intf(UNUSED void** state) {
     assert_string_equal(value, "port-ETH1");
     value = GETP_CHAR(&params, "Name");
     assert_non_null(value);
-    assert_string_equal(value, "ETH1");
+    assert_string_equal(value, "eth1");
     value = GETP_CHAR(&params, "InterfaceAlias");
     assert_non_null(value);
     assert_string_equal(value, "ETH1");
@@ -335,7 +335,7 @@ void test_add_filtered_intf(UNUSED void** state) {
     assert_string_equal(value, "bridge-GUEST");
     value = GETP_CHAR(&params, "Name");
     assert_non_null(value);
-    assert_string_equal(value, "GUEST");
+    assert_string_equal(value, "br-guest");
     value = GETP_CHAR(&params, "InterfaceAlias");
     assert_non_null(value);
     assert_string_equal(value, "GUEST");
@@ -353,7 +353,7 @@ void test_add_filtered_intf(UNUSED void** state) {
     assert_string_equal(value, "port-ETH2");
     value = GETP_CHAR(&params, "Name");
     assert_non_null(value);
-    assert_string_equal(value, "ETH2");
+    assert_string_equal(value, "eth2");
     value = GETP_CHAR(&params, "InterfaceAlias");
     assert_non_null(value);
     assert_string_equal(value, "ETH2");
