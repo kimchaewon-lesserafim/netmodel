@@ -70,8 +70,8 @@
 
     storage-path = "${rw_data_path}/${name}/";
     odl = {
-        dm-save = true,
-        dm-save-on-changed = true,
+        dm-save = false,
+        dm-save-on-changed = false,
         dm-save-delay = 1000,
         dm-defaults = "${name}_defaults/",
         directory = "${storage-path}/odl"
