@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.13.2 - 2022-02-15(15:51:54 +0000)
+
+### Changes
+
+- [NetModel] Disable datamodel persistency
+
 ## Release v1.13.1 - 2022-02-09(07:51:50 +0000)
 
 ### Fixes
