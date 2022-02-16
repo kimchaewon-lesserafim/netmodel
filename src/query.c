@@ -108,16 +108,22 @@ static int query_compare_args(amxc_var_t* a, amxc_var_t* b) {
 
     for(unsigned int i = 0; i < amxc_array_size(keys_a); i++) {
         // Compare keys
+        amxc_var_t* var_a = NULL;
+        amxc_var_t* var_b = NULL;
         const char* str_a = (const char*) amxc_array_get_data_at(keys_a, i);
         const char* str_b = (const char*) amxc_array_get_data_at(keys_b, i);
+        int result = 0;
+
+        when_str_empty(str_a, exit);
+        when_str_empty(str_b, exit);
         if(strcmp(str_a, str_b) != 0) {
             goto exit;
         }
 
         // Compare values
-        str_a = GET_CHAR(a, str_a);
-        str_b = GET_CHAR(b, str_b);
-        if(strcmp(str_a, str_b) != 0) {
+        var_a = GET_ARG(a, str_a);
+        var_b = GET_ARG(b, str_b);
+        if((amxc_var_compare(var_a, var_b, &result) != 0) || (result != 0)) {
             goto exit;
         }
     }

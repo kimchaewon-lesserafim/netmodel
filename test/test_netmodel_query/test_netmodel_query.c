@@ -155,6 +155,29 @@ static amxd_status_t invoke_query_func(amxd_object_t* intf_obj,
     return status;
 }
 
+static amxd_status_t open_dhcp_query(amxd_object_t* intf_obj,
+                                     const char* type,
+                                     uint16_t tag,
+                                     const char* traverse,
+                                     const char* subscriber,
+                                     amxc_var_t* ret) {
+    amxc_var_t args;
+    amxc_var_init(&args);
+    amxd_status_t status = amxd_status_unknown_error;
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "type", type);
+    amxc_var_add_key(uint16_t, &args, "tag", tag);
+    amxc_var_add_key(cstring_t, &args, "traverse", traverse);
+    amxc_var_add_key(cstring_t, &args, "subscriber", subscriber);
+    amxc_var_add_key(cstring_t, &args, "class", "getDHCPOption");
+    status = invoke_dm_func(intf_obj, "openQuery", &args, ret);
+
+    amxc_var_clean(&args);
+
+    return status;
+}
+
 static void check_query_open(amxc_var_t* ret, amxd_object_t* intf) {
     assert_true(amxc_var_type_of(ret) == AMXC_VAR_ID_UINT32);
     assert_int_not_equal(amxc_var_constcast(uint32_t, ret), 0);
@@ -254,4 +277,31 @@ void test_query_trigger(UNUSED void** state) {
     assert_int_equal(invoke_query_func(query_obj, "getResult", NULL, NULL, NULL, NULL, NULL, &ret), 0);
     assert_true(amxc_var_type_of(&ret) == AMXC_VAR_ID_BOOL);
     assert_true(amxc_var_constcast(bool, &ret));
+}
+
+void test_query_dhcp_compare(UNUSED void** state) {
+    amxd_object_t* intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_0");
+    amxd_object_t* query_obj = NULL;
+    amxc_var_t ret;
+    uint32_t id = 0;
+
+    assert_non_null(intf_obj);
+    amxc_var_init(&ret);
+
+    // Open query
+    assert_int_equal(open_dhcp_query(intf_obj, "req", 1, "this", "me", &ret), 0);
+    check_query_open(&ret, intf_obj);
+    id = amxc_var_constcast(uint32_t, &ret);
+    query_obj = amxd_object_findf(intf_obj, "Query.%d.", id);
+
+    assert_non_null(query_obj);
+
+    // open the same query, arguments will be compared
+    update_queries(NULL, REASON_DHCP);
+    assert_int_equal(open_dhcp_query(intf_obj, "req", 1, "this", "me", &ret), 0);
+    check_query_open(&ret, intf_obj);
+    id = amxc_var_constcast(uint32_t, &ret);
+    query_obj = amxd_object_findf(intf_obj, "Query.%d.", id);
+
+    assert_non_null(query_obj);
 }

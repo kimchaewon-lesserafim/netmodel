@@ -67,5 +67,6 @@ int test_query_teardown(void** state);
 void test_query_open(void** state);
 void test_query_close(void** state);
 void test_query_trigger(void** state);
+void test_query_dhcp_compare(void** state);
 
 #endif // __TEST_NETMODEL_QUERY_H__
