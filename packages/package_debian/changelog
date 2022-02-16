@@ -1,3 +1,9 @@
+netmodel (1.13.4) unstable; urgency=medium
+
+  * [NetModel] Crash when opening the same getDHCPOption query twice
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 16 Feb 2022 20:41:53 +0000
+
 netmodel (1.13.3) unstable; urgency=medium
 
   * [NetModel] Bridging instances are no longer added to NetModel

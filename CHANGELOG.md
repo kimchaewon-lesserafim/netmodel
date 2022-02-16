@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.13.4 - 2022-02-16(20:41:52 +0000)
+
+### Fixes
+
+- [NetModel] Crash when opening the same getDHCPOption query twice
+
 ## Release v1.13.3 - 2022-02-15(22:26:03 +0000)
 
 ### Fixes
