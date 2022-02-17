@@ -205,8 +205,8 @@ include "netmodel/interface_functions.odl";
                 contains("parameters.InterfacePath")';
 
     on event regexp("dm:instance-*") call dhcp_changed
-        filter 'path matches "NetModel\.Intf\.[0-9]+\.(Req|Received|SentIPv6Router\.)Option\.$"';
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.(Req|Received|Sent|IPv6Router\.)Option\.$"';
 
     on event "dm:object-changed" call dhcp_changed
-        filter 'path matches "NetModel\.Intf\.[0-9]+\.(Req|Received|SentIPv6Router\.)Option\."';
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.(Req|Received|Sent|IPv6Router\.)Option\."';
 }
