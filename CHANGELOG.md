@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.13.5 - 2022-02-18(14:03:53 +0000)
+
+### Fixes
+
+- [NetModel] Typo in regex for dhcpOption change events
+
 ## Release v1.13.4 - 2022-02-16(20:41:52 +0000)
 
 ### Fixes
