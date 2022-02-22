@@ -147,7 +147,7 @@
                              %in string traverse = "down");
 
         /**
-         * Get the values of a specific parameter for the first interface is the traverse tree.
+         * Get the values of a specific parameter for the first interface in the traverse tree.
          * @param name Name or spec of the parameter.
          * @param flag Only Intfs for which this flag is set (or this flag expression evaluates to true) are considered.
          * @param traverse Traverse mode to build the traverse tree.
@@ -250,5 +250,16 @@
         variant getDHCPOption(%in %mandatory string type,
                               %in %mandatory uint16 tag,
                               %in string traverse = "down");
+
+        /**
+         * Get names of all applied mibs for all interfaces in the traverse tree
+         * @param flag Only Intfs for which this flag is set (or this flag expression evaluates to true) are considered.
+         * @param traverse Traverse mode to build the traverse tree.
+         * @return A hashtable that maps interface names to mib names. The mib names are stored in a space separated string.
+         * @version 1.0
+         */
+        htable getMibs(%in string flag = "",
+                       %in string traverse = "this");
+
     }
 }

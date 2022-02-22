@@ -675,3 +675,34 @@ void test_func_getDHCPOption(UNUSED void** state) {
 
     amxc_var_clean(&ret);
 }
+
+void test_func_getMibs(UNUSED void** state) {
+    amxd_object_t* intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_0");
+    amxc_var_t ret;
+
+    assert_non_null(intf_obj);
+    amxc_var_init(&ret);
+
+    // get mibs, should be empty
+    assert_int_equal(invoke_dm_func_f_t(intf_obj, "getMibs", "", "this", &ret), 0);
+    assert_int_equal(amxc_var_type_of(&ret), AMXC_VAR_ID_HTABLE);
+    assert_string_equal(GET_CHAR(&ret, "intf_0"), "");
+
+    // set dhcpv4 flag
+    assert_int_equal(invoke_dm_func_f_t(intf_obj, "setFlag", "dhcpv4", "this", &ret), 0);
+
+    // get mibs, should contain dhcpv4
+    assert_int_equal(invoke_dm_func_f_t(intf_obj, "getMibs", "", "this", &ret), 0);
+    assert_int_equal(amxc_var_type_of(&ret), AMXC_VAR_ID_HTABLE);
+    assert_string_equal(GET_CHAR(&ret, "intf_0"), "dhcpv4");
+
+    // set dhcpv6 flag
+    assert_int_equal(invoke_dm_func_f_t(intf_obj, "setFlag", "dhcpv6", "this", &ret), 0);
+
+    // get mibs, should contain both
+    assert_int_equal(invoke_dm_func_f_t(intf_obj, "getMibs", "", "this", &ret), 0);
+    assert_int_equal(amxc_var_type_of(&ret), AMXC_VAR_ID_HTABLE);
+    assert_string_equal(GET_CHAR(&ret, "intf_0"), "dhcpv4 dhcpv6");
+
+    amxc_var_clean(&ret);
+}

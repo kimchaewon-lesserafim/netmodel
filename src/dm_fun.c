@@ -102,7 +102,7 @@ static amxd_status_t execute_intf_function(amxd_object_t* object,
     traverse_tree_walk(tree, step, ctx);
     traverse_tree_destroy(tree);
 
-    amxc_var_copy(ret, &ctx->var);
+    amxc_var_move(ret, &ctx->var);
     status = amxd_status_ok;
 
 exit:
@@ -139,6 +139,24 @@ static bool lucky_intf_step(intf_t* intf, void* data) {
         return true;
     }
 
+    return false;
+}
+
+static bool get_mibs_step(intf_t* intf, void* data) {
+    intf_ctx_t* ctx = (intf_ctx_t*) data;
+    amxd_object_t* obj = NULL;
+    char* mibs = NULL;
+
+    when_false(amxp_expr_eval_set(&ctx->condition, intf_flagset(intf), NULL), exit);
+
+    obj = amxd_dm_findf(nm_get_dm(), "NetModel.Intf.%s.", intf_name(intf));
+    when_null(obj, exit);
+
+    mibs = amxd_object_get_mibs(obj);
+    amxc_var_add_key(cstring_t, &ctx->var, intf_name(intf), mibs != NULL ? mibs : "");
+    free(mibs);
+
+exit:
     return false;
 }
 
@@ -196,6 +214,24 @@ amxd_status_t _luckyIntf(amxd_object_t* object,
 
     when_false(arg_get_expr(&ctx.condition, args, "flag", &status), exit);
     status = execute_intf_function(object, args, ret, lucky_intf_step, &ctx);
+
+exit:
+    amxp_expr_clean(&ctx.condition);
+    return status;
+}
+
+amxd_status_t _getMibs(amxd_object_t* object,
+                       UNUSED amxd_function_t* func,
+                       amxc_var_t* args,
+                       amxc_var_t* ret) {
+    amxd_status_t status = amxd_status_unknown_error;
+    intf_ctx_t ctx;
+
+    amxc_var_init(&ctx.var);
+    amxc_var_set_type(&ctx.var, AMXC_VAR_ID_HTABLE);
+
+    when_false(arg_get_expr(&ctx.condition, args, "flag", &status), exit);
+    status = execute_intf_function(object, args, ret, get_mibs_step, &ctx);
 
 exit:
     amxp_expr_clean(&ctx.condition);
