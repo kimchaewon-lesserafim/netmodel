@@ -1,3 +1,9 @@
+netmodel (1.14.2) unstable; urgency=medium
+
+  * [NetModel] Create separate plugin to run NetModel clients
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 28 Feb 2022 10:47:38 +0000
+
 netmodel (1.14.1) unstable; urgency=medium
 
   * Enable core dumps by default

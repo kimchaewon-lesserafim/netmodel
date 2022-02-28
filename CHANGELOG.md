@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.14.2 - 2022-02-28(10:47:38 +0000)
+
+### Fixes
+
+- [NetModel] Create separate plugin to run NetModel clients
+
 ## Release v1.14.1 - 2022-02-25(10:54:14 +0000)
 
 ### Other
