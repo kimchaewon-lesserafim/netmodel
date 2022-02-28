@@ -61,8 +61,6 @@
 **
 ****************************************************************************/
 
-import "mib_ip.so";
-
 %define
 {
     /**
@@ -196,14 +194,4 @@ import "mib_ip.so";
             uint8 PrefixLen = 0;
         }
     }
-}
-
-%populate {
-    on event "dm:mib-removed" call mib_removed
-        filter 'path matches "NetModel\.Intf\.*" &&
-                mib == "ip"';
-
-    on event "dm:mib-added" call mib_added
-        filter 'path matches "NetModel\.Intf\.*" &&
-                mib == "ip"';
 }

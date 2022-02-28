@@ -61,8 +61,6 @@
 **
 ****************************************************************************/
 
-import "mib_eth_intf.so";
-
 %define
 {
     /**
@@ -91,14 +89,4 @@ import "mib_eth_intf.so";
          */
         int32 CurrentBitRate;
     }
-}
-
-%populate {
-    on event "dm:mib-removed" call mib_removed
-        filter 'path matches "NetModel\.Intf\.*" &&
-                mib == "eth_intf"';
-
-    on event "dm:mib-added" call mib_added
-        filter 'path matches "NetModel\.Intf\.*" &&
-                mib == "eth_intf"';
 }

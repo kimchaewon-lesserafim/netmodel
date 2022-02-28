@@ -61,8 +61,6 @@
 **
 ****************************************************************************/
 
-import "mib_dhcpv4.so";
-
 %define
 {
     /**
@@ -126,14 +124,4 @@ import "mib_dhcpv4.so";
             string Value;
         }
     }
-}
-
-%populate {
-    on event "dm:mib-removed" call mib_removed
-        filter 'path matches "NetModel\.Intf\.*" &&
-                mib == "dhcpv4"';
-
-    on event "dm:mib-added" call mib_added
-        filter 'path matches "NetModel\.Intf\.*" &&
-                mib == "dhcpv4"';
 }

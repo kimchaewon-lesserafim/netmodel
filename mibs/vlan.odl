@@ -61,8 +61,6 @@
 **
 ****************************************************************************/
 
-import "mib_vlan.so";
-
 %define
 {
     /**
@@ -85,14 +83,4 @@ import "mib_vlan.so";
          */
         int32 VLANPriority;
     }
-}
-
-%populate {
-    on event "dm:mib-removed" call mib_removed
-        filter 'path matches "NetModel\.Intf\.*" &&
-                mib == "vlan"';
-
-    on event "dm:mib-added" call mib_added
-        filter 'path matches "NetModel\.Intf\.*" &&
-                mib == "vlan"';
 }

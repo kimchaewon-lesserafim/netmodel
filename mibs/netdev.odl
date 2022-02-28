@@ -61,8 +61,6 @@
 **
 ****************************************************************************/
 
-import "mib_netdev.so";
-
 %define
 {
     /**
@@ -91,14 +89,4 @@ import "mib_netdev.so";
          */
         string NetDevFlags;
     }
-}
-
-%populate {
-    on event "dm:mib-removed" call mib_removed
-        filter 'path matches "NetModel\.Intf\.*" &&
-                mib == "netdev"';
-
-    on event "dm:mib-added" call mib_added
-        filter 'path matches "NetModel\.Intf\.*" &&
-                mib == "netdev"';
 }

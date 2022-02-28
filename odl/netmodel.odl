@@ -88,7 +88,6 @@
     };
     trace-zones = {
         netmodel = 200,
-        "mib" = 200,
         populate = 200
     };
 

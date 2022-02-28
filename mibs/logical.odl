@@ -61,8 +61,6 @@
 **
 ****************************************************************************/
 
-import "mib_logical.so";
-
 %define
 {
     /**
@@ -74,14 +72,4 @@ import "mib_logical.so";
      */
     mib logical {
     }
-}
-
-%populate {
-    on event "dm:mib-removed" call mib_removed
-        filter 'path matches "NetModel\.Intf\.*" &&
-                mib == "logical"';
-
-    on event "dm:mib-added" call mib_added
-        filter 'path matches "NetModel\.Intf\.*" &&
-                mib == "logical"';
 }
