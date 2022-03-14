@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.14.3 - 2022-03-14(15:52:10 +0000)
+
+### Other
+
+- [NetModel] Add doxygen generation
+
 ## Release v1.14.2 - 2022-02-28(10:47:38 +0000)
 
 ### Fixes
