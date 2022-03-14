@@ -61,7 +61,6 @@
 #define __NETMODEL_INTF_H__
 
 /**
-   @ingroup core
    @defgroup intf intf.h - Intf management
    @{
  */

@@ -57,6 +57,9 @@ changelog:
 	$(call create_changelog)
 
 doc:
+	mkdir -p output/doc
+	VERSION=$(VERSION) doxygen doc/netmodel.doxy
+
 	$(eval ODLFILES += odl/$(COMPONENT)_definition.odl)
 	$(eval ODLFILES += odl/$(COMPONENT)/interface_definition.odl)
 	$(eval ODLFILES += odl/$(COMPONENT)/interface_functions.odl)

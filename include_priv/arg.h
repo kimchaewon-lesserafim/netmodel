@@ -59,7 +59,10 @@
 ****************************************************************************/
 #ifndef __NETMODEL_ARG_H__
 #define __NETMODEL_ARG_H__
-
+/**
+   @defgroup arg arg.h - Argument parsing
+   @{
+ */
 #include <stdbool.h>
 
 #include "intf.h"
@@ -166,4 +169,9 @@ bool arg_get_var(amxc_var_t* target,
                  const amxc_var_t* args,
                  const char* name,
                  amxd_status_t* status);
+
+/**
+   @}
+ */
+
 #endif // __NETMODEL_ARG_H__

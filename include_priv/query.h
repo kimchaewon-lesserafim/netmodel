@@ -61,13 +61,8 @@
 #define __NETMODEL_QUERY_H__
 
 /**
-   @ingroup core
    @defgroup query query.h - Query management
    @{
-
-   @brief
-   This is the API of the generic part of query management. It can be used by modules to register query support for their own
-   functions.
  */
 
 #include <stdbool.h>

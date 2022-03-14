@@ -61,7 +61,6 @@
 #define __NETMODEL_TRAVERSE_H__
 
 /**
-   @ingroup core
    @defgroup traverse traverse.h - Traverse tree management
    @{
  */
