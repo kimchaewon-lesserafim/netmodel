@@ -84,6 +84,16 @@ amxc_var_t active_configs;
 static int nm_intf_setflag(const amxc_var_t* config, const char* path);
 static int nm_intf_add(const amxc_var_t* config, const char* alias, const char* name, const char* path);
 
+static const char* skip_prefix(const char* path) {
+    const char* prefix = "Device.";
+
+    if(strstr(path, prefix) == &path[0]) {
+        path = &path[strlen(prefix)];
+    }
+
+    return path;
+}
+
 static bool nm_intf_exists(const char* nm_intf) {
     bool intf_exists = false;
     amxc_var_t data;
@@ -144,7 +154,7 @@ static int create_subscription(const char* path,
 
     ctx->config = config;
     ctx->path = strdup(path);
-    amxc_string_setf(&str, "Device.%s", interface);
+    amxc_string_setf(&str, "Device.%s", skip_prefix(interface));
     ctx->interface = amxc_string_take_buffer(&str);
 
     amxc_string_set(&str, "notification in ['dm:instance-added', 'dm:object-changed'] && "
@@ -192,7 +202,7 @@ static int nm_intf_setflag(const amxc_var_t* config, const char* path) {
     when_str_empty(interface, exit);
 
     // get the netmodel interface
-    amxc_string_setf(&search_path, "NetModel.Intf.['Device.%s' in InterfacePath]", interface);
+    amxc_string_setf(&search_path, "NetModel.Intf.['Device.%s' in InterfacePath]", skip_prefix(interface));
     rv = amxb_get(nm_ctx, amxc_string_get(&search_path, 0), 0, &ret2, 5);
     netmodel_intf = amxc_var_key(GETP_ARG(&ret2, "0.0"));
     if((AMXB_STATUS_OK != rv) || (str_empty(netmodel_intf))) {
