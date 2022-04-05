@@ -1,3 +1,9 @@
+netmodel (1.15.2) unstable; urgency=medium
+
+  * The loopback interface must be marked with the netdev flag.
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 05 Apr 2022 06:43:15 +0000
+
 netmodel (1.15.1) unstable; urgency=medium
 
   * [GetDebugInformation] Add data model debuginfo in component services

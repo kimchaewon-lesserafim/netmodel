@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.15.2 - 2022-04-05(06:43:15 +0000)
+
+### Changes
+
+- The loopback interface must be marked with the netdev flag.
+
 ## Release v1.15.1 - 2022-03-24(10:59:18 +0000)
 
 ### Changes
