@@ -67,5 +67,9 @@
             parameter Status_ext = "Up";
             parameter Flags = "up";
         }
+        instance add("ethLink-link_lo") {
+            parameter Name = "lo";
+            parameter Flags = "netdev";
+        }
     }
 }

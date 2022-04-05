@@ -186,7 +186,7 @@ void test_add_interface(UNUSED void** state) {
     assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
     handle_events();
 
-    obj = amxd_dm_findf(&dm, "NetModel.Intf.2.");
+    obj = amxd_dm_findf(&dm, "NetModel.Intf.ethIntf-ETH0.");
     amxd_object_get_params(obj, &params, amxd_dm_access_protected);
     value = GETP_CHAR(&params, "Alias");
     assert_non_null(value);
@@ -223,7 +223,7 @@ void test_add_link(UNUSED void** state) {
     assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
     handle_events();
 
-    obj = amxd_dm_findf(&dm, "NetModel.Intf.3.");
+    obj = amxd_dm_findf(&dm, "NetModel.Intf.ethLink-ETH0.");
     amxd_object_get_params(obj, &params, amxd_dm_access_protected);
     value = GETP_CHAR(&params, "Alias");
     assert_non_null(value);
@@ -260,7 +260,7 @@ void test_add_prefixed_link(UNUSED void** state) {
     assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
     handle_events();
 
-    obj = amxd_dm_findf(&dm, "NetModel.Intf.4.");
+    obj = amxd_dm_findf(&dm, "NetModel.Intf.ethLink-ETH1.");
     amxd_object_get_params(obj, &params, amxd_dm_access_protected);
     value = GETP_CHAR(&params, "Alias");
     assert_non_null(value);
@@ -292,7 +292,7 @@ void test_add_filtered_intf(UNUSED void** state) {
     assert_int_equal(amxo_parser_parse_file(&parser, odl_mock_bridging_populate, root_obj), 0);
     handle_events();
 
-    obj = amxd_dm_findf(&dm, "NetModel.Intf.5.");
+    obj = amxd_dm_findf(&dm, "NetModel.Intf.bridge-lan.");
     amxd_object_get_params(obj, &params, amxd_dm_access_protected);
     value = GETP_CHAR(&params, "Alias");
     assert_non_null(value);
@@ -310,7 +310,7 @@ void test_add_filtered_intf(UNUSED void** state) {
     assert_non_null(value);
     assert_string_equal(value, "bridge");
 
-    obj = amxd_dm_findf(&dm, "NetModel.Intf.6.");
+    obj = amxd_dm_findf(&dm, "NetModel.Intf.port-ETH1.");
     amxd_object_get_params(obj, &params, amxd_dm_access_protected);
     value = GETP_CHAR(&params, "Alias");
     assert_non_null(value);
@@ -328,7 +328,7 @@ void test_add_filtered_intf(UNUSED void** state) {
     assert_non_null(value);
     assert_string_equal(value, "port");
 
-    obj = amxd_dm_findf(&dm, "NetModel.Intf.7.");
+    obj = amxd_dm_findf(&dm, "NetModel.Intf.bridge-GUEST.");
     amxd_object_get_params(obj, &params, amxd_dm_access_protected);
     value = GETP_CHAR(&params, "Alias");
     assert_non_null(value);
@@ -346,7 +346,7 @@ void test_add_filtered_intf(UNUSED void** state) {
     assert_non_null(value);
     assert_string_equal(value, "bridge");
 
-    obj = amxd_dm_findf(&dm, "NetModel.Intf.8.");
+    obj = amxd_dm_findf(&dm, "NetModel.Intf.port-ETH2.");
     amxd_object_get_params(obj, &params, amxd_dm_access_protected);
     value = GETP_CHAR(&params, "Alias");
     assert_non_null(value);
