@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.15.3 - 2022-04-06(06:21:02 +0000)
+
+### Changes
+
+- [NetModel] Change query updated event to match the event sent by NeMo
+
 ## Release v1.15.2 - 2022-04-05(06:43:15 +0000)
 
 ### Changes

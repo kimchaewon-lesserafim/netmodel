@@ -1,3 +1,9 @@
+netmodel (1.15.3) unstable; urgency=medium
+
+  * [NetModel] Change query updated event to match the event sent by NeMo
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 06 Apr 2022 06:21:02 +0000
+
 netmodel (1.15.2) unstable; urgency=medium
 
   * The loopback interface must be marked with the netdev flag.
