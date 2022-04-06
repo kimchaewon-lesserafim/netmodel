@@ -82,10 +82,10 @@ static void query_emit_updated(amxd_object_t* obj, query_t* q) {
 
     amxc_var_init(&sig_data);
     amxc_var_set_type(&sig_data, AMXC_VAR_ID_HTABLE);
-    data = amxc_var_add_new_key(&sig_data, "query_result");
+    data = amxc_var_add_new_key(&sig_data, "Result");
     amxc_var_copy(data, query_result(q));
 
-    amxd_object_emit_signal(obj, "query-updated", &sig_data);
+    amxd_object_emit_signal(obj, "query", &sig_data);
 
     amxc_var_clean(&sig_data);
 }
