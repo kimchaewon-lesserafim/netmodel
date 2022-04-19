@@ -1,3 +1,9 @@
+netmodel (1.16.0) unstable; urgency=medium
+
+  * [netmodel] Support of prefix queries in netmodel/libnetmodel
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 19 Apr 2022 12:00:34 +0000
+
 netmodel (1.15.3) unstable; urgency=medium
 
   * [NetModel] Change query updated event to match the event sent by NeMo
