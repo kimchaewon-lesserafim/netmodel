@@ -261,5 +261,27 @@
         htable getMibs(%in string flag = "",
                        %in string traverse = "this");
 
+        /**
+         * Get all active IPv6 Prefix objects (Enable == true && Status == Enabled) that occur in the traverse tree.
+         * @param flag Only prefixes for which this flag is set (or this flag expression evaluates to true) are returned.
+         *             A prefix's flag set is defined by the union of the Origin and the StaticType parameters.
+         * @param traverse Traverse mode to build the traverse tree.
+         * @return A list of prefix objects
+         * @version 1.0
+         */
+        list getIPv6Prefixes(%in string flag = "",
+                             %in string traverse = "down");
+
+        /**
+         * Get the first active IPv6 Prefix object (Enable == true && Status == Enabled) that occurs in the traverse tree.
+         * @param flag Only prefixes for which this flag is set (or this flag expression evaluates to true) are returned.
+         *             A prefix's flag set is defined by the union of the Origin and the StaticType parameters.
+         * @param traverse Traverse mode to build the traverse tree.
+         * @return A prefix object
+         * @version 1.0
+         */
+        variant getFirstIPv6Prefix(%in string flag = "",
+                                   %in string traverse = "down");
+
     }
 }

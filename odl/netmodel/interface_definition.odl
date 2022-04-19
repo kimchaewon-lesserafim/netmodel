@@ -209,4 +209,10 @@ include "netmodel/interface_functions.odl";
 
     on event "dm:object-changed" call dhcp_changed
         filter 'path matches "NetModel\.Intf\.[0-9]+\.(Req|Received|Sent|IPv6Router\.)Option\."';
+
+    on event regexp("dm:instance-*") call prefix_changed
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.IPv6Prefix\.$"';
+
+    on event "dm:object-changed" call prefix_changed
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.IPv6Prefix\."';
 }

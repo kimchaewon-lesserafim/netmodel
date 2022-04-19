@@ -70,6 +70,8 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_addr_getAddrs, test_addr_setup, test_addr_teardown),
         cmocka_unit_test_setup_teardown(test_addr_luckyAddr, test_addr_setup, test_addr_teardown),
         cmocka_unit_test_setup_teardown(test_addr_luckyAddrAddress, test_addr_setup, test_addr_teardown),
+        cmocka_unit_test_setup_teardown(test_prefix_getIPv6Prefixes, test_addr_setup, test_addr_teardown),
+        cmocka_unit_test_setup_teardown(test_prefix_getFirstIPv6Prefix, test_addr_setup, test_addr_teardown),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

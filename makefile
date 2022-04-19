@@ -5,23 +5,6 @@ NOW = $(shell date +"%Y-%m-%d(%H:%M:%S %z)")
 # Extra destination directories
 PKGDIR = ./output/$(MACHINE)/pkg/
 
-# helper functions - used in multiple targets
-define install_to
-	$(INSTALL) -d -m 0755 $(1)//usr/lib/amx/$(COMPONENT)
-	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/*.so $(1)/usr/lib/amx/$(COMPONENT)/
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_definition.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_definition.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_functions.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_functions.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/query_definition.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)/query_definition.odl
-	$(INSTALL) -d -m 0755 $(1)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/*.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
-	$(INSTALL) -d -m 0755 $(1)//etc/amx/$(COMPONENT)/mibs
-	$(INSTALL) -D -p -m 0644 mibs/*.odl $(1)/etc/amx/$(COMPONENT)/mibs/
-	$(INSTALL) -d -m 0755 $(1)$(BINDIR)
-	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(1)$(INITDIR)/$(COMPONENT)
-endef
-
 define create_changelog
 	@$(ECHO) "Update changelog"
 	mv CHANGELOG.md CHANGELOG.md.bak
@@ -44,11 +27,35 @@ clean:
 	$(MAKE) -C test clean
 
 install: all
-	$(call install_to,$(DEST))
+	$(INSTALL) -d -m 0755 $(DEST)//usr/lib/amx/$(COMPONENT)
+	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/*.so $(DEST)/usr/lib/amx/$(COMPONENT)/
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_functions.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_functions.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/query_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)/query_definition.odl
+	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/*.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
+	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/mibs
+	$(INSTALL) -D -p -m 0644 mibs/*.odl $(DEST)/etc/amx/$(COMPONENT)/mibs/
+	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
+	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(DEST)$(INITDIR)/$(COMPONENT)
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
 
 package: all
-	$(call install_to,$(PKGDIR))
+	$(INSTALL) -d -m 0755 $(PKGDIR)//usr/lib/amx/$(COMPONENT)
+	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/*.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_functions.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_functions.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/query_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)/query_definition.odl
+	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/*.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
+	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/mibs
+	$(INSTALL) -D -p -m 0644 mibs/*.odl $(PKGDIR)/etc/amx/$(COMPONENT)/mibs/
+	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
+	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(PKGDIR)$(INITDIR)/$(COMPONENT)
 	cd $(PKGDIR) && $(TAR) -czvf ../$(COMPONENT)-$(VERSION).tar.gz .
 	cp $(PKGDIR)../$(COMPONENT)-$(VERSION).tar.gz .
 	make -C packages

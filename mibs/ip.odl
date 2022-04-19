@@ -193,5 +193,59 @@
              */
             uint8 PrefixLen = 0;
         }
+
+        /**
+         * @version 1.0
+         */
+        object IPv6Prefix[] {
+            /**
+             * Enables or disables this IPv6Prefix entry.
+             *
+             * @version 1.0
+             */
+            bool Enable = false;
+
+            /**
+             * The status of this IPv6Address table entry.
+             *
+             * @version 1.0
+             */
+            string Status = "Disabled" {
+                on action validate call check_enum ["Disabled", "Enabled", "Error"];
+            }
+
+            /**
+             * A non-volatile unique key used to reference this instance.
+             *
+             * @version 1.0
+             */
+            %unique %key string Alias {
+                on action validate call check_maximum_length 64;
+            }
+
+            /**
+             * IPv6 prefix.
+             *
+             * @version 1.0
+             */
+            string Prefix = "";
+
+            /**
+             * Origin of the IPv6 prefix
+             *
+             * @version 1.0
+             */
+            string Origin = "";
+
+            /**
+             * @version 1.0
+             */
+            string StaticType = "";
+
+            /**
+             * @version 1.0
+             */
+            string PrefixStatus = "";
+        }
     }
 }

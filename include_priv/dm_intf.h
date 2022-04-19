@@ -77,7 +77,8 @@ enum query_update_reason {
     REASON_MIB,
     REASON_ADDR,
     REASON_PATH,
-    REASON_DHCP
+    REASON_DHCP,
+    REASON_PREFIX
 };
 
 // init/cleanup functions
@@ -187,6 +188,16 @@ amxd_status_t _getMibs(amxd_object_t* object,
                        amxc_var_t* args,
                        amxc_var_t* ret);
 
+amxd_status_t _getIPv6Prefixes(amxd_object_t* object,
+                               amxd_function_t* func,
+                               amxc_var_t* args,
+                               amxc_var_t* ret);
+
+amxd_status_t _getFirstIPv6Prefix(amxd_object_t* object,
+                                  amxd_function_t* func,
+                                  amxc_var_t* args,
+                                  amxc_var_t* ret);
+
 // Event handlers
 void _interface_added(const char* const sig_name,
                       const amxc_var_t* const data,
@@ -247,6 +258,10 @@ void _path_changed(const char* const sig_name,
 void _dhcp_changed(const char* const sig_name,
                    const amxc_var_t* const data,
                    void* const priv);
+
+void _prefix_changed(const char* const sig_name,
+                     const amxc_var_t* const data,
+                     void* const priv);
 
 // Action handlers
 amxd_status_t _query_removed(amxd_object_t* object,

@@ -84,5 +84,14 @@
             string IPAddress = "abcd::1";
             string Status = "Enabled";
         }
+
+        object IPv6Prefix[] {
+            bool Enable = true;
+            string Status = "Enabled";
+            string Prefix = "this is not a valid prefix";
+            string Origin = "test mib odl";
+            string StaticType = "PrefixDelegation";
+            string PrefixStatus = "Invalid";
+        }
     }
 }

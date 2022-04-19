@@ -523,6 +523,12 @@ void _dhcp_changed(UNUSED const char* const sig_name,
     update_queries(NULL, REASON_DHCP);
 }
 
+void _prefix_changed(UNUSED const char* const sig_name,
+                     UNUSED const amxc_var_t* const data,
+                     UNUSED void* const priv) {
+    update_queries(NULL, REASON_PREFIX);
+}
+
 void update_mibs(amxd_object_t* object) {
     amxo_parser_apply_mibs(nm_get_parser(), object, nm_intf_matches);
 }

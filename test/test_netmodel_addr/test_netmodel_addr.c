@@ -128,6 +128,10 @@ static amxd_status_t invoke_dm_func_n_v_f_t(amxd_object_t* obj,
 }
 
 static bool is_ipv4_addr(const amxc_var_t* const data) {
+    if(amxc_var_type_of(data) != AMXC_VAR_ID_HTABLE) {
+        return false;
+    }
+
     if((GET_UINT32(data, "PrefixLen") != 4) ||
        (strcmp(GET_CHAR(data, "Scope"), "Scopev4") != 0) ||
        (strcmp(GET_CHAR(data, "Flags"), "Flagsv4") != 0) ||
@@ -143,6 +147,10 @@ static bool is_ipv4_addr(const amxc_var_t* const data) {
 }
 
 static bool is_ipv6_addr(const amxc_var_t* const data) {
+    if(amxc_var_type_of(data) != AMXC_VAR_ID_HTABLE) {
+        return false;
+    }
+
     if((GET_UINT32(data, "PrefixLen") != 6) ||
        (strcmp(GET_CHAR(data, "Scope"), "Scopev6") != 0) ||
        (strcmp(GET_CHAR(data, "Flags"), "Flagsv6") != 0) ||
@@ -151,6 +159,21 @@ static bool is_ipv6_addr(const amxc_var_t* const data) {
        (strcmp(GET_CHAR(data, "Address"), "abcd::1") != 0) ||
        (strcmp(GET_CHAR(data, "NetDevName"), "NetDev_Instance") != 0) ||
        (strcmp(GET_CHAR(data, "Family"), "ipv6") != 0)) {
+        return false;
+    } else {
+        return true;
+    }
+}
+
+static bool is_ipv6_prefix(const amxc_var_t* const data) {
+    if(amxc_var_type_of(data) != AMXC_VAR_ID_HTABLE) {
+        return false;
+    }
+
+    if((strcmp(GET_CHAR(data, "Prefix"), "this is not a valid prefix") != 0) ||
+       (strcmp(GET_CHAR(data, "Origin"), "test mib odl") != 0) ||
+       (strcmp(GET_CHAR(data, "StaticType"), "PrefixDelegation") != 0) ||
+       (strcmp(GET_CHAR(data, "PrefixStatus"), "Invalid") != 0)) {
         return false;
     } else {
         return true;
@@ -183,6 +206,18 @@ static bool check_ipv6_present(const amxc_var_t* const data) {
     return ret;
 }
 
+static bool check_ipv6_prefix_present(const amxc_var_t* const data) {
+    bool ret = false;
+
+    amxc_var_for_each(var, data) {
+        if(is_ipv6_prefix(var)) {
+            ret = true;
+            break;
+        }
+    }
+
+    return ret;
+}
 int test_addr_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
     amxd_trans_t trans;
@@ -213,6 +248,10 @@ int test_addr_setup(UNUSED void** state) {
     amxd_trans_add_inst(&trans, 1, "");
     amxd_trans_select_pathf(&trans, "NetModel.Intf.1.IPv6Address.");
     amxd_trans_add_inst(&trans, 1, "");
+    amxd_trans_select_pathf(&trans, "NetModel.Intf.1.IPv6Prefix.");
+    amxd_trans_add_inst(&trans, 1, "");
+    amxd_trans_select_pathf(&trans, "NetModel.Intf.1.IPv6Prefix.");
+    amxd_trans_add_inst(&trans, 2, "");
     assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
     handle_events();
 
@@ -330,6 +369,63 @@ void test_addr_luckyAddrAddress(UNUSED void** state) {
     assert_int_equal(strcmp(amxc_var_constcast(cstring_t, &ret), "abcd::1"), 0);
 
     assert_int_equal(invoke_dm_func_f_t(intf_obj, "luckyAddrAddress", "invalid_flag", "down", &ret), 0);
+
+    amxc_var_clean(&ret);
+    amxc_var_clean(&var);
+}
+
+void test_prefix_getIPv6Prefixes(UNUSED void** state) {
+    amxd_object_t* intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_0");
+    amxc_var_t ret;
+    amxc_var_t var;
+
+    assert_non_null(intf_obj);
+    amxc_var_init(&ret);
+    amxc_var_init(&var);
+
+    assert_int_equal(invoke_dm_func_f_t(intf_obj, "getIPv6Prefixes", "", "down", &ret), 0);
+    assert_true(check_ipv6_prefix_present(&ret));
+    assert_true(amxc_var_type_of(&ret) == AMXC_VAR_ID_LIST);
+    assert_int_equal(amxc_llist_size(amxc_var_constcast(amxc_llist_t, &ret)), 2);
+
+    assert_int_equal(invoke_dm_func_f_t(intf_obj, "getIPv6Prefixes", "invalid_flag", "down", &ret), 0);
+    assert_false(check_ipv6_prefix_present(&ret));
+    assert_true(amxc_var_type_of(&ret) == AMXC_VAR_ID_LIST);
+    assert_int_equal(amxc_llist_size(amxc_var_constcast(amxc_llist_t, &ret)), 0);
+
+    amxc_var_set(bool, &var, false);
+    assert_int_equal(invoke_dm_func_n_v_f_t(intf_obj, "setParameters", "IPv6Prefix.1.Enable", &var, NULL, NULL, &ret), 0);
+    assert_int_equal(invoke_dm_func_f_t(intf_obj, "getIPv6Prefixes", "", "down", &ret), 0);
+    assert_true(check_ipv6_prefix_present(&ret));
+    assert_true(amxc_var_type_of(&ret) == AMXC_VAR_ID_LIST);
+    assert_int_equal(amxc_llist_size(amxc_var_constcast(amxc_llist_t, &ret)), 1);
+
+    amxc_var_set(cstring_t, &var, "Disabled");
+    assert_int_equal(invoke_dm_func_n_v_f_t(intf_obj, "setParameters", "IPv6Prefix.2.Status", &var, NULL, NULL, &ret), 0);
+    assert_int_equal(invoke_dm_func_f_t(intf_obj, "getIPv6Prefixes", "", "down", &ret), 0);
+    assert_false(check_ipv6_prefix_present(&ret));
+    assert_true(amxc_var_type_of(&ret) == AMXC_VAR_ID_LIST);
+    assert_int_equal(amxc_llist_size(amxc_var_constcast(amxc_llist_t, &ret)), 0);
+
+    amxc_var_clean(&ret);
+    amxc_var_clean(&var);
+}
+
+void test_prefix_getFirstIPv6Prefix(UNUSED void** state) {
+    amxd_object_t* intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_0");
+    amxc_var_t ret;
+    amxc_var_t var;
+
+    assert_non_null(intf_obj);
+    amxc_var_init(&ret);
+    amxc_var_init(&var);
+
+    assert_int_equal(invoke_dm_func_f_t(intf_obj, "getFirstIPv6Prefix", "", "down", &ret), 0);
+    assert_true(amxc_var_type_of(&ret) == AMXC_VAR_ID_HTABLE);
+    assert_true(is_ipv6_prefix(&ret));
+
+    assert_int_equal(invoke_dm_func_f_t(intf_obj, "luckyAddr", "invalid_flag", "down", &ret), 0);
+    assert_false(is_ipv6_prefix(&ret));
 
     amxc_var_clean(&ret);
     amxc_var_clean(&var);

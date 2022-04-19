@@ -226,6 +226,8 @@ void init_queries(void) {
     query_class_register("luckyAddrAddress");
     query_class_register("resolvePath");
     query_class_register("getDHCPOption");
+    query_class_register("getIPv6Prefixes");
+    query_class_register("getFirstIPv6Prefix");
 }
 
 void cleanup_queries(void) {
@@ -299,6 +301,11 @@ void update_queries(const amxc_set_t* set, enum query_update_reason reason) {
                 break;
             case REASON_DHCP:
                 if(strcmp(query_class_function(query_class(q))->name, "getDHCPOption") == 0) {
+                    query_invalidate(q);
+                }
+                break;
+            case REASON_PREFIX:
+                if(strstr(query_class_function(query_class(q))->name, "IPv6Prefix") != NULL) {
                     query_invalidate(q);
                 }
                 break;
