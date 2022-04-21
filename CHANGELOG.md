@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.16.1 - 2022-04-21(15:43:52 +0000)
+
+### Fixes
+
+- NetModel getAddr asynchronous query not working
+
 ## Release v1.16.0 - 2022-04-19(12:00:34 +0000)
 
 ### New
