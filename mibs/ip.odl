@@ -105,29 +105,34 @@
              *
              * @version 1.0
              */
-            string IPAddress;
+            string IPAddress = "";
 
             /**
              * Subnet mask.
              *
              * @version 1.0
              */
-            string SubnetMask;
+            string SubnetMask = "";
 
             /**
              * @version 1.0
              */
-            string Scope;
+            string Scope = "";
 
             /**
              * @version 1.0
              */
-            string Flags;
+            string Flags = "";
 
             /**
              * @version 1.0
              */
-            string Peer;
+            string Peer = "";
+
+            /**
+             * @version 1.0
+             */
+            uint8 PrefixLen = 0;
         }
 
         /**
@@ -164,14 +169,14 @@
              *
              * @version 1.0
              */
-            %persistent string IPAddress;
+            string IPAddress = "";
 
             /**
              * IPv6 address prefix.
              *
              * @version 1.0
              */
-            string Prefix;
+            string Prefix = "";
 
             /**
              * @version 1.0

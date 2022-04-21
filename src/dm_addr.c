@@ -86,6 +86,29 @@ typedef struct _intf_addr_ctx {
     addr_family_t* family;
 } intf_addr_ctx_t;
 
+static char* get_netdev_name(amxd_object_t* obj) {
+    amxc_var_t args;
+    amxc_var_t retval;
+    char* ret = NULL;
+
+    amxc_var_init(&args);
+    amxc_var_init(&retval);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "name", "NetDevName");
+    amxd_object_invoke_function(obj, "getFirstParameter", &args, &retval);
+
+    if(amxc_var_is_null(&retval)) {
+        ret = strdup("");
+    } else {
+        ret = amxc_var_dyncast(cstring_t, &retval);
+    }
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&retval);
+
+    return ret;
+}
+
 static amxd_status_t execute_intf_addr_function(amxd_object_t* object,
                                                 amxc_var_t* args,
                                                 bool (* step)(intf_t* intf, void* userdata),
@@ -137,6 +160,7 @@ static int get_addr_info(amxc_var_t* info,
     char* status = amxd_object_get_value(cstring_t, ip_addr, "Status", NULL);
     char* scope = NULL;
     char* flags = NULL;
+    char* netdev_name = NULL;
 
     amxc_string_init(&str, 0);
     amxc_set_init(&flagset, false);
@@ -153,8 +177,8 @@ static int get_addr_info(amxc_var_t* info,
     amxc_set_parse(&flagset, amxc_string_get(&str, 0));
     when_false(amxp_expr_eval_set(&ctx->condition, &flagset, NULL), exit);
 
-    param = amxc_var_add_new_key(info, "NetDevName");
-    amxd_object_get_param(nm_intf, "NetDevName", param);
+    netdev_name = get_netdev_name(nm_intf);
+    amxc_var_add_key(cstring_t, info, "NetDevName", netdev_name);
     amxc_var_add_key(cstring_t, info, "NetModelIntf", intf_name);
     amxc_var_add_key(cstring_t, info, "Family", ctx->family->flag);
     param = amxc_var_add_new_key(info, "Scope");
@@ -176,6 +200,7 @@ exit:
     free(status);
     free(scope);
     free(flags);
+    free(netdev_name);
     return ret;
 }
 
