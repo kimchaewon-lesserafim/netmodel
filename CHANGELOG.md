@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.17.0 - 2022-05-23(11:56:37 +0000)
+
+### New
+
+- [netmodel][client] Add support for ppp clients in netmodel
+
 ## Release v1.16.1 - 2022-04-21(15:43:52 +0000)
 
 ### Fixes
