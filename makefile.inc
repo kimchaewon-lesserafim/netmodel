@@ -39,3 +39,6 @@ INITDIR ?= /etc/init.d
 ACLDIR ?= /etc/acl
 DOCDIR ?= $(PREFIX)share/doc/netmodel
 PROCMONDIR ?= $(PREFIX)lib/processmonitor/scripts
+
+# default config options
+CONFIG_SAH_AMX_NETMODEL_ORDER ?= 20
