@@ -1,3 +1,9 @@
+netmodel (1.17.1) unstable; urgency=medium
+
+  * [PRPLoS] Reduce logging during start up.
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 21 Jun 2022 08:02:16 +0000
+
 netmodel (1.17.0) unstable; urgency=medium
 
   * [netmodel][client] Add support for ppp clients in netmodel
