@@ -60,7 +60,6 @@
 
 %config {
     name = "netmodel";
-    import-dbg = true;
 
     // Default MIB directory
     default_mib_dir = "/etc/amx/netmodel/mibs";
@@ -108,5 +107,5 @@ include "${definition_file}";
 }
 
 %populate {
-    on event "*" call print_event;
+    //on event "*" call print_event;
 }
