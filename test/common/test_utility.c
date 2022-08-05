@@ -111,7 +111,6 @@ static void test_init_function_resolvers(amxo_parser_t* parser) {
     amxo_resolver_ftab_add(parser, "intf_changed", AMXO_FUNC(_intf_changed));
     amxo_resolver_ftab_add(parser, "mib_changed", AMXO_FUNC(_mib_changed));
     amxo_resolver_ftab_add(parser, "addr_changed", AMXO_FUNC(_addr_changed));
-    amxo_resolver_ftab_add(parser, "registerSync", AMXO_FUNC(_registerSync));
     amxo_resolver_ftab_add(parser, "resolvePath", AMXO_FUNC(_resolvePath));
     amxo_resolver_ftab_add(parser, "path_changed", AMXO_FUNC(_path_changed));
     amxo_resolver_ftab_add(parser, "getDHCPOption", AMXO_FUNC(_getDHCPOption));

@@ -66,7 +66,6 @@
 #include "netmodel.h"
 #include "dm_netmodel.h"
 #include "dm_intf.h"
-#include "populate.h"
 
 #define ME "netmodel"
 
@@ -93,7 +92,6 @@ static void nm_init(amxd_dm_t* dm,
 
     init_intf();
     init_queries();
-    init_populate();
 
     // Load defaults
     amxo_parser_parse_string(parser, "?include '${odl.directory}/${name}.odl':'${odl.dm-defaults}';", amxd_dm_get_root(dm));
@@ -106,7 +104,6 @@ static void nm_exit(UNUSED amxd_dm_t* dm,
 
     cleanup_intf();
     cleanup_queries();
-    cleanup_populate();
 
     SAH_TRACEZ_INFO(ME, "stopped");
 }

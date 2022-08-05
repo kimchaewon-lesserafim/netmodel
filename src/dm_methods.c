@@ -63,7 +63,6 @@
 #include <debug/sahtrace.h>
 
 #include "intf.h"
-#include "populate.h"
 #include "dm_netmodel.h"
 #include "dm_intf.h"
 
@@ -206,24 +205,6 @@ amxd_status_t _scanMibDir(UNUSED amxd_object_t* object,
     if(retval == 0) {
         status = amxd_status_ok;
     }
-
-exit:
-    return status;
-}
-
-amxd_status_t _registerSync(UNUSED amxd_object_t* object,
-                            UNUSED amxd_function_t* func,
-                            amxc_var_t* args,
-                            UNUSED amxc_var_t* ret) {
-    amxd_status_t status = amxd_status_invalid_function_argument;
-    amxc_var_t* config = GET_ARG(args, "config");
-
-    when_null(config, exit);
-    when_false(amxc_var_type_of(config) == AMXC_VAR_ID_HTABLE, exit);
-
-    amxp_sigmngr_deferred_call(&(nm_get_dm()->sigmngr), nm_populate, config, NULL);
-
-    status = amxd_status_ok;
 
 exit:
     return status;

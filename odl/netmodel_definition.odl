@@ -97,14 +97,6 @@
         void scanMibDir(%in %mandatory string path);
 
         /**
-         * Register a plugin in order to establish a synchronization between this plugin and NetModel.
-         * @param config The configuration for the sync setup
-         * @return void
-         * @version 1.0
-         */
-        void registerSync(%in %mandatory htable config);
-
-        /**
          * Event sent when two interfaces are linked.
          * @version 1.0
          */

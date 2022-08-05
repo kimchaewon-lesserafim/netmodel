@@ -1,7 +1,0 @@
-%populate {
-    object Ethernet.Link {
-        instance add("test-intf") {
-            parameter Name = "test-intf";
-        }
-    }
-}
