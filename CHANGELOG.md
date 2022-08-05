@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.0.0 - 2022-08-05(09:51:17 +0000)
+
+### Removed
+
+- [NetModel] Remove registerSync API
+
 ## Release v1.17.1 - 2022-06-21(08:02:16 +0000)
 
 ### Other
