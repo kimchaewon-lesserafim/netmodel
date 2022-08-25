@@ -1,3 +1,9 @@
+netmodel (2.1.0) unstable; urgency=medium
+
+  * [netmodel][client] Add support for radio and ssid clients in netmodel
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 25 Aug 2022 08:29:52 +0000
+
 netmodel (2.0.0) unstable; urgency=medium
 
   * [NetModel] Remove registerSync API

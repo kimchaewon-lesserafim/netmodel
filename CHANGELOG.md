@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.1.0 - 2022-08-25(08:29:51 +0000)
+
+### New
+
+- [netmodel][client] Add support for radio and ssid clients in netmodel
+
 ## Release v2.0.0 - 2022-08-05(09:51:17 +0000)
 
 ### Removed
