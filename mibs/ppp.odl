@@ -108,6 +108,12 @@
         string RemoteIPAddress;
 
         /**
+        * maps TR181 "DNSServers"
+        * @version 1.0
+        */
+        string DNSServers;
+
+        /**
         * maps TR181 "LocalInterfaceIdentifier"
         * @version 1.0
         */
@@ -117,6 +123,6 @@
         * maps TR181 "RemoteInterfaceIdentifier"
         * @version 1.0
         */
-        string RemoteInterfaceIdentifier;  
+        string RemoteInterfaceIdentifier;
     }
 }
