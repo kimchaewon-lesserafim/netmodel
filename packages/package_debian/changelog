@@ -1,3 +1,9 @@
+netmodel (2.2.0) unstable; urgency=medium
+
+  * Dynamic handling of network events (PPP)
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 29 Aug 2022 15:11:34 +0000
+
 netmodel (2.1.0) unstable; urgency=medium
 
   * [netmodel][client] Add support for radio and ssid clients in netmodel

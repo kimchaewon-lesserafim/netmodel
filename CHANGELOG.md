@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.2.0 - 2022-08-29(15:11:34 +0000)
+
+### New
+
+- Dynamic handling of network events (PPP)
+
 ## Release v2.1.0 - 2022-08-25(08:29:51 +0000)
 
 ### New
