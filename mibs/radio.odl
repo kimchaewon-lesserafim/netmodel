@@ -71,10 +71,5 @@
      * @version 1.0
      */
     mib radio {
-        /**
-         * maps TR181 "LowerLayer"
-         * @version 1.0
-         */
-        string LowerLayer;
     }
 }

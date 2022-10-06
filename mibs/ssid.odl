@@ -72,12 +72,6 @@
      */
     mib ssid {
         /**
-         * maps TR181 "LowerLayer"
-         * @version 1.0
-         */
-        string LowerLayer;
-
-        /**
          * maps TR181 "SSID"
          * @version 1.0
          */
