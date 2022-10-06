@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.2.1 - 2022-10-06(08:40:00 +0000)
+
+### Fixes
+
+- [Netmodel] remove lowerlayers parameter from ssid and radio
+
 ## Release v2.2.0 - 2022-08-29(15:11:34 +0000)
 
 ### New
