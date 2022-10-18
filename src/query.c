@@ -97,45 +97,6 @@ static amxc_llist_t listeners = {NULL, NULL};
 
 static unsigned int query_count = 0;
 
-static int query_compare_args(amxc_var_t* a, amxc_var_t* b) {
-    int ret = 1;
-    amxc_array_t* keys_a = amxc_htable_get_sorted_keys(amxc_var_constcast(amxc_htable_t, a));
-    amxc_array_t* keys_b = amxc_htable_get_sorted_keys(amxc_var_constcast(amxc_htable_t, b));
-
-    if(amxc_array_size(keys_a) != amxc_array_size(keys_b)) {
-        goto exit;
-    }
-
-    for(unsigned int i = 0; i < amxc_array_size(keys_a); i++) {
-        // Compare keys
-        amxc_var_t* var_a = NULL;
-        amxc_var_t* var_b = NULL;
-        const char* str_a = (const char*) amxc_array_get_data_at(keys_a, i);
-        const char* str_b = (const char*) amxc_array_get_data_at(keys_b, i);
-        int result = 0;
-
-        when_str_empty(str_a, exit);
-        when_str_empty(str_b, exit);
-        if(strcmp(str_a, str_b) != 0) {
-            goto exit;
-        }
-
-        // Compare values
-        var_a = GET_ARG(a, str_a);
-        var_b = GET_ARG(b, str_b);
-        if((amxc_var_compare(var_a, var_b, &result) != 0) || (result != 0)) {
-            goto exit;
-        }
-    }
-
-    ret = 0;
-
-exit:
-    amxc_array_delete(&keys_a, NULL);
-    amxc_array_delete(&keys_b, NULL);
-    return ret;
-}
-
 static void query_notify_opened(query_t* q) {
     amxc_llist_iterate(it, &listeners) {
         listener_list_t* ll = amxc_container_of(it, listener_list_t, it);
@@ -297,11 +258,13 @@ query_t* query_open(const char* subscriber,
                     amxc_var_t* args) {
     query_t* q = NULL;
     amxd_status_t status = amxd_status_unknown_error;
+    int ret = -1;
 
     for(q = query_first(cl); q; q = query_next(q)) {
         if((q->intf == intf) &&
            ( q->query_class == cl) &&
-           ( query_compare_args(&q->args, args) == 0)) {
+           ( amxc_var_compare(&q->args, args, &ret) == 0) &&
+           ( ret == 0)) {
             break;
         }
     }
@@ -350,11 +313,13 @@ unsigned int query_close(const char* subscriber,
                          amxc_var_t* args) {
     query_t* q = NULL;
     unsigned int id = 0;
+    int ret = -1;
 
     for(q = query_first(cl); q; q = query_next(q)) {
         if((q->intf == intf) &&
            ( q->query_class == cl) &&
-           ( query_compare_args(&q->args, args) == 0)) {
+           ( amxc_var_compare(&q->args, args, &ret) == 0) &&
+           ( ret == 0)) {
             break;
         }
     }
@@ -500,8 +465,7 @@ void query_invalidate(query_t* q) {
     amxc_var_t ret;
     amxc_var_t args;
     amxd_status_t status = amxd_status_unknown_error;
-    char* prev_result = NULL;
-    char* result = NULL;
+    int result = -1;
 
     amxc_var_init(&ret);
     amxc_var_init(&args);
@@ -514,19 +478,8 @@ void query_invalidate(query_t* q) {
         goto exit;
     }
 
-    // Use dyncast to string to compare results
-    // This also works for lists & htables
-    result = amxc_var_dyncast(cstring_t, &ret);
-    if(result == NULL) {
-        result = strdup("");
-    }
-    prev_result = amxc_var_dyncast(cstring_t, &q->result);
-    if(prev_result == NULL) {
-        prev_result = strdup("");
-    }
-
-    if(strcmp(result, prev_result) != 0) {
-        amxc_var_clean(&q->result);
+    if((amxc_var_compare(&ret, &q->result, &result) == 0) &&
+       (result != 0)) {
         amxc_var_copy(&q->result, &ret);
         query_notify_triggered(q);
     }
@@ -534,8 +487,6 @@ void query_invalidate(query_t* q) {
 exit:
     amxc_var_clean(&ret);
     amxc_var_clean(&args);
-    free(result);
-    free(prev_result);
 }
 
 void query_add_listener(query_listener_t* l, void* userdata) {
