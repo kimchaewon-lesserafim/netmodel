@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.2.2 - 2022-10-18(14:24:48 +0000)
+
+### Fixes
+
+- Add support of the mib for the brigde tag
+
 ## Release v2.2.1 - 2022-10-06(08:40:00 +0000)
 
 ### Fixes

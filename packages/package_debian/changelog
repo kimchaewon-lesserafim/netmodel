@@ -1,3 +1,9 @@
+netmodel (2.2.2) unstable; urgency=medium
+
+  * Add support of the mib for the brigde tag
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 18 Oct 2022 14:24:48 +0000
+
 netmodel (2.2.1) unstable; urgency=medium
 
   * [Netmodel] remove lowerlayers parameter from ssid and radio
