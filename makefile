@@ -35,9 +35,9 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_functions.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_functions.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/query_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)/query_definition.odl
 	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/*.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
+	$(foreach odl,$(wildcard odl/$(COMPONENT)_defaults/*.odl), $(INSTALL) -D -p -m 0644 $(odl) $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/;)
 	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/mibs
-	$(INSTALL) -D -p -m 0644 mibs/*.odl $(DEST)/etc/amx/$(COMPONENT)/mibs/
+	$(foreach odl,$(wildcard mibs/*.odl), $(INSTALL) -D -p -m 0644 $(odl) $(DEST)/etc/amx/$(COMPONENT)/mibs/;)
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(DEST)$(INITDIR)/$(COMPONENT)
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
