@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.2.3 - 2022-10-19(06:46:53 +0000)
+
+### Other
+
+- [NetModel] Use amxc_var_compare to compare htable and list variants
+
 ## Release v2.2.2 - 2022-10-18(14:24:48 +0000)
 
 ### Fixes
