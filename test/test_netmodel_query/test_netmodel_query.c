@@ -178,6 +178,27 @@ static amxd_status_t open_dhcp_query(amxd_object_t* intf_obj,
     return status;
 }
 
+static amxd_status_t open_getFirstParameter_query(amxd_object_t* intf_obj,
+                                                  const char* name,
+                                                  const char* traverse,
+                                                  const char* subscriber,
+                                                  amxc_var_t* ret) {
+    amxc_var_t args;
+    amxc_var_init(&args);
+    amxd_status_t status = amxd_status_unknown_error;
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "name", name);
+    amxc_var_add_key(cstring_t, &args, "traverse", traverse);
+    amxc_var_add_key(cstring_t, &args, "subscriber", subscriber);
+    amxc_var_add_key(cstring_t, &args, "class", "getFirstParameter");
+    status = invoke_dm_func(intf_obj, "openQuery", &args, ret);
+
+    amxc_var_clean(&args);
+
+    return status;
+}
+
 static void check_query_open(amxc_var_t* ret, amxd_object_t* intf) {
     assert_true(amxc_var_type_of(ret) == AMXC_VAR_ID_UINT32);
     assert_int_not_equal(amxc_var_constcast(uint32_t, ret), 0);
@@ -304,4 +325,43 @@ void test_query_dhcp_compare(UNUSED void** state) {
     query_obj = amxd_object_findf(intf_obj, "Query.%d.", id);
 
     assert_non_null(query_obj);
+}
+
+void test_query_nonexistent_getFirstParameter_update(UNUSED void** state) {
+    amxd_object_t* intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_0");
+    amxd_object_t* query_obj = NULL;
+    amxc_var_t ret;
+    uint32_t id = 0;
+    amxd_param_t* param = NULL;
+    amxd_trans_t trans;
+
+    assert_non_null(intf_obj);
+    amxc_var_init(&ret);
+    amxd_trans_init(&trans);
+
+    // Open query for a nonexisting parameter
+    assert_int_equal(open_getFirstParameter_query(intf_obj, "NetDevName", "this", "me", &ret), 0);
+    check_query_open(&ret, intf_obj);
+    id = amxc_var_constcast(uint32_t, &ret);
+    query_obj = amxd_object_findf(intf_obj, "Query.%d.", id);
+    assert_non_null(query_obj);
+
+    // Resultstring must be empty
+    assert_int_equal(strcmp("", amxc_var_constcast(cstring_t, amxd_object_get_param_value(query_obj, "ResultString"))), 0);
+
+    // Simulate a mib being added
+    // add NetDevName param to object with value blabla
+    assert_int_equal(amxd_param_new(&param, "NetDevName", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_instance, true), 0);
+    assert_int_equal(amxd_object_add_param(intf_obj, param), 0);
+    amxd_trans_select_object(&trans, intf_obj);
+    amxd_trans_set_value(cstring_t, &trans, "NetDevName", "blabla");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    handle_events();
+
+    // Query result should be blabla
+    assert_int_equal(strcmp("blabla", amxc_var_constcast(cstring_t, amxd_object_get_param_value(query_obj, "ResultString"))), 0);
+
+    amxd_trans_clean(&trans);
+    amxc_var_clean(&ret);
 }

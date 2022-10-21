@@ -478,7 +478,8 @@ void query_invalidate(query_t* q) {
         goto exit;
     }
 
-    if((amxc_var_compare(&ret, &q->result, &result) == 0) &&
+    when_true(amxc_var_is_null(&ret) && amxc_var_is_null(&q->result), exit);
+    if((amxc_var_compare(&ret, &q->result, &result) != 0) ||
        (result != 0)) {
         amxc_var_copy(&q->result, &ret);
         query_notify_triggered(q);
