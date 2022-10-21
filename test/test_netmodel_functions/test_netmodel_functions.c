@@ -117,6 +117,7 @@ int test_functions_setup(UNUSED void** state) {
         amxc_string_setf(&str, "intf_%d", i);
         amxd_trans_add_inst(&trans, 0, amxc_string_get(&str, 0));
         amxd_trans_set_value(cstring_t, &trans, "Name", amxc_string_get(&str, 0));
+        amxd_trans_set_value(cstring_t, &trans, "InterfaceAlias", amxc_string_get(&str, 0));
         amxc_string_setf(&str, "Device.NetModel.Intf.%d.", i + 1);
         amxd_trans_set_value(cstring_t, &trans, "InterfacePath", amxc_string_get(&str, 0));
         amxd_trans_select_pathf(&trans, ".^");
@@ -705,4 +706,37 @@ void test_func_getMibs(UNUSED void** state) {
     assert_string_equal(GET_CHAR(&ret, "intf_0"), "dhcpv4 dhcpv6");
 
     amxc_var_clean(&ret);
+}
+
+void test_func_getLinkInformation(UNUSED void** state) {
+    amxd_object_t* template = amxd_dm_findf(&dm, "NetModel.");
+    amxd_object_t* intf_obj = NULL;
+    amxc_var_t ret;
+    amxc_var_t args;
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+
+    intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_0");
+    assert_non_null(intf_obj);
+    intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_1");
+    assert_non_null(intf_obj);
+    intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_2");
+    assert_non_null(intf_obj);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxd_object_invoke_function(template, "getLinkInformation", &args, &ret), 0);
+
+    assert_int_equal(strcmp(GETP_CHAR(&ret, "0.HigherAlias"), "intf_0"), 0);
+    assert_int_equal(strcmp(GETP_CHAR(&ret, "0.HigherLayer"), "Device.NetModel.Intf.1."), 0);
+    assert_int_equal(strcmp(GETP_CHAR(&ret, "0.LowerAlias"), "intf_1"), 0);
+    assert_int_equal(strcmp(GETP_CHAR(&ret, "0.LowerLayer"), "Device.NetModel.Intf.2."), 0);
+
+    assert_int_equal(strcmp(GETP_CHAR(&ret, "1.HigherAlias"), "intf_1"), 0);
+    assert_int_equal(strcmp(GETP_CHAR(&ret, "1.HigherLayer"), "Device.NetModel.Intf.2."), 0);
+    assert_int_equal(strcmp(GETP_CHAR(&ret, "1.LowerAlias"), "intf_2"), 0);
+    assert_int_equal(strcmp(GETP_CHAR(&ret, "1.LowerLayer"), "Device.NetModel.Intf.3."), 0);
+
+    amxc_var_clean(&ret);
+    amxc_var_clean(&args);
 }

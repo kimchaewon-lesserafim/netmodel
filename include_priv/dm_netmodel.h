@@ -85,6 +85,12 @@ amxd_status_t _scanMibDir(amxd_object_t* object,
                           amxd_function_t* func,
                           amxc_var_t* args,
                           amxc_var_t* ret);
+
+amxd_status_t _getLinkInformation(amxd_object_t* object,
+                                  amxd_function_t* func,
+                                  amxc_var_t* args,
+                                  amxc_var_t* ret);
+
 #ifdef __cplusplus
 }
 #endif

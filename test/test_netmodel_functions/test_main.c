@@ -78,6 +78,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_func_resolvePath, test_functions_setup, test_functions_teardown),
         cmocka_unit_test_setup_teardown(test_func_getDHCPOption, test_functions_setup, test_functions_teardown),
         cmocka_unit_test_setup_teardown(test_func_getMibs, test_functions_setup, test_functions_teardown),
+        cmocka_unit_test_setup_teardown(test_func_getLinkInformation, test_functions_setup, test_functions_teardown),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

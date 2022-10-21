@@ -75,5 +75,6 @@ void test_func_getFirstParameter(void** state);
 void test_func_resolvePath(void** state);
 void test_func_getDHCPOption(void** state);
 void test_func_getMibs(void** state);
+void test_func_getLinkInformation(void** state);
 
 #endif // __TEST_NETMODEL_FUNCTIONS_H__

@@ -119,6 +119,7 @@ static void test_init_function_resolvers(amxo_parser_t* parser) {
     amxo_resolver_ftab_add(parser, "prefix_changed", AMXO_FUNC(_prefix_changed));
     amxo_resolver_ftab_add(parser, "getIPv6Prefixes", AMXO_FUNC(_getIPv6Prefixes));
     amxo_resolver_ftab_add(parser, "getFirstIPv6Prefix", AMXO_FUNC(_getFirstIPv6Prefix));
+    amxo_resolver_ftab_add(parser, "getLinkInformation", AMXO_FUNC(_getLinkInformation));
 }
 
 void test_init_dm(amxd_dm_t* dm, amxo_parser_t* parser) {

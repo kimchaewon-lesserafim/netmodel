@@ -61,6 +61,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 
 #include "intf.h"
 #include "dm_netmodel.h"
@@ -158,6 +159,44 @@ exit:
     amxd_path_clean(&p);
 }
 
+static void on_link_found_cb(intf_t* ulintf, intf_t* llintf, UNUSED bool value, void* userdata) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t params;
+    amxc_var_t ret_table;
+    amxc_var_t* ret_list = (amxc_var_t*) userdata;
+
+    amxc_var_init(&params);
+    amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
+    amxc_var_init(&ret_table);
+    amxc_var_set_type(&ret_table, AMXC_VAR_ID_HTABLE);
+
+    when_null_trace(ret_list, exit, ERROR, "Bad input parameter ret_list");
+    when_null_trace(ulintf, exit, ERROR, "Bad input parameter ulintf");
+    when_null_trace(llintf, exit, ERROR, "Bad input parameter llintf");
+
+    status = amxd_object_get_params(intf_object(ulintf), &params, amxd_dm_access_public);
+    when_failed_trace(status, exit, ERROR, "Failed to get the parameters of the upperlink interface");
+    when_str_empty_trace(GET_CHAR(&params, "InterfaceAlias"), exit, ERROR, "Could not find the param InterfaceAlias of the upperlink");
+    when_str_empty_trace(GET_CHAR(&params, "InterfacePath"), exit, ERROR, "Could not find the param InterfacePath of the upperlink");
+    amxc_var_set_key(&ret_table, "HigherAlias", GET_ARG(&params, "InterfaceAlias"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(&ret_table, "HigherLayer", GET_ARG(&params, "InterfacePath"), AMXC_VAR_FLAG_COPY);
+    amxc_var_clean(&params);
+
+    status = amxd_object_get_params(intf_object(llintf), &params, amxd_dm_access_public);
+    when_failed_trace(status, exit, ERROR, "Failed to get the parameters of the lowerlink interface");
+    when_str_empty_trace(GET_CHAR(&params, "InterfaceAlias"), exit, ERROR, "Could not find the param InterfaceAlias of the lowerlink");
+    when_str_empty_trace(GET_CHAR(&params, "InterfacePath"), exit, ERROR, "Could not find the param InterfacePath of the lowerlink");
+    amxc_var_set_key(&ret_table, "LowerAlias", GET_ARG(&params, "InterfaceAlias"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(&ret_table, "LowerLayer", GET_ARG(&params, "InterfacePath"), AMXC_VAR_FLAG_COPY);
+
+    ret_list = amxc_var_add(amxc_htable_t, ret_list, NULL);
+    when_null(ret_list, exit);
+    amxc_var_move(ret_list, &ret_table);
+exit:
+    amxc_var_clean(&params);
+    amxc_var_clean(&ret_table);
+}
+
 amxd_status_t _linkIntfs(UNUSED amxd_object_t* object,
                          UNUSED amxd_function_t* func,
                          amxc_var_t* args,
@@ -240,5 +279,20 @@ exit:
     free(first);
     amxc_var_clean(&list);
     amxd_path_clean(&path);
+    return status;
+}
+
+amxd_status_t _getLinkInformation(UNUSED amxd_object_t* object, UNUSED amxd_function_t* func, UNUSED amxc_var_t* args, amxc_var_t* ret) {
+    amxd_status_t status = amxd_status_unknown_error;
+
+    when_null_trace(ret, exit, ERROR, "Bad input parameter ret");
+
+    amxc_var_set_type(ret, AMXC_VAR_ID_LIST);
+
+    intf_add_linklistener(NULL, NULL, on_link_found_cb, (void*) ret, true);
+    intf_del_linklistener(NULL, NULL, on_link_found_cb, (void*) ret, false);
+
+    status = amxd_status_ok;
+exit:
     return status;
 }

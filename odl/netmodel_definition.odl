@@ -97,6 +97,13 @@
         void scanMibDir(%in %mandatory string path);
 
         /**
+         * Find and return the existing links
+         * @return A list of links, with the path and alias of the upper and lower interface
+         * @version 1.0
+         */
+        list getLinkInformation();
+
+        /**
          * Event sent when two interfaces are linked.
          * @version 1.0
          */
