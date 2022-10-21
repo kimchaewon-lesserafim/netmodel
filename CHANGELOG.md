@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.2.4 - 2022-10-21(06:55:05 +0000)
+
+### Fixes
+
+- [NetModel] Take null variants into account when comparing query results
+
 ## Release v2.2.3 - 2022-10-19(06:46:53 +0000)
 
 ### Other

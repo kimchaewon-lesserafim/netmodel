@@ -1,3 +1,9 @@
+netmodel (2.2.4) unstable; urgency=medium
+
+  * [NetModel] Take null variants into account when comparing query results
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 21 Oct 2022 06:55:06 +0000
+
 netmodel (2.2.3) unstable; urgency=medium
 
   * [NetModel] Use amxc_var_compare to compare htable and list variants
