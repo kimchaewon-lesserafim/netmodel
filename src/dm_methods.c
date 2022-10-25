@@ -282,7 +282,10 @@ exit:
     return status;
 }
 
-amxd_status_t _getLinkInformation(UNUSED amxd_object_t* object, UNUSED amxd_function_t* func, UNUSED amxc_var_t* args, amxc_var_t* ret) {
+amxd_status_t _getLinkInformation(UNUSED amxd_object_t* object,
+                                  UNUSED amxd_function_t* func,
+                                  UNUSED amxc_var_t* args,
+                                  amxc_var_t* ret) {
     amxd_status_t status = amxd_status_unknown_error;
 
     when_null_trace(ret, exit, ERROR, "Bad input parameter ret");
@@ -295,4 +298,19 @@ amxd_status_t _getLinkInformation(UNUSED amxd_object_t* object, UNUSED amxd_func
     status = amxd_status_ok;
 exit:
     return status;
+}
+
+amxd_status_t _getStats(UNUSED amxd_object_t* object,
+                        UNUSED amxd_function_t* func,
+                        UNUSED amxc_var_t* args,
+                        amxc_var_t* ret) {
+    netmodel_stats_t* stats = nm_get_stats();
+
+    amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, ret, "queries opened", stats->queries_opened);
+    amxc_var_add_key(uint32_t, ret, "queries closed", stats->queries_closed);
+    amxc_var_add_key(uint32_t, ret, "queries retriggered", stats->queries_retriggered);
+    amxc_var_add_key(uint32_t, ret, "events received", stats->events_received);
+
+    return amxd_status_ok;
 }

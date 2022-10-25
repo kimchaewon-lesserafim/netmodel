@@ -66,7 +66,7 @@ extern "C"
 #endif
 
 // Event handlers
-void _print_event(const char* const sig_name,
+void _count_event(const char* const sig_name,
                   const amxc_var_t* const data,
                   void* const priv);
 
@@ -90,6 +90,11 @@ amxd_status_t _getLinkInformation(amxd_object_t* object,
                                   amxd_function_t* func,
                                   amxc_var_t* args,
                                   amxc_var_t* ret);
+
+amxd_status_t _getStats(amxd_object_t* object,
+                        amxd_function_t* func,
+                        amxc_var_t* args,
+                        amxc_var_t* ret);
 
 #ifdef __cplusplus
 }

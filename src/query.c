@@ -259,6 +259,7 @@ query_t* query_open(const char* subscriber,
     query_t* q = NULL;
     amxd_status_t status = amxd_status_unknown_error;
     int ret = -1;
+    netmodel_stats_t* stats = nm_get_stats();
 
     for(q = query_first(cl); q; q = query_next(q)) {
         if((q->intf == intf) &&
@@ -273,6 +274,7 @@ query_t* query_open(const char* subscriber,
         q = query_new(cl, intf, args);
         when_null(q, exit);
         query_notify_opened(q);
+        stats->queries_opened++;
         status = amxd_object_invoke_function(intf, cl->function->name, args, &q->result);
         if(status != amxd_status_ok) {
             SAH_TRACEZ_ERROR(ME, "Failed to execute query function %s, return value: %d", q->query_class->function->name, status);
@@ -295,6 +297,7 @@ exit:
 }
 
 void query_destroy(query_t* q) {
+    netmodel_stats_t* stats = nm_get_stats();
     when_null(q, exit);
 
     amxc_var_clean(&q->result);
@@ -302,6 +305,7 @@ void query_destroy(query_t* q) {
     amxc_set_delete(&q->subscribers);
     amxc_llist_it_take(&q->it);
     free(q);
+    stats->queries_closed++;
 
 exit:
     return;
@@ -466,6 +470,7 @@ void query_invalidate(query_t* q) {
     amxc_var_t args;
     amxd_status_t status = amxd_status_unknown_error;
     int result = -1;
+    netmodel_stats_t* stats = nm_get_stats();
 
     amxc_var_init(&ret);
     amxc_var_init(&args);
@@ -477,6 +482,7 @@ void query_invalidate(query_t* q) {
         SAH_TRACEZ_ERROR(ME, "Failed to execute query function %s, return value: %d", q->query_class->function->name, status);
         goto exit;
     }
+    stats->queries_retriggered++;
 
     when_true(amxc_var_is_null(&ret) && amxc_var_is_null(&q->result), exit);
     if((amxc_var_compare(&ret, &q->result, &result) != 0) ||

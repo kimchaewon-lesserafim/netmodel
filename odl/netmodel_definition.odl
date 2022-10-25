@@ -104,6 +104,13 @@
         list getLinkInformation();
 
         /**
+         * Get statistics
+         * @return A htable containing NetModel statistics
+         * @version 1.0
+         */
+        htable getStats();
+
+        /**
          * Event sent when two interfaces are linked.
          * @version 1.0
          */

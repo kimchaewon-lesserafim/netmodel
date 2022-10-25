@@ -85,8 +85,16 @@ extern "C"
 #include <amxo/amxo_mibs.h>
 
 typedef struct {
+    uint32_t queries_opened;
+    uint32_t queries_closed;
+    uint32_t queries_retriggered;
+    uint32_t events_received;
+} netmodel_stats_t;
+
+typedef struct {
     amxd_dm_t* dm;
     amxo_parser_t* parser;
+    netmodel_stats_t stats;
 } netmodel_app_t;
 
 int _nm_main(int reason,
@@ -94,9 +102,8 @@ int _nm_main(int reason,
              amxo_parser_t* parser);
 
 amxd_dm_t* PRIVATE nm_get_dm(void);
-
 amxo_parser_t* PRIVATE nm_get_parser(void);
-
+netmodel_stats_t* nm_get_stats(void);
 const char* nm_get_default_mib_dir(void);
 
 #ifdef __cplusplus

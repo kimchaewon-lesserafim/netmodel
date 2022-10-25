@@ -71,15 +71,10 @@
 
 static netmodel_app_t app;
 
-void _print_event(const char* const sig_name,
-                  const amxc_var_t* const data,
+void _count_event(UNUSED const char* const sig_name,
+                  UNUSED const amxc_var_t* const data,
                   UNUSED void* const priv) {
-    printf("event received - %s\n", sig_name);
-    if(data != NULL) {
-        printf("Event data = \n");
-        fflush(stdout);
-        amxc_var_dump(data, STDOUT_FILENO);
-    }
+    app.stats.events_received++;
 }
 
 static void nm_init(amxd_dm_t* dm,
@@ -87,6 +82,7 @@ static void nm_init(amxd_dm_t* dm,
     SAH_TRACEZ_INFO(ME, "started");
     app.dm = dm;
     app.parser = parser;
+    memset(&app.stats, 0x0, sizeof(app.stats));
 
     amxo_parser_scan_mib_dir(parser, nm_get_default_mib_dir());
 
@@ -114,6 +110,10 @@ amxd_dm_t* PRIVATE nm_get_dm(void) {
 
 amxo_parser_t* PRIVATE nm_get_parser(void) {
     return app.parser;
+}
+
+netmodel_stats_t* nm_get_stats(void) {
+    return &app.stats;
 }
 
 const char* nm_get_default_mib_dir(void) {
