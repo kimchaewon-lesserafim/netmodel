@@ -1,3 +1,9 @@
+netmodel (2.4.0) unstable; urgency=medium
+
+  * [NetModel] Add statistics for queries and events
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 25 Oct 2022 09:49:37 +0000
+
 netmodel (2.3.0) unstable; urgency=medium
 
   * Add API to get all link information

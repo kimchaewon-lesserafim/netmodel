@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.4.0 - 2022-10-25(09:49:36 +0000)
+
+### New
+
+- [NetModel] Add statistics for queries and events
+
 ## Release v2.3.0 - 2022-10-21(12:28:31 +0000)
 
 ### New
