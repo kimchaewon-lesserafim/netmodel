@@ -1,3 +1,9 @@
+netmodel (2.4.1) unstable; urgency=medium
+
+  * [NetModel] Make the Intf Name parameter writable
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 07 Nov 2022 16:59:34 +0000
+
 netmodel (2.4.0) unstable; urgency=medium
 
   * [NetModel] Add statistics for queries and events

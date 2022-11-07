@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.4.1 - 2022-11-07(16:59:34 +0000)
+
+### Changes
+
+- [NetModel] Make the Intf Name parameter writable
+
 ## Release v2.4.0 - 2022-10-25(09:49:36 +0000)
 
 ### New
