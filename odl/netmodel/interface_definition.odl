@@ -99,7 +99,7 @@
              * The textual name used to identify the interface, which is chosen by the CPE
              * @version 1.0
              */
-            %persistent %read-only string Name;
+            string Name;
 
             /**
              * Space separated list of flag names, including the built-in flags "enabled" and "up".
