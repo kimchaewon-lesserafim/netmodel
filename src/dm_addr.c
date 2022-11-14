@@ -228,15 +228,15 @@ static bool get_addr_step(intf_t* intf, void* data) {
 
         if(ctx->single_addr) {
             if(ctx->address_only) {
-                amxc_var_copy(&ctx->var, GET_ARG(&info, "Address"));
+                amxc_var_move(&ctx->var, GET_ARG(&info, "Address"));
             } else {
-                amxc_var_copy(&ctx->var, &info);
+                amxc_var_move(&ctx->var, &info);
             }
             amxc_var_clean(&info);
             return true;
         } else {
             amxc_var_t* var = amxc_var_add_new(&ctx->var);
-            amxc_var_copy(var, &info);
+            amxc_var_move(var, &info);
             amxc_var_clean(&info);
         }
     }
@@ -260,7 +260,7 @@ amxd_status_t _getAddrs(amxd_object_t* object,
     status = execute_intf_addr_function(object, args, get_addr_step, &ctx);
     when_failed(status, exit);
 
-    amxc_var_copy(ret, &ctx.var);
+    amxc_var_move(ret, &ctx.var);
 
 exit:
     amxc_var_clean(&ctx.var);
@@ -281,7 +281,7 @@ amxd_status_t _luckyAddr(amxd_object_t* object,
     status = execute_intf_addr_function(object, args, get_addr_step, &ctx);
     when_failed(status, exit);
 
-    amxc_var_copy(ret, &ctx.var);
+    amxc_var_move(ret, &ctx.var);
 
 exit:
     amxc_var_clean(&ctx.var);
@@ -302,7 +302,7 @@ amxd_status_t _luckyAddrAddress(amxd_object_t* object,
     status = execute_intf_addr_function(object, args, get_addr_step, &ctx);
     when_failed(status, exit);
 
-    amxc_var_copy(ret, &ctx.var);
+    amxc_var_move(ret, &ctx.var);
 
 exit:
     amxc_var_clean(&ctx.var);

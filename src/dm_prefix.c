@@ -179,12 +179,12 @@ static bool get_prefix_step(intf_t* intf, void* data) {
         }
 
         if(ctx->single_prefix) {
-            amxc_var_copy(&ctx->var, &info);
+            amxc_var_move(&ctx->var, &info);
             amxc_var_clean(&info);
             return true;
         } else {
             amxc_var_t* var = amxc_var_add_new(&ctx->var);
-            amxc_var_copy(var, &info);
+            amxc_var_move(var, &info);
             amxc_var_clean(&info);
         }
     }
@@ -207,7 +207,7 @@ amxd_status_t _getIPv6Prefixes(amxd_object_t* object,
     status = execute_intf_prefix_function(object, args, get_prefix_step, &ctx);
     when_failed(status, exit);
 
-    amxc_var_copy(ret, &ctx.var);
+    amxc_var_move(ret, &ctx.var);
 
 exit:
     amxc_var_clean(&ctx.var);
@@ -227,7 +227,7 @@ amxd_status_t _getFirstIPv6Prefix(amxd_object_t* object,
     status = execute_intf_prefix_function(object, args, get_prefix_step, &ctx);
     when_failed(status, exit);
 
-    amxc_var_copy(ret, &ctx.var);
+    amxc_var_move(ret, &ctx.var);
 
 exit:
     amxc_var_clean(&ctx.var);

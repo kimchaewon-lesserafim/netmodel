@@ -178,7 +178,7 @@ amxd_status_t _isLinkedTo(amxd_object_t* object,
     return status;
 
 exit:
-    amxc_var_copy(ret, &ctx.var);
+    amxc_var_move(ret, &ctx.var);
     status = amxd_status_ok;
     amxc_var_clean(&ctx.var);
     return status;

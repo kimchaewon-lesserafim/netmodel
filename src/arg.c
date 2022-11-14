@@ -177,7 +177,7 @@ bool arg_get_var(amxc_var_t* target,
         }
         return false;
     }
-    amxc_var_copy(target, var);
+    amxc_var_move(target, var);
 
     return true;
 }

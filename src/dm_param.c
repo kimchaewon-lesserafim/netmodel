@@ -197,7 +197,7 @@ amxd_status_t _getParameters(amxd_object_t* object,
     status = execute_intf_param_function(object, args, get_parameter_step, &ctx);
     when_failed(status, exit);
 
-    amxc_var_copy(ret, &ctx.var);
+    amxc_var_move(ret, &ctx.var);
 
 exit:
     amxc_var_clean(&ctx.var);
@@ -217,7 +217,7 @@ amxd_status_t _getFirstParameter(amxd_object_t* object,
     status = execute_intf_param_function(object, args, get_parameter_step, &ctx);
     when_failed(status, exit);
 
-    amxc_var_copy(ret, &ctx.var);
+    amxc_var_move(ret, &ctx.var);
 
 exit:
     amxc_var_clean(&ctx.var);
