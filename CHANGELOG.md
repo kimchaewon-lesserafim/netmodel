@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.5.0 - 2022-11-17(07:09:17 +0000)
+
+### New
+
+- [dslite][netmodel] Create a netmodel client for dslite interfaces.
+
 ## Release v2.4.2 - 2022-11-15(12:38:13 +0000)
 
 ### Other

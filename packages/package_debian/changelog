@@ -1,3 +1,9 @@
+netmodel (2.5.0) unstable; urgency=medium
+
+  * [dslite][netmodel] Create a netmodel client for dslite interfaces.
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 17 Nov 2022 07:09:18 +0000
+
 netmodel (2.4.2) unstable; urgency=medium
 
   * [NetModel] Reduce the amount of variant copies
