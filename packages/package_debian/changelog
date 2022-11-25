@@ -1,3 +1,9 @@
+netmodel (2.5.1) unstable; urgency=medium
+
+  * [NetModel] Update copyright information
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 25 Nov 2022 11:29:01 +0000
+
 netmodel (2.5.0) unstable; urgency=medium
 
   * [dslite][netmodel] Create a netmodel client for dslite interfaces.
