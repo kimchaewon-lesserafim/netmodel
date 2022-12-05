@@ -663,6 +663,8 @@ void test_func_getDHCPOption(UNUSED void** state) {
     assert_false(amxc_var_is_null(&ret));
     assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req6", 7, "this", &ret), 0);
     assert_false(amxc_var_is_null(&ret));
+    assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req6", 24, "this", &ret), 0);
+    assert_false(amxc_var_is_null(&ret));
     assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req6", 25, "this", &ret), 0);
     assert_false(amxc_var_is_null(&ret));
     assert_int_equal(invoke_dm_func_t_t_t(intf_obj, "getDHCPOption", "req6", 31, "this", &ret), 0);
