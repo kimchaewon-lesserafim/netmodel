@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.5.2 - 2022-12-05(12:58:57 +0000)
+
+### Fixes
+
+- [netmodel][DHCPv6Client][getDHCPOption] DHCPv6 option 24 is wrongly parsed
+
 ## Release v2.5.1 - 2022-11-25(11:29:00 +0000)
 
 ### Other
