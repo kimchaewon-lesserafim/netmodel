@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.5.4 - 2023-01-12(10:57:21 +0000)
+
+### Fixes
+
+- [NetModel] Check query flag argument using regex when retriggering
+
 ## Release v2.5.3 - 2022-12-09(09:18:07 +0000)
 
 ### Fixes
