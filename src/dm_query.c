@@ -177,20 +177,20 @@ static query_listener_t query_listener = {
     query_trigger_handler
 };
 
-static bool query_condition_contains_flags(const amxc_set_t* set, const char* condition) {
+static bool query_argument_contains_flags(const amxc_set_t* set, const char* arg) {
     bool ret = false;
     amxc_string_t str;
     amxp_expr_t exp;
     amxp_expr_status_t status = amxp_expr_status_unknown_error;
 
-    when_null(condition, exit);
+    when_str_empty(arg, exit);
     when_null(set, exit);
 
     amxc_llist_iterate(it, &set->list) {
         amxc_flag_t* flag = amxc_container_of(it, amxc_flag_t, it);
 
         amxc_string_init(&str, 0);
-        amxc_string_setf(&str, "'%s' matches '\\b%s\\b'", condition, flag->flag);
+        amxc_string_setf(&str, "'%s' matches '\\b%s\\b'", arg, flag->flag);
 
         status = amxp_expr_init(&exp, amxc_string_get(&str, 0));
         if(status != amxp_expr_status_ok) {
@@ -247,7 +247,6 @@ void update_queries(const amxc_set_t* set, enum query_update_reason reason) {
     for(query_class_t* cl = query_class_first(); cl != NULL; cl = query_class_next(cl)) {
         for(query_t* q = query_first(cl); q != NULL; q = query_next(q)) {
             traverse_mode_t traverse;
-            amxc_set_t flag;
             const char* str = GET_CHAR(query_args(q), "traverse");
             if(str == NULL) {
                 str = "this"; // In case a query does not have a traverse arg (resolvePath)
@@ -260,18 +259,14 @@ void update_queries(const amxc_set_t* set, enum query_update_reason reason) {
                 }
                 break;
             case REASON_FLAG:
-                // If any of the changed flags is present in the flags or condition args, retrigger
+                // If any of the changed flags is present in the flag or condition args, retrigger
                 // If the "up" flag has changed and the query class is isUp, also retrigger
-                amxc_set_init(&flag, false);
-                amxc_set_parse(&flag, GET_CHAR(query_args(q), "flag"));
-                amxc_set_intersect(&flag, set);
-                if((amxc_set_get_count(&flag, NULL) != 0) ||
-                   (query_condition_contains_flags(set, GET_CHAR(query_args(q), "condition"))) ||
+                if((query_argument_contains_flags(set, GET_CHAR(query_args(q), "flag"))) ||
+                   (query_argument_contains_flags(set, GET_CHAR(query_args(q), "condition"))) ||
                    (amxc_set_has_flag(set, "up") &&
                     ( strcmp(query_class_function(query_class(q))->name, "isUp") == 0))) {
                     query_invalidate(q);
                 }
-                amxc_set_clean(&flag);
                 break;
             case REASON_INTF:
                 if(traverse == traverse_mode_all) {

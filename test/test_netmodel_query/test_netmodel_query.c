@@ -207,6 +207,43 @@ static void check_query_open(amxc_var_t* ret, amxd_object_t* intf) {
     assert_non_null(amxd_object_findf(intf, "Query.%d.", amxc_var_constcast(uint32_t, ret)));
 }
 
+static void test_query_trigger_regexp(const char* expr, const char* flag, bool state) {
+    amxd_object_t* intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_0");
+    amxd_object_t* query_obj = NULL;
+    amxc_var_t ret;
+    uint32_t id = 0;
+
+    assert_non_null(intf_obj);
+    amxc_var_init(&ret);
+
+    // Open query
+    assert_int_equal(invoke_query_func(intf_obj, "openQuery", expr, NULL, "this", "me", "isUp", &ret), 0);
+    check_query_open(&ret, intf_obj);
+    id = amxc_var_constcast(uint32_t, &ret);
+    query_obj = amxd_object_findf(intf_obj, "Query.%d.", id);
+
+    // Get the query result
+    assert_int_equal(invoke_query_func(query_obj, "getResult", NULL, NULL, NULL, NULL, NULL, &ret), 0);
+    assert_true(amxc_var_type_of(&ret) == AMXC_VAR_ID_BOOL);
+    assert_true(state == amxc_var_constcast(bool, &ret));
+
+    // Add the given flag
+    assert_int_equal(invoke_query_func(intf_obj, "setFlag", flag, "", "down", NULL, NULL, &ret), 0);
+
+    // Get the query result
+    assert_int_equal(invoke_query_func(query_obj, "getResult", NULL, NULL, NULL, NULL, NULL, &ret), 0);
+    assert_true(amxc_var_type_of(&ret) == AMXC_VAR_ID_BOOL);
+    assert_true(state != amxc_var_constcast(bool, &ret));
+
+    // Remove the given flag
+    assert_int_equal(invoke_query_func(intf_obj, "clearFlag", flag, "", "down", NULL, NULL, &ret), 0);
+
+    // Close query
+    assert_int_equal(invoke_query_func(intf_obj, "closeQuery", expr, NULL, "this", "me", "isUp", &ret), 0);
+
+    amxc_var_clean(&ret);
+}
+
 void test_query_open(UNUSED void** state) {
     amxd_object_t* intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_0");
     amxc_var_t ret;
@@ -275,31 +312,22 @@ void test_query_close(UNUSED void** state) {
 
 void test_query_trigger(UNUSED void** state) {
     amxd_object_t* intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_0");
-    amxd_object_t* query_obj = NULL;
     amxc_var_t ret;
-    uint32_t id = 0;
 
     assert_non_null(intf_obj);
     amxc_var_init(&ret);
 
-    // Open query
-    assert_int_equal(invoke_query_func(intf_obj, "openQuery", "red", "!blue", "down", "me", "hasFlag", &ret), 0);
-    check_query_open(&ret, intf_obj);
-    id = amxc_var_constcast(uint32_t, &ret);
-    query_obj = amxd_object_findf(intf_obj, "Query.%d.", id);
+    // Add the "up" flag
+    assert_int_equal(invoke_query_func(intf_obj, "setFlag", "up", "", "down", NULL, NULL, &ret), 0);
 
-    // Get the query result, should be false
-    assert_int_equal(invoke_query_func(query_obj, "getResult", NULL, NULL, NULL, NULL, NULL, &ret), 0);
-    assert_true(amxc_var_type_of(&ret) == AMXC_VAR_ID_BOOL);
-    assert_false(amxc_var_constcast(bool, &ret));
+    // test with different conditions
+    test_query_trigger_regexp("!blue", "blue", true);
+    test_query_trigger_regexp("blue", "blue", false);
+    test_query_trigger_regexp("red and blue", "red blue", false);
+    test_query_trigger_regexp("not blue and red", "red", false);
+    test_query_trigger_regexp("!(blue||!red)&&green", "red green", false);
 
-    // Add the "red" flag
-    assert_int_equal(invoke_query_func(intf_obj, "setFlag", "red", "", "down", NULL, NULL, &ret), 0);
-
-    // Get the query result, should be true now
-    assert_int_equal(invoke_query_func(query_obj, "getResult", NULL, NULL, NULL, NULL, NULL, &ret), 0);
-    assert_true(amxc_var_type_of(&ret) == AMXC_VAR_ID_BOOL);
-    assert_true(amxc_var_constcast(bool, &ret));
+    amxc_var_clean(&ret);
 }
 
 void test_query_dhcp_compare(UNUSED void** state) {

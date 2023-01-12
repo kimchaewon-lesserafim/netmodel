@@ -39,8 +39,8 @@ install: all
 	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/mibs
 	$(foreach odl,$(wildcard mibs/*.odl), $(INSTALL) -D -p -m 0644 $(odl) $(DEST)/etc/amx/$(COMPONENT)/mibs/;)
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
-	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(DEST)$(INITDIR)/$(COMPONENT)
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
+	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(DEST)$(INITDIR)/$(COMPONENT)
 
 package: all
 	$(INSTALL) -d -m 0755 $(PKGDIR)//usr/lib/amx/$(COMPONENT)
@@ -55,6 +55,7 @@ package: all
 	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/mibs
 	$(INSTALL) -D -p -m 0644 mibs/*.odl $(PKGDIR)/etc/amx/$(COMPONENT)/mibs/
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
+	ln -sfr $(PKGDIR)$(BINDIR)/amxrt $(PKGDIR)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(PKGDIR)$(INITDIR)/$(COMPONENT)
 	cd $(PKGDIR) && $(TAR) -czvf ../$(COMPONENT)-$(VERSION).tar.gz .
 	cp $(PKGDIR)../$(COMPONENT)-$(VERSION).tar.gz .
