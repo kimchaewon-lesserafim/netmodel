@@ -1,3 +1,9 @@
+netmodel (2.6.0) unstable; urgency=medium
+
+  * Box sends 2 ICMPv6 RA when a RS is received on LAN
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 23 Feb 2023 11:41:13 +0000
+
 netmodel (2.5.4) unstable; urgency=medium
 
   * [NetModel] Check query flag argument using regex when retriggering
