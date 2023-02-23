@@ -13,6 +13,7 @@
             bool Enable = true;
             string IPAddress = "192.168.1.1";
             string Status = "Enabled";
+            string TypeFlags = "@private";
         }
 
         object IPv6Address[] {
@@ -23,6 +24,7 @@
             bool Enable = true;
             string IPAddress = "abcd::1";
             string Status = "Enabled";
+            string TypeFlags = "@gua";
         }
 
         object IPv6Prefix[] {
@@ -32,6 +34,7 @@
             string Origin = "test mib odl";
             string StaticType = "PrefixDelegation";
             string PrefixStatus = "Invalid";
+            string TypeFlags = "@lla";
         }
     }
 }

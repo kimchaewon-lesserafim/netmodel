@@ -65,6 +65,11 @@
             /**
              * @version 1.0
              */
+            string TypeFlags = "";
+
+            /**
+             * @version 1.0
+             */
             string Peer = "";
 
             /**
@@ -125,6 +130,11 @@
              * @version 1.0
              */
             string Flags = "";
+
+            /**
+             * @version 1.0
+             */
+            string TypeFlags = "";
 
             /**
              * @version 1.0

@@ -127,7 +127,7 @@
         /**
          * Get all active Addr objects (enable == true) that occur in the traverse tree.
          * @param flag Only Addrs for which this flag is set (or this flag expression evaluates to true) are returned.
-         *             An Addr's flag set is defined by the union of the Flags parameter, the Scope parameter and the address family.
+         *             An Addr's flag set is defined by the union of the Flags parameter, the TypeFlags parameter, the Scope parameter and the address family.
          *             So you could call getAddrs("ipv6 && global", "all") to get all global IPv6 addresses for example.
          * @param traverse Traverse mode to build the traverse tree.
          * @return A list of Addr objects
@@ -139,7 +139,7 @@
         /**
          * Get the first active Addr object (enable == true) that occurs in the traverse tree.
          * @param flag Only Addrs for which this flag is set (or this flag expression evaluates to true) are returned.
-         *             An Addr's flag set is defined by the union of the Flags parameter, the Scope parameter and the address family.
+         *             An Addr's flag set is defined by the union of the Flags parameter, the TypeFlags parameter, the Scope parameter and the address family.
          *             So you could call getAddrs("ipv6 && global", "all") to get all global IPv6 addresses for example.
          * @param traverse Traverse mode to build the traverse tree.
          * @return An Addr object
@@ -151,7 +151,7 @@
         /**
          * Get the Address parameter of the first active Addr object (enable == true) that occurs in the traverse tree.
          * @param flag Only Addrs for which this flag is set (or this flag expression evaluates to true) are returned.
-         *             An Addr's flag set is defined by the union of the Flags parameter, the Scope parameter and the address family.
+         *             An Addr's flag set is defined by the union of the Flags parameter, the TypeFlags parameter, the Scope parameter and the address family.
          *             So you could call getAddrs("ipv6 && global", "all") to get all global IPv6 addresses for example.
          * @param traverse Traverse mode to build the traverse tree.
          * @return An IP address in standard notation.
