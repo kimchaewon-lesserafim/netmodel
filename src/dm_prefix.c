@@ -146,6 +146,7 @@ static int get_prefix_info(amxc_var_t* info,
     amxd_object_get_param(prefix_instance, "Prefix", param);
     param = amxc_var_add_new_key(info, "PrefixStatus");
     amxd_object_get_param(prefix_instance, "PrefixStatus", param);
+    amxc_var_add_key(uint32_t, info, "Index", prefix_instance->index);
 
     ret = 0;
 
