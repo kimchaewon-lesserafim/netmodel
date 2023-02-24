@@ -1,3 +1,9 @@
+netmodel (2.6.1) unstable; urgency=medium
+
+  * Return index in getIPv6Prefix
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 24 Feb 2023 08:54:05 +0000
+
 netmodel (2.6.0) unstable; urgency=medium
 
   * Box sends 2 ICMPv6 RA when a RS is received on LAN

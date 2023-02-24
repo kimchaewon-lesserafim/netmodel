@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.6.1 - 2023-02-24(08:54:04 +0000)
+
+### Fixes
+
+- Return index in getIPv6Prefix
+
 ## Release v2.6.0 - 2023-02-23(11:41:12 +0000)
 
 ### New
