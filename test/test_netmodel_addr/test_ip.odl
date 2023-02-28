@@ -34,7 +34,6 @@
             string Origin = "test mib odl";
             string StaticType = "PrefixDelegation";
             string PrefixStatus = "Invalid";
-            string TypeFlags = "@lla";
         }
     }
 }

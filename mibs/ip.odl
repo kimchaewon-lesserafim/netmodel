@@ -199,6 +199,16 @@
              * @version 1.0
              */
             string PrefixStatus = "";
+
+            /**
+             * @version 1.0
+             */
+            uint32 RelativeValidLifetime = 0;
+
+            /**
+             * @version 1.0
+             */
+            uint32 RelativePreferredLifetime = 0;
         }
     }
 }

@@ -116,13 +116,14 @@ static int get_prefix_info(amxc_var_t* info,
                            amxd_object_t* prefix_instance,
                            intf_prefix_ctx_t* ctx) {
     amxc_set_t flagset;
-    amxc_var_t* param = NULL;
+    amxc_var_t params;
     amxc_string_t str;
     int ret = -1;
     char* status = amxd_object_get_value(cstring_t, prefix_instance, "Status", NULL);
     char* origin = NULL;
     char* type = NULL;
 
+    amxc_var_init(&params);
     amxc_string_init(&str, 0);
     amxc_set_init(&flagset, false);
 
@@ -138,14 +139,13 @@ static int get_prefix_info(amxc_var_t* info,
     amxc_set_parse(&flagset, amxc_string_get(&str, 0));
     when_false(amxp_expr_eval_set(&ctx->condition, &flagset, NULL), exit);
 
-    param = amxc_var_add_new_key(info, "Origin");
-    amxd_object_get_param(prefix_instance, "Origin", param);
-    param = amxc_var_add_new_key(info, "StaticType");
-    amxd_object_get_param(prefix_instance, "StaticType", param);
-    param = amxc_var_add_new_key(info, "Prefix");
-    amxd_object_get_param(prefix_instance, "Prefix", param);
-    param = amxc_var_add_new_key(info, "PrefixStatus");
-    amxd_object_get_param(prefix_instance, "PrefixStatus", param);
+    amxd_object_get_params(prefix_instance, &params, amxd_dm_access_protected);
+    amxc_var_set_key(info, "Origin", GET_ARG(&params, "Origin"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(info, "StaticType", GET_ARG(&params, "StaticType"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(info, "Prefix", GET_ARG(&params, "Prefix"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(info, "PrefixStatus", GET_ARG(&params, "PrefixStatus"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(info, "RelativeValidLifetime", GET_ARG(&params, "RelativeValidLifetime"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(info, "RelativePreferredLifetime", GET_ARG(&params, "RelativePreferredLifetime"), AMXC_VAR_FLAG_COPY);
     amxc_var_add_key(uint32_t, info, "Index", prefix_instance->index);
 
     ret = 0;
@@ -153,6 +153,7 @@ static int get_prefix_info(amxc_var_t* info,
 exit:
     amxc_set_clean(&flagset);
     amxc_string_clean(&str);
+    amxc_var_clean(&params);
     free(status);
     free(origin);
     free(type);
