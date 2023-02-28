@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.6.2 - 2023-02-28(18:11:16 +0000)
+
+### Fixes
+
+- Return the relative lifetimes in getIPv6Prefix result
+
 ## Release v2.6.1 - 2023-02-24(08:54:04 +0000)
 
 ### Fixes

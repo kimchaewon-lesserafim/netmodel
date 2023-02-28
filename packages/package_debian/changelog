@@ -1,3 +1,9 @@
+netmodel (2.6.2) unstable; urgency=medium
+
+  * Return the relative lifetimes in getIPv6Prefix result
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 28 Feb 2023 18:11:16 +0000
+
 netmodel (2.6.1) unstable; urgency=medium
 
   * Return index in getIPv6Prefix
