@@ -119,6 +119,7 @@ static int get_prefix_info(amxc_var_t* info,
     amxc_var_t params;
     amxc_string_t str;
     int ret = -1;
+    const char* ra_prefix = "";
     char* status = amxd_object_get_value(cstring_t, prefix_instance, "Status", NULL);
     char* origin = NULL;
     char* type = NULL;
@@ -133,9 +134,12 @@ static int get_prefix_info(amxc_var_t* info,
 
     origin = amxd_object_get_value(cstring_t, prefix_instance, "Origin", NULL);
     when_null(origin, exit);
+    if((strcmp(origin, "Child") == 0) || (strcmp(origin, "AutoConfigured") == 0)) {
+        ra_prefix = "RAPrefix";
+    }
     type = amxd_object_get_value(cstring_t, prefix_instance, "StaticType", NULL);
     when_null(type, exit);
-    amxc_string_setf(&str, "%s %s", origin, type);
+    amxc_string_setf(&str, "%s %s %s", origin, type, ra_prefix);
     amxc_set_parse(&flagset, amxc_string_get(&str, 0));
     when_false(amxp_expr_eval_set(&ctx->condition, &flagset, NULL), exit);
 

@@ -205,6 +205,8 @@
          * Get all active IPv6 Prefix objects (Enable == true && Status == Enabled) that occur in the traverse tree.
          * @param flag Only prefixes for which this flag is set (or this flag expression evaluates to true) are returned.
          *             A prefix's flag set is defined by the union of the Origin and the StaticType parameters.
+         *             Additionally the RAPrefix flag is set if the Origin is either Child or AutoConfigured and
+         *             indicates this prefix should be advertised in the router advertisement messages
          * @param traverse Traverse mode to build the traverse tree.
          * @return A list of prefix objects
          * @version 1.0
