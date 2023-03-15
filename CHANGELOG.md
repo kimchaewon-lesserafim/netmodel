@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.6.4 - 2023-03-15(10:43:09 +0000)
+
+### Fixes
+
+- Still invalid prefix in the Prefixes parameter
+
 ## Release v2.6.3 - 2023-03-09(09:17:52 +0000)
 
 ### Other

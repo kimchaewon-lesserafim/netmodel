@@ -1,3 +1,9 @@
+netmodel (2.6.4) unstable; urgency=medium
+
+  * Still invalid prefix in the Prefixes parameter
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 15 Mar 2023 10:43:09 +0000
+
 netmodel (2.6.3) unstable; urgency=medium
 
   * [Config] enable configurable coredump generation
