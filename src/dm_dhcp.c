@@ -175,11 +175,23 @@ static int get_dhcp_info(amxc_var_t* info,
             dhcpoption_v4parse(info, ctx->tag, len, binary);
             break;
         case TYPE_REQ6:
+            dhcpoption_v6parse(info, ctx->tag, len, binary);
+            if((info->type_id == AMXC_VAR_ID_HTABLE) && (GET_ARG(info, "T2") != NULL)) {
+                char* last_change = amxd_object_get_value(cstring_t, inst, "LastUpdate", NULL);
+                amxc_var_t* tmp = amxc_var_add_new_key(info, "LastUpdate");
+                amxc_var_push(cstring_t, tmp, last_change);
+            }
+            break;
         case TYPE_SENT6:
             dhcpoption_v6parse(info, ctx->tag, len, binary);
             break;
         case TYPE_RA:
             raoption_parse(info, ctx->tag, binary);
+            if((info->type_id == AMXC_VAR_ID_HTABLE) && (GET_ARG(info, "ValidLifetime") != NULL)) {
+                char* last_change = amxd_object_get_value(cstring_t, inst, "LastUpdate", NULL);
+                amxc_var_t* tmp = amxc_var_add_new_key(info, "LastUpdate");
+                amxc_var_push(cstring_t, tmp, last_change);
+            }
             break;
         default:
             SAH_TRACEZ_ERROR(ME, "Unknown dhcp option type: %d", ctx->type->type);

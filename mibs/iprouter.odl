@@ -46,6 +46,11 @@
                  * @version 1.0
                  */
                 string Value;
+                /**
+                 * maps "LastUpdate"
+                 * @version 1.0
+                 */
+                datetime LastUpdate;
             }
         }
     }
