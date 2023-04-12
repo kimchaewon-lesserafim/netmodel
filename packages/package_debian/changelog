@@ -1,3 +1,9 @@
+netmodel (2.8.0) unstable; urgency=medium
+
+  * Support IPv6 unnumbered mode
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 12 Apr 2023 12:09:18 +0000
+
 netmodel (2.7.0) unstable; urgency=medium
 
   * Create an event when a renew is received

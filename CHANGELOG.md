@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.8.0 - 2023-04-12(12:09:17 +0000)
+
+### New
+
+- Support IPv6 unnumbered mode
+
 ## Release v2.7.0 - 2023-04-04(10:42:15 +0000)
 
 ### New
