@@ -266,13 +266,7 @@ amxd_status_t _resolvePath(UNUSED amxd_object_t* object,
     status = amxd_path_init(&path, GET_CHAR(args, "path"));
     when_failed(status, exit);
 
-    first = amxd_path_get_first(&path, false);
-    if((first != NULL) && (strcmp("Device.", first) == 0)) {
-        free(first);
-        first = amxd_path_get_first(&path, true);
-    }
-
-    resolve_path(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), &list);
+    resolve_path(skip_prefix(&path), &list);
 
     amxc_var_move(ret, &list);
     status = amxd_status_ok;

@@ -108,6 +108,8 @@ amxo_parser_t* PRIVATE nm_get_parser(void);
 netmodel_stats_t* nm_get_stats(void);
 const char* nm_get_default_mib_dir(void);
 
+const char* skip_prefix(amxd_path_t* path);
+
 #ifdef __cplusplus
 }
 #endif

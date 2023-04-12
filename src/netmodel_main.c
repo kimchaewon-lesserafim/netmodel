@@ -123,6 +123,20 @@ const char* nm_get_default_mib_dir(void) {
     return amxc_var_constcast(cstring_t, setting);
 }
 
+const char* skip_prefix(amxd_path_t* path) {
+    char* first = NULL;
+
+    first = amxd_path_get_first(path, false);
+    if((first != NULL) && (strcmp("Device.", first) == 0)) {
+        free(first);
+        first = amxd_path_get_first(path, true);
+    }
+
+    free(first);
+
+    return amxd_path_get(path, AMXD_OBJECT_TERMINATE);
+}
+
 int _nm_main(int reason,
              amxd_dm_t* dm,
              amxo_parser_t* parser) {

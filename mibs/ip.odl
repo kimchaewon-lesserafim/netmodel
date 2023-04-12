@@ -10,6 +10,16 @@
      */
     mib ip {
         /**
+         * This parameter should be set with the Device path to the LAN interface where the IPv6 address should be taken from in unnumbered mode.
+         *
+         * @version 1.0
+         */
+        string IPv6AddressDelegate {
+            on action validate call check_maximum_length 1024;
+            on action validate call matches_regexp "^Device\.IP\.Interface\.[0-9]+\.$";
+        }
+
+        /**
          * @version 1.0
          */
         object IPv4Address[] {

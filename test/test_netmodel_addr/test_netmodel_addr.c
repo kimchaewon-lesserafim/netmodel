@@ -167,6 +167,25 @@ static bool is_ipv6_addr(const amxc_var_t* const data) {
     }
 }
 
+static bool is_ipv6_delegate_addr(const amxc_var_t* const data) {
+    if(amxc_var_type_of(data) != AMXC_VAR_ID_HTABLE) {
+        return false;
+    }
+
+    if((GET_UINT32(data, "PrefixLen") != 6) ||
+       (strcmp(GET_CHAR(data, "Scope"), "Scopev6") != 0) ||
+       (strcmp(GET_CHAR(data, "Flags"), "Flagsv6") != 0) ||
+       (strcmp(GET_CHAR(data, "Peer"), "Peerv6") != 0) ||
+       (strcmp(GET_CHAR(data, "NetModelIntf"), "intf_0") != 0) ||
+       (strcmp(GET_CHAR(data, "Address"), "1:abcd::1") != 0) ||
+       (strcmp(GET_CHAR(data, "NetDevName"), "NetDev_Instance") != 0) ||
+       (strcmp(GET_CHAR(data, "Family"), "ipv6") != 0)) {
+        return false;
+    } else {
+        return true;
+    }
+}
+
 static bool is_ipv6_prefix(const amxc_var_t* const data) {
     if(amxc_var_type_of(data) != AMXC_VAR_ID_HTABLE) {
         return false;
@@ -200,6 +219,19 @@ static bool check_ipv6_present(const amxc_var_t* const data) {
 
     amxc_var_for_each(var, data) {
         if(is_ipv6_addr(var)) {
+            ret = true;
+            break;
+        }
+    }
+
+    return ret;
+}
+
+static bool check_ipv6_delegated_present(const amxc_var_t* const data) {
+    bool ret = false;
+
+    amxc_var_for_each(var, data) {
+        if(is_ipv6_delegate_addr(var)) {
             ret = true;
             break;
         }
@@ -428,6 +460,61 @@ void test_prefix_getFirstIPv6Prefix(UNUSED void** state) {
 
     assert_int_equal(invoke_dm_func_f_t(intf_obj, "luckyAddr", "invalid_flag", "down", &ret), 0);
     assert_false(is_ipv6_prefix(&ret));
+
+    amxc_var_clean(&ret);
+    amxc_var_clean(&var);
+}
+
+void test_addr_getAddrs_with_delegate(UNUSED void** state) {
+    amxd_trans_t trans;
+
+    assert_int_equal(amxd_trans_init(&trans), 0);
+
+    amxd_trans_select_pathf(&trans, "NetModel.Intf.");
+    amxd_trans_add_inst(&trans, 0, "intf_1");
+    amxd_trans_set_value(cstring_t, &trans, "Flags", "test_ip");
+
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    handle_events();
+
+    amxd_trans_clean(&trans);
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "NetModel.Intf.2.");
+    amxd_trans_set_value(cstring_t, &trans, "IPv6AddressDelegate", "Device.IP.Interface.3.");
+    amxd_trans_select_pathf(&trans, "NetModel.Intf.2.IPv4Address.");
+    amxd_trans_add_inst(&trans, 1, "");
+    amxd_trans_select_pathf(&trans, "NetModel.Intf.2.IPv6Address.");
+    amxd_trans_add_inst(&trans, 1, "");
+    amxd_trans_select_pathf(&trans, "NetModel.Intf.2.IPv6Prefix.");
+    amxd_trans_add_inst(&trans, 1, "");
+    amxd_trans_select_pathf(&trans, "NetModel.Intf.2.IPv6Prefix.");
+    amxd_trans_add_inst(&trans, 2, "");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    handle_events();
+
+    amxd_trans_clean(&trans);
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "NetModel.Intf.1.");
+    amxd_trans_set_value(cstring_t, &trans, "InterfacePath", "Device.IP.Interface.3.");
+    amxd_trans_select_pathf(&trans, "NetModel.Intf.1.IPv6Address.1.");
+    amxd_trans_set_value(cstring_t, &trans, "IPAddress", "1:abcd::1");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    handle_events();
+
+    amxd_trans_clean(&trans);
+
+    amxd_object_t* intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_1");
+    amxc_var_t ret;
+    amxc_var_t var;
+
+    assert_non_null(intf_obj);
+    amxc_var_init(&ret);
+    amxc_var_init(&var);
+
+    assert_int_equal(invoke_dm_func_f_t(intf_obj, "getAddrs", "ipv6", "down", &ret), 0);
+    assert_true(check_ipv6_delegated_present(&ret));
+    assert_true(amxc_var_type_of(&ret) == AMXC_VAR_ID_LIST);
+    assert_int_equal(amxc_llist_size(amxc_var_constcast(amxc_llist_t, &ret)), 1);
 
     amxc_var_clean(&ret);
     amxc_var_clean(&var);

@@ -5,6 +5,8 @@
 
         %protected string NetDevName = "NetDev_Instance";
 
+        string IPv6AddressDelegate = "";
+
         object IPv4Address[] {
             string Scope = "Scopev4";
             string Flags = "Flagsv4";

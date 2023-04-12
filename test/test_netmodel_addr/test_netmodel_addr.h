@@ -70,5 +70,6 @@ void test_addr_luckyAddr(void** state);
 void test_addr_luckyAddrAddress(void** state);
 void test_prefix_getIPv6Prefixes(void** state);
 void test_prefix_getFirstIPv6Prefix(void** state);
+void test_addr_getAddrs_with_delegate(void** state);
 
 #endif // __TEST_NETMODEL_ADDR_H__

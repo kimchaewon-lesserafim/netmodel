@@ -71,14 +71,16 @@
 #include "dm_intf.h"
 
 #define ME "netmodel"
+#define str_not_empty(x) (((x == NULL) || (*x == '\0')) == false)
 
 typedef struct _addr_family {
     const char* obj_name;
     const char* flag;
+    const char* delegate;
 } addr_family_t;
 
-static addr_family_t addr_family_ipv4 = { "IPv4Address", "ipv4"};
-static addr_family_t addr_family_ipv6 = { "IPv6Address", "ipv6"};
+static addr_family_t addr_family_ipv4 = { "IPv4Address", "ipv4", NULL};
+static addr_family_t addr_family_ipv6 = { "IPv6Address", "ipv6", "IPv6AddressDelegate"};
 
 typedef struct _intf_addr_ctx {
     amxc_var_t var;
@@ -87,6 +89,8 @@ typedef struct _intf_addr_ctx {
     bool address_only;
     addr_family_t* family;
 } intf_addr_ctx_t;
+
+static bool get_delegate_addr_step(const char* delegate_interface, intf_addr_ctx_t* ctx);
 
 static char* get_netdev_name(amxd_object_t* obj) {
     amxc_var_t args;
@@ -220,6 +224,22 @@ static bool get_addr_step(intf_t* intf, void* data) {
     obj = intf_object(intf);
     when_null(obj, exit);
 
+    if(str_not_empty(ctx->family->delegate)) {
+        amxc_var_t obj_params;
+        const char* delegate_interface = NULL;
+
+        amxc_var_init(&obj_params);
+        /* Search for a delegate */
+        amxd_object_get_params(obj, &obj_params, amxd_dm_access_protected);
+        delegate_interface = GET_CHAR(&obj_params, ctx->family->delegate);
+        if(str_not_empty(delegate_interface)) {
+            bool result = get_delegate_addr_step(delegate_interface, ctx);
+            amxc_var_clean(&obj_params);
+            return result;
+        }
+        amxc_var_clean(&obj_params);
+    }
+
     addr_obj = amxd_object_findf(obj, "%s.", ctx->family->obj_name);
     when_null(addr_obj, exit);
 
@@ -251,6 +271,32 @@ static bool get_addr_step(intf_t* intf, void* data) {
 
 exit:
     return false;
+}
+
+static bool get_delegate_addr_step(const char* delegate_interface, intf_addr_ctx_t* ctx) {
+    amxc_llist_t nm_list;
+    amxd_path_t path;
+    bool result = false;
+
+    amxc_llist_init(&nm_list);
+
+    when_failed_status(amxd_path_init(&path, delegate_interface), exit, amxd_path_clean(&path); );
+
+    /* Found delegate, get corresponding NetModel Intf */
+    amxd_dm_resolve_pathf(nm_get_dm(), &nm_list, "NetModel.Intf.['Device.%s' in InterfacePath]", skip_prefix(&path));
+    amxd_path_clean(&path);
+    amxc_llist_iterate(list_item, &nm_list) {
+        amxd_object_t* nm_obj = amxd_dm_findf(nm_get_dm(), "%s", amxc_string_get(amxc_string_from_llist_it(list_item), 0));
+
+        intf_t* intf = intf_get_priv(nm_obj);
+        if(get_addr_step(intf, ctx)) {
+            result = true;
+            break;
+        }
+    }
+exit:
+    amxc_llist_clean(&nm_list, amxc_string_list_it_free);
+    return result;
 }
 
 amxd_status_t _getAddrs(amxd_object_t* object,
