@@ -1,0 +1,30 @@
+/*expr: xpon */
+%define
+{
+    /**
+     * MIB is loaded on all network devices that have (or had) an EthernetUNI
+     *
+     * All devices matching expression: "xpon" are extended with this MIB
+     *
+     * @version 1.0
+     */
+    mib xpon {
+        /**
+         * maps TR181 "InterdomainID"
+         * @version 1.0
+         */
+        string InterdomainID;
+
+        /**
+         * maps TR181 "InterdomainName"
+         * @version 1.0
+         */
+        string InterdomainName;
+
+        /**
+         * maps TR181 "ANIs"
+         * @version 1.0
+         */
+        string ANIs;
+    }
+}
