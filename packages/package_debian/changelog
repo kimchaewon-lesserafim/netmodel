@@ -1,3 +1,9 @@
+netmodel (2.10.0) unstable; urgency=medium
+
+  * [CDROUTER][IPv6] The Box is still advertising itself as router at reception on WAN of RA with router lifetime 0
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 30 May 2023 11:51:12 +0000
+
 netmodel (2.9.0) unstable; urgency=medium
 
   * Sync xpon EthernetUNI with NetModel
