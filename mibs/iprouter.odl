@@ -26,6 +26,12 @@
             bool Other;
 
             /**
+             * maps "RouterLifetime"
+             * @version 1.0
+             */
+            uint32 RouterLifetime;
+
+            /**
              * maps "Option"
              * @version 1.0
              */
