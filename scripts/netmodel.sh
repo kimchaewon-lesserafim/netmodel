@@ -1,14 +1,17 @@
 #!/bin/sh
 [ -f /etc/environment ] && source /etc/environment
 ulimit -c ${ULIMIT_CONFIGURATION:-0}
+name="netmodel"
 
 case $1 in
     start|boot)
         netmodel -D
         ;;
-    stop)
-        if [ -f /var/run/netmodel.pid ]; then
-            kill `cat /var/run/netmodel.pid`
+    stop|shutdown)
+        if [ -f /var/run/${name}.pid ]; then
+            kill `cat /var/run/${name}.pid`
+        else
+            killall ${name}
         fi
         ;;
     debuginfo)
