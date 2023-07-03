@@ -1,3 +1,9 @@
+netmodel (2.10.1) unstable; urgency=medium
+
+  * Init script has no shutdown function
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 03 Jul 2023 12:42:34 +0000
+
 netmodel (2.10.0) unstable; urgency=medium
 
   * [CDROUTER][IPv6] The Box is still advertising itself as router at reception on WAN of RA with router lifetime 0
