@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.10.2 - 2023-09-07(10:14:51 +0000)
+
+### Fixes
+
+- [NetModel] Fix query triggering when multiple parameters are updated at the same time
+
 ## Release v2.10.1 - 2023-07-03(12:42:33 +0000)
 
 ### Fixes

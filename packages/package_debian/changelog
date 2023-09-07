@@ -1,3 +1,9 @@
+netmodel (2.10.2) unstable; urgency=medium
+
+  * [NetModel] Fix query triggering when multiple parameters are updated at the same time
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 07 Sep 2023 10:14:51 +0000
+
 netmodel (2.10.1) unstable; urgency=medium
 
   * Init script has no shutdown function
