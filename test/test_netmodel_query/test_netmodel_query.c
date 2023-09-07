@@ -395,3 +395,50 @@ void test_query_nonexistent_getFirstParameter_update(UNUSED void** state) {
     amxd_trans_clean(&trans);
     amxc_var_clean(&ret);
 }
+
+void test_query_getFirstParameter_multiple_params_update(UNUSED void** state) {
+    amxd_object_t* intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_0");
+    amxd_object_t* query_obj = NULL;
+    amxd_object_t* sub_obj = NULL;
+    amxc_var_t ret;
+    uint32_t id = 0;
+    amxd_param_t* param = NULL;
+    amxd_trans_t trans;
+
+    assert_non_null(intf_obj);
+    amxc_var_init(&ret);
+    amxd_trans_init(&trans);
+
+    // Add an object with 2 parameters to the intf
+    assert_int_equal(amxd_object_new(&sub_obj, amxd_object_singleton, "SubObject"), 0);
+    assert_int_equal(amxd_param_new(&param, "param_A", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_instance, true), 0);
+    assert_int_equal(amxd_object_add_param(sub_obj, param), 0);
+    assert_int_equal(amxd_param_new(&param, "param_B", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_instance, true), 0);
+    assert_int_equal(amxd_object_add_param(sub_obj, param), 0);
+    assert_int_equal(amxd_object_add_object(intf_obj, sub_obj), 0);
+
+    // Open query for a parameter in a subobject of the netmodel intf
+    assert_int_equal(open_getFirstParameter_query(intf_obj, "SubObject.param_A", "this", "me", &ret), 0);
+    check_query_open(&ret, intf_obj);
+    id = amxc_var_constcast(uint32_t, &ret);
+    query_obj = amxd_object_findf(intf_obj, "Query.%d.", id);
+    assert_non_null(query_obj);
+
+    // Resultstring must be empty
+    assert_int_equal(strcmp("", GET_CHAR(amxd_object_get_param_value(query_obj, "ResultString"), NULL)), 0);
+
+    // Update both parameters
+    amxd_trans_select_object(&trans, sub_obj);
+    amxd_trans_set_value(cstring_t, &trans, "param_A", "This is A");
+    amxd_trans_set_value(cstring_t, &trans, "param_B", "This is B");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    handle_events();
+
+    // Query result should be blabla
+    assert_int_equal(strcmp("This is A", GET_CHAR(amxd_object_get_param_value(query_obj, "ResultString"), NULL)), 0);
+
+    amxd_trans_clean(&trans);
+    amxc_var_clean(&ret);
+}

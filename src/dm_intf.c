@@ -472,7 +472,7 @@ void _intf_enable_changed(UNUSED const char* const sig_name,
 void _intf_changed(UNUSED const char* const sig_name,
                    const amxc_var_t* const data,
                    UNUSED void* const priv) {
-    amxd_object_t* obj = amxd_dm_signal_get_object(nm_get_dm(), data);
+    amxd_object_t* event_obj = amxd_dm_signal_get_object(nm_get_dm(), data);
     amxd_object_t* intf_obj = amxd_dm_findf(nm_get_dm(), "NetModel.Intf.");
     amxc_var_t* params = GET_ARG(data, "parameters");
     amxc_string_t str;
@@ -483,10 +483,11 @@ void _intf_changed(UNUSED const char* const sig_name,
 
     when_null(params, exit);
     when_null(intf_obj, exit);
-    when_null(obj, exit);
+    when_null(event_obj, exit);
 
     amxc_var_for_each(param, params) {
         amxc_string_set(&str, amxc_var_key(param));
+        amxd_object_t* obj = event_obj;
         while(amxd_object_get_parent(obj) != intf_obj) {
             amxc_string_prependf(&str, "%s.", amxd_object_get_name(obj, AMXD_OBJECT_NAMED));
             obj = amxd_object_get_parent(obj);

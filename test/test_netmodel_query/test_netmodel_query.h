@@ -71,5 +71,6 @@ void test_query_close(void** state);
 void test_query_trigger(void** state);
 void test_query_dhcp_compare(void** state);
 void test_query_nonexistent_getFirstParameter_update(void** state);
+void test_query_getFirstParameter_multiple_params_update(void** state);
 
 #endif // __TEST_NETMODEL_QUERY_H__
