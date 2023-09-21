@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.10.3 - 2023-09-21(11:25:38 +0000)
+
+### Fixes
+
+- [Fut][Random]Youtube and facebook are not accessible with a browser (firefox) - no RA on LAN
+
 ## Release v2.10.2 - 2023-09-07(10:14:51 +0000)
 
 ### Fixes
