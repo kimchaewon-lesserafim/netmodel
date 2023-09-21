@@ -194,7 +194,11 @@ static bool is_ipv6_prefix(const amxc_var_t* const data) {
     if((strcmp(GET_CHAR(data, "Prefix"), "this is not a valid prefix") != 0) ||
        (strcmp(GET_CHAR(data, "Origin"), "test mib odl") != 0) ||
        (strcmp(GET_CHAR(data, "StaticType"), "PrefixDelegation") != 0) ||
-       (strcmp(GET_CHAR(data, "PrefixStatus"), "Invalid") != 0)) {
+       (strcmp(GET_CHAR(data, "PrefixStatus"), "Invalid") != 0) ||
+       (strcmp(GET_CHAR(data, "PreferredLifetime"), "9999-12-31T23:59:59Z") != 0) ||
+       (strcmp(GET_CHAR(data, "ValidLifetime"), "9999-12-31T23:59:59Z") != 0) ||
+       (GET_UINT32(data, "RelativePreferredLifetime") != 2500) ||
+       (GET_UINT32(data, "RelativeValidLifetime") != 3600)) {
         return false;
     } else {
         return true;

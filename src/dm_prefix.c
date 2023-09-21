@@ -148,6 +148,8 @@ static int get_prefix_info(amxc_var_t* info,
     amxc_var_set_key(info, "StaticType", GET_ARG(&params, "StaticType"), AMXC_VAR_FLAG_COPY);
     amxc_var_set_key(info, "Prefix", GET_ARG(&params, "Prefix"), AMXC_VAR_FLAG_COPY);
     amxc_var_set_key(info, "PrefixStatus", GET_ARG(&params, "PrefixStatus"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(info, "ValidLifetime", GET_ARG(&params, "ValidLifetime"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(info, "PreferredLifetime", GET_ARG(&params, "PreferredLifetime"), AMXC_VAR_FLAG_COPY);
     amxc_var_set_key(info, "RelativeValidLifetime", GET_ARG(&params, "RelativeValidLifetime"), AMXC_VAR_FLAG_COPY);
     amxc_var_set_key(info, "RelativePreferredLifetime", GET_ARG(&params, "RelativePreferredLifetime"), AMXC_VAR_FLAG_COPY);
     amxc_var_add_key(uint32_t, info, "Index", prefix_instance->index);

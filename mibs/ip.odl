@@ -213,6 +213,16 @@
             /**
              * @version 1.0
              */
+            datetime ValidLifetime = "9999-12-31T23:59:59Z";
+
+            /**
+             * @version 1.0
+             */
+            datetime PreferredLifetime = "9999-12-31T23:59:59Z";
+
+            /**
+             * @version 1.0
+             */
             uint32 RelativeValidLifetime = 0;
 
             /**

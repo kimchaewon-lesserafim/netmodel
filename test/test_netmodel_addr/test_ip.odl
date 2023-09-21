@@ -36,6 +36,10 @@
             string Origin = "test mib odl";
             string StaticType = "PrefixDelegation";
             string PrefixStatus = "Invalid";
+            uint32 RelativePreferredLifetime = 2500;
+            uint32 RelativeValidLifetime = 3600;
+            string PreferredLifetime = "9999-12-31T23:59:59Z";
+            string ValidLifetime = "9999-12-31T23:59:59Z";
         }
     }
 }
