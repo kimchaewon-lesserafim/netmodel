@@ -1,3 +1,9 @@
+netmodel (2.10.4) unstable; urgency=medium
+
+  * Correctly clean up object<->intf pointers
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 22 Sep 2023 16:19:40 +0000
+
 netmodel (2.10.3) unstable; urgency=medium
 
   * [Fut][Random]Youtube and facebook are not accessible with a browser (firefox) - no RA on LAN

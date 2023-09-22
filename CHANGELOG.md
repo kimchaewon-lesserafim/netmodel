@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.10.4 - 2023-09-22(16:19:40 +0000)
+
+### Fixes
+
+- Correctly clean up object<->intf pointers
+
 ## Release v2.10.3 - 2023-09-21(11:25:38 +0000)
 
 ### Fixes
