@@ -125,6 +125,8 @@ error:
 }
 
 void intf_destroy(intf_t* intf) {
+    amxd_object_t* obj = NULL;
+
     if(intf == NULL) {
         return;
     }
@@ -143,6 +145,11 @@ void intf_destroy(intf_t* intf) {
             amxc_llist_it_take(it);
             free(ll);
         }
+    }
+
+    obj = intf_object(intf);
+    if(obj != NULL) {
+        obj->priv = NULL;
     }
 
     amxc_set_delete(&intf->flagset);

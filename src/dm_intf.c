@@ -381,6 +381,7 @@ void _interface_removed(UNUSED const char* const sig_name,
     name = GET_CHAR(data, "name");
     intf = intf_find(name);
     if(intf != NULL) {
+        intf_object_set(intf, NULL);
         intf_destroy(intf);
     }
 
