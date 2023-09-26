@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.11.0 - 2023-09-26(11:41:57 +0000)
+
+### New
+
+- [AP Config][IPv4 connectivity] Repeater should switch from static to dhcp ip address
+
 ## Release v2.10.4 - 2023-09-22(16:19:40 +0000)
 
 ### Fixes
