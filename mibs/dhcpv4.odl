@@ -16,6 +16,12 @@
         string DHCPStatus;
 
         /**
+         * maps TR181 "Status"
+         * @version 1.0
+         */
+        string DHCPv4Status;
+
+        /**
          * maps TR181 "IPAddress"
          * @version 1.0
          */
