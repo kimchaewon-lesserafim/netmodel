@@ -239,3 +239,18 @@ exit:
     amxp_expr_clean(&ctx.condition);
     return status;
 }
+
+
+/**
+ * @brief This function is currently only intended to be called by the statmon client.
+ * It allows statmon to send events as if they are coming from NetModel.
+ */
+amxd_status_t _sendEvent(amxd_object_t* object,
+                         UNUSED amxd_function_t* func,
+                         amxc_var_t* args,
+                         UNUSED amxc_var_t* ret) {
+
+    amxd_object_emit_signal(object, "nm:statmon", args);
+
+    return amxd_status_ok;
+}
