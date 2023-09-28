@@ -1,3 +1,9 @@
+netmodel (2.12.0) unstable; urgency=medium
+
+  * Create a statmon client for netmodel
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 28 Sep 2023 07:06:16 +0000
+
 netmodel (2.11.0) unstable; urgency=medium
 
   * [AP Config][IPv4 connectivity] Repeater should switch from static to dhcp ip address

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.12.0 - 2023-09-28(07:06:16 +0000)
+
+### New
+
+- Create a statmon client for netmodel
+
 ## Release v2.11.0 - 2023-09-26(11:41:57 +0000)
 
 ### New
