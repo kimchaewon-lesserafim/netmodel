@@ -32,6 +32,12 @@
             uint32 RouterLifetime;
 
             /**
+             * maps "SourceRouter"
+             * @version 1.0
+             */
+            string SourceRouter;
+
+            /**
              * maps "Option"
              * @version 1.0
              */

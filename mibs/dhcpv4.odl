@@ -10,6 +10,11 @@
      */
     mib dhcpv4 {
         /**
+         * maps "ResetOnPhysDownTimeout"
+         */
+        int32 ResetOnPhysDownTimeout;
+
+        /**
          * maps TR181 "DHCPStatus"
          * @version 1.0
          */
