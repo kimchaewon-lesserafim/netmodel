@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.13.0 - 2023-10-03(06:57:28 +0000)
+
+### New
+
+- [amx][conmon] ConMon must support arp(ipv4) and icmpv6(ipv6)
+
 ## Release v2.12.0 - 2023-09-28(07:06:16 +0000)
 
 ### New

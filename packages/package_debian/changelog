@@ -1,3 +1,9 @@
+netmodel (2.13.0) unstable; urgency=medium
+
+  * [amx][conmon] ConMon must support arp(ipv4) and icmpv6(ipv6)
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 03 Oct 2023 06:57:28 +0000
+
 netmodel (2.12.0) unstable; urgency=medium
 
   * Create a statmon client for netmodel
