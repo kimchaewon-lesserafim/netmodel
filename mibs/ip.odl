@@ -22,6 +22,11 @@
         /**
          * @version 1.0
          */
+        uint32 MTU;
+
+        /**
+         * @version 1.0
+         */
         object IPv4Address[] {
             /**
              * Enables or disables this IPv4 address.
