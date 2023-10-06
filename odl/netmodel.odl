@@ -36,6 +36,7 @@
 }
 
 #include "mod_sahtrace.odl";
+#include "netmodel_caps.odl";
 
 import "mod-dmext.so";
 import "${name}.so" as "${name}";

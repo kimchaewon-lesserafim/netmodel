@@ -21,9 +21,11 @@ endef
 # targets
 all:
 	$(MAKE) -C src all
+	$(MAKE) -C odl all
 
 clean:
 	$(MAKE) -C src clean
+	$(MAKE) -C odl clean
 	$(MAKE) -C test clean
 
 install: all
@@ -31,6 +33,7 @@ install: all
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/*.so $(DEST)/usr/lib/amx/$(COMPONENT)/
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_caps.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_functions.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_functions.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/query_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)/query_definition.odl
@@ -47,6 +50,7 @@ package: all
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/*.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_caps.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_functions.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_functions.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/query_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)/query_definition.odl
@@ -69,6 +73,7 @@ doc:
 	VERSION=$(VERSION) doxygen doc/netmodel.doxy
 
 	$(eval ODLFILES += odl/$(COMPONENT)_definition.odl)
+	$(eval ODLFILES += odl/$(COMPONENT)_caps.odl)
 	$(eval ODLFILES += odl/$(COMPONENT)/interface_definition.odl)
 	$(eval ODLFILES += odl/$(COMPONENT)/interface_functions.odl)
 	$(eval ODLFILES += odl/$(COMPONENT)/query_definition.odl)
