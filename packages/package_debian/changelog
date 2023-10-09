@@ -1,3 +1,9 @@
+netmodel (2.14.0) unstable; urgency=medium
+
+  * [amxrt][no-root-user][capability drop]Netmodel/Netmodel-clients must be adapted to run as non-root and lmited capabilities
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 09 Oct 2023 09:00:05 +0000
+
 netmodel (2.13.0) unstable; urgency=medium
 
   * [amx][conmon] ConMon must support arp(ipv4) and icmpv6(ipv6)

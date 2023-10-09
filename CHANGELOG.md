@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.14.0 - 2023-10-09(09:00:05 +0000)
+
+### New
+
+- [amxrt][no-root-user][capability drop]Netmodel/Netmodel-clients must be adapted to run as non-root and lmited capabilities
+
 ## Release v2.13.0 - 2023-10-03(06:57:28 +0000)
 
 ### New
