@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.15.0 - 2023-10-09(10:50:49 +0000)
+
+### New
+
+- make it possible to query MTU
+
 ## Release v2.14.0 - 2023-10-09(09:00:05 +0000)
 
 ### New
