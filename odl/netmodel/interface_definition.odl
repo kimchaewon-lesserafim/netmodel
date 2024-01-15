@@ -6,6 +6,7 @@
          * @version 1.0
          */
         %persistent object Intf[] {
+            on action add-inst call interface_instance_added;
             /**
              * The administrative state of the interface
              * i.e., boolean indicating enabled or disabled

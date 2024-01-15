@@ -64,6 +64,7 @@
 #include <stdio.h>
 
 #include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 
 #include "intf.h"
 #include "traverse.h"
@@ -324,11 +325,10 @@ static intf_t* intf_init_priv_data(const char* name, const char* flags, amxd_obj
     obj->priv = intf;
 
     if(flags != NULL) {
-        intf_update_flag(obj, flags, true);
+        amxc_set_parse(intf_flagset(intf), flags);
     }
 
     update_mibs(obj);
-    update_queries(NULL, REASON_INTF);
 
 exit:
     return intf;
@@ -351,17 +351,28 @@ exit:
 }
 
 void _interface_added(UNUSED const char* const sig_name,
-                      const amxc_var_t* const data,
+                      UNUSED const amxc_var_t* const data,
                       UNUSED void* const priv) {
+    update_queries(NULL, REASON_INTF);
+}
+
+amxd_status_t _interface_instance_added(amxd_object_t* object,
+                                        amxd_param_t* param,
+                                        amxd_action_t reason,
+                                        const amxc_var_t* const args,
+                                        amxc_var_t* const retval,
+                                        void* priv) {
     intf_t* intf = NULL;
-    amxd_object_t* obj = NULL;
     amxd_object_t* inst = NULL;
+    amxd_status_t status = amxd_status_unknown_error;
 
-    obj = amxd_dm_signal_get_object(nm_get_dm(), data);
-    when_null(obj, exit);
+    when_false_trace(reason == action_object_add_inst, exit, ERROR, "Not an instance added action");
 
-    inst = amxd_object_findf(obj, "%s", GET_CHAR(data, "name"));
-    when_null(inst, exit);
+    status = amxd_action_object_add_inst(object, param, reason, args, retval, priv);
+    when_failed_trace(status, exit, ERROR, "Failed to create interface instance");
+
+    inst = amxd_object_findf(object, "%s", GET_CHAR(args, "name"));
+    when_null_trace(inst, exit, ERROR, "Could not find instance");
 
     intf = intf_get_priv(inst);
     if(intf == NULL) {
@@ -369,7 +380,7 @@ void _interface_added(UNUSED const char* const sig_name,
     }
 
 exit:
-    return;
+    return status;
 }
 
 void _interface_removed(UNUSED const char* const sig_name,
