@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.15.2 - 2024-01-15(15:03:59 +0000)
+
+### Fixes
+
+- Initialize NetModel private data using an action handler instead of event handler
+
 ## Release v2.15.1 - 2023-10-13(14:02:25 +0000)
 
 ### Changes
