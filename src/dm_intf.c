@@ -351,9 +351,31 @@ exit:
 }
 
 void _interface_added(UNUSED const char* const sig_name,
-                      UNUSED const amxc_var_t* const data,
+                      const amxc_var_t* const data,
                       UNUSED void* const priv) {
+    intf_t* intf = intf_find(GET_CHAR(data, "name"));
+    amxd_object_t* obj = amxd_dm_signal_get_object(nm_get_dm(), data);
+    amxd_object_t* inst = amxd_object_get_instance(obj, NULL, GET_UINT32(data, "index"));
+    amxc_set_t set;
+
+    amxc_set_init(&set, false);
+
+    when_null_trace(inst, exit, ERROR, "Could not find Interface instance");
+    when_null_trace(intf, exit, ERROR, "Could not find interface with name %s", GET_CHAR(data, "name"));
+
+    // If an Interface is created because it is defined in an odl file,
+    // the flagset will be empty. This is due to the fact that the Flags parameter
+    // is not accessible in the instance-added action handler.
+    // Add the contents of the Flags parameter to the flagset here to fix that.
+    amxc_set_parse(&set, GETP_CHAR(data, "parameters.Flags"));
+    amxc_set_union(intf_flagset(intf), &set);
+
+    update_mibs(inst);
     update_queries(NULL, REASON_INTF);
+
+exit:
+    amxc_set_clean(&set);
+    return;
 }
 
 amxd_status_t _interface_instance_added(amxd_object_t* object,

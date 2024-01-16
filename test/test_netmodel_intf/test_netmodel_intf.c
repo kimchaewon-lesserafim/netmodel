@@ -88,7 +88,6 @@ static const int nr_of_intfs = 2;
 
 int test_intf_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
-    int retval = 0;
     amxd_trans_t trans;
     int i = 0;
     char name[64];
@@ -99,9 +98,7 @@ int test_intf_setup(UNUSED void** state) {
     root_obj = amxd_dm_get_root(&dm);
     assert_non_null(root_obj);
 
-    retval = amxo_parser_parse_file(&parser, odl_defs, root_obj);
-    printf("PARSER MESSAGE = %s\n", amxc_string_get(&parser.msg, 0));
-    assert_int_equal(retval, 0);
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
 
     handle_events();
 
@@ -357,3 +354,35 @@ void test_linked_events(UNUSED void** state) {
     assert_int_equal(unlink_count, 1);
 }
 
+void test_new_intf_from_odl(UNUSED void** state) {
+    amxc_var_t params;
+    amxd_object_t* obj = NULL;
+    amxd_object_t* root_obj = amxd_dm_get_root(&dm);
+    intf_t* intf = NULL;
+
+    assert_non_null(root_obj);
+    amxc_var_init(&params);
+
+    // Load intf from odl
+    assert_int_equal(amxo_parser_parse_file(&parser, "../../odl/netmodel_defaults/00_netmodel_defaults.odl", root_obj), 0);
+
+    // Verify the interface creation
+    obj = amxd_dm_findf(&dm, "%s", "NetModel.Intf.ethLink-link_lo.");
+    assert_non_null(obj);
+    intf = intf_find("ethLink-link_lo");
+    assert_non_null(intf);
+
+    // Verify Flags in the datamodel
+    assert_int_equal(amxd_object_get_params(obj, &params, amxd_dm_access_private), 0);
+    assert_int_equal(strcmp(GET_CHAR(&params, "Flags"), "netdev"), 0);
+
+    // Verify that flag set is empty
+    assert_int_equal(amxc_set_get_count(intf_flagset(intf), NULL), 0);
+
+    handle_events();
+
+    // Flag set must not be empty
+    assert_true(amxc_set_has_flag(intf_flagset(intf), "netdev"));
+
+    amxc_var_clean(&params);
+}

@@ -14,6 +14,8 @@
         dm-save = false,
         dm-save-on-changed = false,
         dm-save-delay = 1000,
+        dm-load = true,
+        load-dm-events = true,
         dm-defaults = "${name}_defaults/",
         directory = "${storage-path}/odl"
     };
