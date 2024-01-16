@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.15.3 - 2024-01-16(16:29:45 +0000)
+
+### Fixes
+
+- Load Flags for default interfaces in event handler instead of action handler
+
 ## Release v2.15.2 - 2024-01-15(15:03:59 +0000)
 
 ### Fixes
