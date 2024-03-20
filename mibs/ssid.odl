@@ -10,6 +10,16 @@
      */
     mib ssid {
         /**
+         * maps TR181 "BSSID"
+         * @version 1.0
+         */
+        string BSSID;
+        /**
+         * maps TR181 "MACAddress"
+         * @version 1.0
+         */
+        string MACAddress;
+        /**
          * maps TR181 "SSID"
          * @version 1.0
          */
