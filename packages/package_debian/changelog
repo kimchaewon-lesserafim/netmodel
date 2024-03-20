@@ -1,3 +1,9 @@
+netmodel (2.15.4) unstable; urgency=medium
+
+  * - add MACAddress and BSSID for ssid mib.
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 20 Mar 2024 09:21:31 +0000
+
 netmodel (2.15.3) unstable; urgency=medium
 
   * Load Flags for default interfaces in event handler instead of action handler
