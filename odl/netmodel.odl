@@ -37,6 +37,10 @@
     ubus = {
         register-on-start-event = true
     };
+
+    pcb = {
+        register-on-start-event = true
+    };
 }
 
 #include "netmodel_caps.odl";
