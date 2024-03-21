@@ -1,0 +1,6 @@
+/*expr: wds */
+%define
+{
+    mib wds {
+    }
+}
