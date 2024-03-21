@@ -1,3 +1,9 @@
+netmodel (2.15.5) unstable; urgency=medium
+
+  * Creating and Adding the wds mib.
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 21 Mar 2024 09:02:13 +0000
+
 netmodel (2.15.4) unstable; urgency=medium
 
   * - add MACAddress and BSSID for ssid mib.
