@@ -1,3 +1,9 @@
+netmodel (2.15.6) unstable; urgency=medium
+
+  * After reboot all hosts are disconnected (AKA amb timeouts)
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 21 Mar 2024 09:10:07 +0000
+
 netmodel (2.15.5) unstable; urgency=medium
 
   * Creating and Adding the wds mib.
