@@ -162,9 +162,8 @@
 
         /**
          * Resolve a TR-181 path to a list of matching Intfs
-         * An Intf is considered matching if the InterfacePath field contains
-         * either the given path, or, if the path is a search path, one of the results
-         * of the search path.
+         * An Intf is considered matching if the InterfacePath field matches the given path.
+         * A terminating "." will be added to the input before comparison if it is not already present.
          * @param path The TR-181 path to resolve
          * @return A list of Intfs, this list can be empty
          * @version 1.0

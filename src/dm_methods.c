@@ -111,7 +111,7 @@ static void get_intfs_by_interface_path(const char* intf_path, amxc_var_t* list)
     amxc_llist_init(&nm_list);
     amxd_dm_resolve_pathf(nm_get_dm(),
                           &nm_list,
-                          "NetModel.Intf.['Device.%s' in InterfacePath]",
+                          "NetModel.Intf.['Device.%s' == InterfacePath]",
                           intf_path);
 
     amxc_llist_iterate(it, &nm_list) {
@@ -263,7 +263,10 @@ amxd_status_t _resolvePath(UNUSED amxd_object_t* object,
     amxc_var_init(&list);
     amxc_var_set_type(&list, AMXC_VAR_ID_LIST);
 
-    status = amxd_path_init(&path, GET_CHAR(args, "path"));
+    status = amxd_path_init(&path, NULL);
+    when_failed(status, exit);
+
+    status = amxd_path_setf(&path, true, "%s", GET_CHAR(args, "path"));
     when_failed(status, exit);
 
     resolve_path(skip_prefix(&path), &list);
