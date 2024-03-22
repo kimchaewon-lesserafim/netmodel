@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.15.7 - 2024-03-22(15:46:54 +0000)
+
+### Fixes
+
+- [NetModel] Use strict stringcompare instead of substring matching to resolve paths
+
 ## Release v2.15.6 - 2024-03-21(09:10:07 +0000)
 
 ### Fixes
