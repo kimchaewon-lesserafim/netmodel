@@ -1,3 +1,9 @@
+netmodel (2.15.8) unstable; urgency=medium
+
+  * Make amxb timeouts configurable
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 10 Apr 2024 10:00:33 +0000
+
 netmodel (2.15.7) unstable; urgency=medium
 
   * [NetModel] Use strict stringcompare instead of substring matching to resolve paths
