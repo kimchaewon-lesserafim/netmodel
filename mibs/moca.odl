@@ -1,0 +1,30 @@
+/*expr: moca */
+%define
+{
+    /**
+     * MIB is loaded on all network devices that have (or had) an MoCA layer
+     *
+     * All devices matching expression: "moca" are extended with this MIB
+     *
+     * @version 1.0
+     */
+    mib moca {
+        /**
+         * maps TR181 "MACAddress"
+         * @version 1.0
+         */
+        string MACAddress;
+
+        /**
+         * maps TR181 "MaxBitRate"
+         * @version 1.0
+         */
+        int32 MaxBitRateEnabled;
+
+        /**
+         * maps TR181 "Upstream"
+         * @version 1.0
+         */
+        bool Upstream;
+    }
+}
