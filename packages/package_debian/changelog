@@ -1,3 +1,9 @@
+netmodel (2.16.0) unstable; urgency=medium
+
+  * add moca mib odl file
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 11 Apr 2024 15:33:19 +0000
+
 netmodel (2.15.8) unstable; urgency=medium
 
   * Make amxb timeouts configurable
