@@ -1,0 +1,48 @@
+/*expr: cellular */
+%define
+{
+    /**
+     * MIB is loaded on all network devices that have (or had) an Cellular layer
+     *
+     * All devices matching expression: "cellular" are extended with this MIB
+     *
+     * @version 1.0
+     */
+    mib cellular {
+        /**
+         * maps TR181 "UpstreamMaxBitRate"
+         * @version 1.0
+         */
+        uint32 UpstreamMaxBitRateEnabled;
+
+        /**
+         * maps TR181 "DownstreamMaxBitRate"
+         * @version 1.0
+         */
+        uint32 DownstreamMaxBitRateEnabled;
+
+        /**
+        * maps TR181 "IPAddress"
+        * @version 1.0
+        */
+        string IPAddress;
+
+        /**
+        * maps TR181 "SubnetMask"
+        * @version 1.0
+        */
+        string SubnetMask;
+
+        /**
+        * maps TR181 "DNSServers"
+        * @version 1.0
+        */
+        string DNSServers;
+
+        /**
+         * maps TR181 "Upstream"
+         * @version 1.0
+         */
+        bool Upstream;
+    }
+}
