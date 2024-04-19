@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.17.0 - 2024-04-19(10:41:32 +0000)
+
+### New
+
+- - [Cellular] Add support of cellular interfaces
+
 ## Release v2.16.0 - 2024-04-11(15:33:19 +0000)
 
 ### New
