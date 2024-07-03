@@ -279,13 +279,13 @@ static void update_builtin_flags(amxd_object_t* const object, amxc_set_t* const 
     intf_t* intf = intf_get_priv(object);
     amxc_set_t* flags = NULL;
 
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+
     when_null(intf, exit);
     flags = intf_flagset(intf);
 
-    amxd_trans_init(&trans);
-    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_select_object(&trans, object);
-
     update_builtin_flag(&trans, object, "Status", "up", flags, changed);
     update_builtin_flag(&trans, object, "Enable", "enabled", flags, changed);
 
