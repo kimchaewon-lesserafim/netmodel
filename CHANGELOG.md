@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.17.1 - 2024-07-05(13:08:05 +0000)
+
+### Other
+
+- PRPL/COVERITY:netmodel issue
+
 ## Release v2.17.0 - 2024-04-19(10:41:32 +0000)
 
 ### New
