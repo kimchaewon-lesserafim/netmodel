@@ -42,6 +42,10 @@
     pcb = {
         register-on-start-event = true
     };
+
+    listen = [
+        "pcb:/var/run/nemo"
+    ];
 }
 
 #include "netmodel_caps.odl";
