@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.17.2 - 2024-07-23(07:35:05 +0000)
+
+### Fixes
+
+- Better shutdown script
+
 ## Release v2.17.1 - 2024-07-05(13:08:05 +0000)
 
 ### Other
