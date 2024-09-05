@@ -1,3 +1,9 @@
+netmodel (2.17.3) unstable; urgency=medium
+
+  * [NetModel] Connect via direct socket if possible
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 05 Sep 2024 07:42:33 +0000
+
 netmodel (2.17.2) unstable; urgency=medium
 
   * Better shutdown script
