@@ -259,45 +259,6 @@ exit:
     return;
 }
 
-static void update_builtin_flag(amxd_trans_t* trans,
-                                amxd_object_t* obj,
-                                const char* const dm_param,
-                                const char* const flag,
-                                const amxc_set_t* const flagset,
-                                const amxc_set_t* const changed) {
-    bool dm_var = amxd_object_get_value(bool, obj, dm_param, NULL);
-    bool flag_var = amxc_set_has_flag(flagset, flag);
-
-    if(amxc_set_has_flag(changed, flag) &&
-       ( dm_var != flag_var)) {
-        amxd_trans_set_value(bool, trans, dm_param, flag_var);
-    }
-}
-
-static void update_builtin_flags(amxd_object_t* const object, amxc_set_t* const changed) {
-    amxd_trans_t trans;
-    intf_t* intf = intf_get_priv(object);
-    amxc_set_t* flags = NULL;
-
-    amxd_trans_init(&trans);
-    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
-
-    when_null(intf, exit);
-    flags = intf_flagset(intf);
-
-    amxd_trans_select_object(&trans, object);
-    update_builtin_flag(&trans, object, "Status", "up", flags, changed);
-    update_builtin_flag(&trans, object, "Enable", "enabled", flags, changed);
-
-    if(amxd_trans_apply(&trans, nm_get_dm()) != amxd_status_ok) {
-        SAH_TRACEZ_ERROR(ME, "Failed to update Status/Enable parameter");
-    }
-
-exit:
-    amxd_trans_clean(&trans);
-    return;
-}
-
 void init_intf(void) {
     intf_add_linklistener(NULL, NULL, intf_link_handler, NULL, true);
 }
@@ -463,10 +424,6 @@ void _intf_flags_changed(UNUSED const char* const sig_name,
     amxc_set_symmetric_difference(&from, &to);
 
     update_queries(&from, REASON_FLAG);
-
-    if(amxc_set_has_flag(&from, "enabled") || amxc_set_has_flag(&from, "up")) {
-        update_builtin_flags(object, &from);
-    }
 
     amxc_set_clean(&to);
     amxc_set_clean(&from);
