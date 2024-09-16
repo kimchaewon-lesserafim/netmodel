@@ -40,7 +40,11 @@
     };
 
     pcb = {
-        register-on-start-event = true
+        register-on-start-event = true,
+        owner = {
+            uid = "$(own_uid)",
+            gid = "$(tr181_app_gid)"
+        }
     };
 
     listen = [

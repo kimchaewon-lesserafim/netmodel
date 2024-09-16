@@ -5,6 +5,10 @@
 name="netmodel"
 datamodel_root="NetModel"
 
+# These variables are used in the NetModel odl file
+export own_uid=$(id -u)
+export tr181_app_gid=$(id -g tr181_app)
+
 case $1 in
     boot)
         process_boot ${name} -D
