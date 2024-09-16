@@ -68,5 +68,7 @@ int test_flag_teardown(void** state);
 
 void test_single_flag(void** state);
 void test_multiple_flags(void** state);
+void test_up_flag(void** state);
+void test_enabled_flag(void** state);
 
 #endif // __TEST_NETMODEL_FLAG_H__

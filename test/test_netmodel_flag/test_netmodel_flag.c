@@ -238,3 +238,67 @@ void test_multiple_flags(UNUSED void** state) {
     assert_int_equal(invoke_flag_func(intf_obj, "hasFlag", "blue || green", "", "this", &ret), 0);
     assert_false(amxc_var_constcast(bool, &ret));
 }
+
+void test_up_flag(UNUSED void** state) {
+    amxd_object_t* intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_0");
+    amxc_var_t ret;
+    amxd_trans_t trans;
+
+    assert_non_null(intf_obj);
+    amxc_var_init(&ret);
+
+    assert_int_equal(invoke_flag_func(intf_obj, "hasFlag", "up", "", "this", &ret), 0);
+    assert_false(GET_BOOL(&ret, NULL));
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_object(&trans, intf_obj);
+    amxd_trans_set_value(bool, &trans, "Status", true);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    assert_int_equal(invoke_flag_func(intf_obj, "hasFlag", "up", "", "this", &ret), 0);
+    assert_true(GET_BOOL(&ret, NULL));
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_object(&trans, intf_obj);
+    amxd_trans_set_value(bool, &trans, "Status", false);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    assert_int_equal(invoke_flag_func(intf_obj, "hasFlag", "up", "", "this", &ret), 0);
+    assert_false(GET_BOOL(&ret, NULL));
+}
+
+void test_enabled_flag(UNUSED void** state) {
+    amxd_object_t* intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.intf_0");
+    amxc_var_t ret;
+    amxd_trans_t trans;
+
+    assert_non_null(intf_obj);
+    amxc_var_init(&ret);
+
+    assert_int_equal(invoke_flag_func(intf_obj, "hasFlag", "enabled", "", "this", &ret), 0);
+    assert_false(GET_BOOL(&ret, NULL));
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_object(&trans, intf_obj);
+    amxd_trans_set_value(bool, &trans, "Enable", true);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    assert_int_equal(invoke_flag_func(intf_obj, "hasFlag", "enabled", "", "this", &ret), 0);
+    assert_true(GET_BOOL(&ret, NULL));
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_object(&trans, intf_obj);
+    amxd_trans_set_value(bool, &trans, "Enable", false);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    assert_int_equal(invoke_flag_func(intf_obj, "hasFlag", "enabled", "", "this", &ret), 0);
+    assert_false(GET_BOOL(&ret, NULL));
+}

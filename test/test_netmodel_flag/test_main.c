@@ -71,6 +71,8 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test_setup_teardown(test_single_flag, test_flag_setup, test_flag_teardown),
         cmocka_unit_test_setup_teardown(test_multiple_flags, test_flag_setup, test_flag_teardown),
+        cmocka_unit_test_setup_teardown(test_up_flag, test_flag_setup, test_flag_teardown),
+        cmocka_unit_test_setup_teardown(test_enabled_flag, test_flag_setup, test_flag_teardown),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }
