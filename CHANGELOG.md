@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.17.4 - 2024-09-18(10:00:25 +0000)
+
+### Other
+
+- [NetModel] Set correct permissions on direct socket
+
 ## Release v2.17.3 - 2024-09-05(07:42:32 +0000)
 
 ### Other
