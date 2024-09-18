@@ -1,3 +1,9 @@
+netmodel (2.17.5) unstable; urgency=medium
+
+  * [NetModel] Only sync Status and Enable parameters in one direction
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 18 Sep 2024 10:16:41 +0000
+
 netmodel (2.17.4) unstable; urgency=medium
 
   * [NetModel] Set correct permissions on direct socket

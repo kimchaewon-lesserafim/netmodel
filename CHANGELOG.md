@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.17.5 - 2024-09-18(10:16:41 +0000)
+
+### Other
+
+- [NetModel] Only sync Status and Enable parameters in one direction
+
 ## Release v2.17.4 - 2024-09-18(10:00:25 +0000)
 
 ### Other
