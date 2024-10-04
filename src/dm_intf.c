@@ -443,11 +443,24 @@ void _intf_status_ext_changed(UNUSED const char* const sig_name,
                               UNUSED void* const priv) {
     amxd_object_t* obj = amxd_dm_signal_get_object(nm_get_dm(), data);
     const char* status_ext = GETP_CHAR(data, "parameters.Status_ext.to");
+    bool up = false;
+    amxd_trans_t trans;
+
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+
     when_str_empty(status_ext, exit);
 
-    intf_update_flag(obj, "up", strcmp(status_ext, "Up") == 0);
+    up = strcmp(status_ext, "Up") == 0;
+    intf_update_flag(obj, "up", up);
+
+    amxd_trans_select_object(&trans, obj);
+    amxd_trans_set_value(bool, &trans, "Status", up);
+    when_failed_trace(amxd_trans_apply(&trans, nm_get_dm()), exit, ERROR,
+                      "Failed to set Status parameter");
 
 exit:
+    amxd_trans_clean(&trans);
     return;
 }
 
