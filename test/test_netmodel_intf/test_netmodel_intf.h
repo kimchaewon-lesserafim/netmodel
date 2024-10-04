@@ -75,5 +75,6 @@ void test_unlinked_after_ulintf_removed(void** state);
 void test_unlinked_after_llintf_removed(void** state);
 void test_linked_events(void** state);
 void test_new_intf_from_odl(void** state);
+void test_status_param_sync(void** state);
 
 #endif // __TEST_NETMODEL_INTF_H__

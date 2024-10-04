@@ -386,3 +386,45 @@ void test_new_intf_from_odl(UNUSED void** state) {
 
     amxc_var_clean(&params);
 }
+
+void test_status_param_sync(UNUSED void** state) {
+    amxc_var_t params;
+    amxd_object_t* obj = amxd_dm_findf(&dm, "%s", "NetModel.Intf.intf_0.");
+    amxd_trans_t trans;
+
+    amxc_var_init(&params);
+    amxd_trans_init(&trans);
+
+    assert_non_null(obj);
+
+    // Get parameters
+    assert_int_equal(amxd_object_get_params(obj, &params, amxd_dm_access_private), 0);
+    assert_int_equal(strcmp(GET_CHAR(&params, "Status_ext"), "Unknown"), 0);
+    assert_false(GET_BOOL(&params, "Status"));
+
+    // Set Status_ext to "Up"
+    amxd_trans_select_object(&trans, obj);
+    amxd_trans_set_value(cstring_t, &trans, "Status_ext", "Up");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    // Status should be true now
+    assert_int_equal(amxd_object_get_params(obj, &params, amxd_dm_access_private), 0);
+    assert_int_equal(strcmp(GET_CHAR(&params, "Status_ext"), "Up"), 0);
+    assert_true(GET_BOOL(&params, "Status"));
+
+    // Set Status_ext to "Down"
+    amxd_trans_select_object(&trans, obj);
+    amxd_trans_set_value(cstring_t, &trans, "Status_ext", "Down");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    handle_events();
+
+    // Status should be false again
+    assert_int_equal(amxd_object_get_params(obj, &params, amxd_dm_access_private), 0);
+    assert_int_equal(strcmp(GET_CHAR(&params, "Status_ext"), "Down"), 0);
+    assert_false(GET_BOOL(&params, "Status"));
+
+    amxd_trans_clean(&trans);
+    amxc_var_clean(&params);
+}
