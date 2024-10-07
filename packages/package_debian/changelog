@@ -1,3 +1,9 @@
+netmodel (2.17.6) unstable; urgency=medium
+
+  * [NetModel] Sync Status_ext parameter to Status
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 07 Oct 2024 08:51:07 +0000
+
 netmodel (2.17.5) unstable; urgency=medium
 
   * [NetModel] Only sync Status and Enable parameters in one direction
