@@ -71,17 +71,6 @@ extern "C"
 #include "intf.h"
 #include "dm_netmodel.h"
 
-enum query_update_reason {
-    REASON_FLAG,
-    REASON_LINK,
-    REASON_INTF,
-    REASON_PARAM,
-    REASON_MIB,
-    REASON_ADDR,
-    REASON_PATH,
-    REASON_DHCP,
-    REASON_PREFIX
-};
 
 // init/cleanup functions
 void init_intf(void);
@@ -89,6 +78,7 @@ void cleanup_intf(void);
 void init_queries(void);
 void cleanup_queries(void);
 
+const char* query_update_reason_to_str(enum query_update_reason reason);
 void update_queries(const amxc_set_t* flags, enum query_update_reason reason);
 void update_mibs(amxd_object_t* object);
 

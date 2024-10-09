@@ -304,12 +304,29 @@ amxd_status_t _getStats(UNUSED amxd_object_t* object,
                         UNUSED amxc_var_t* args,
                         amxc_var_t* ret) {
     netmodel_stats_t* stats = nm_get_stats();
+    amxc_var_t* queries = NULL;
+    amxc_var_t* var = NULL;
+    uint32_t i = 0;
+    uint32_t total = 0;
+    uint32_t total_time = 0;
 
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, ret, "queries opened", stats->queries_opened);
     amxc_var_add_key(uint32_t, ret, "queries closed", stats->queries_closed);
-    amxc_var_add_key(uint32_t, ret, "queries retriggered", stats->queries_retriggered);
     amxc_var_add_key(uint32_t, ret, "events received", stats->events_received);
+    queries = amxc_var_add_key(amxc_htable_t, ret, "queries retriggered", NULL);
+    for(i = 0; i < REASON_MAX; i++) {
+        var = amxc_var_add_key(amxc_htable_t, queries, query_update_reason_to_str(i), NULL);
+
+        amxc_var_add_key(uint32_t, var, "# of retriggers", stats->queries_retriggered[i]);
+        amxc_var_add_key(uint32_t, var, "Time spent in ms", stats->query_time_spent[i]);
+
+        total += stats->queries_retriggered[i];
+        total_time += stats->query_time_spent[i];
+    }
+    var = amxc_var_add_key(amxc_htable_t, queries, "TOTAL", NULL);
+    amxc_var_add_key(uint32_t, var, "# of retriggers", total);
+    amxc_var_add_key(uint32_t, var, "Time spent in ms", total_time);
 
     return amxd_status_ok;
 }

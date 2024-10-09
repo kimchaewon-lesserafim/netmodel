@@ -539,3 +539,41 @@ void _prefix_changed(UNUSED const char* const sig_name,
 void update_mibs(amxd_object_t* object) {
     amxo_parser_apply_mibs(nm_get_parser(), object, nm_intf_matches);
 }
+
+const char* query_update_reason_to_str(enum query_update_reason reason) {
+    const char* ret = "Invalid";
+
+    switch(reason) {
+    case REASON_FLAG:
+        ret = "REASON_FLAG";
+        break;
+    case REASON_LINK:
+        ret = "REASON_LINK";
+        break;
+    case REASON_INTF:
+        ret = "REASON_INTF";
+        break;
+    case REASON_PARAM:
+        ret = "REASON_PARAM";
+        break;
+    case REASON_MIB:
+        ret = "REASON_MIB";
+        break;
+    case REASON_ADDR:
+        ret = "REASON_ADDR";
+        break;
+    case REASON_PATH:
+        ret = "REASON_PATH";
+        break;
+    case REASON_DHCP:
+        ret = "REASON_DHCP";
+        break;
+    case REASON_PREFIX:
+        ret = "REASON_PREFIX";
+        break;
+    default:
+        break;
+    }
+
+    return ret;
+}

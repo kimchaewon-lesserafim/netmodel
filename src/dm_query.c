@@ -63,6 +63,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 
 #include "dm_intf.h"
 #include "dm_query.h"
@@ -214,6 +215,21 @@ exit:
     return ret;
 }
 
+static uint32_t amxc_ts_diff_in_ms(const amxc_ts_t* t1, const amxc_ts_t* t2) {
+    uint32_t diff = 0;
+
+    when_false_trace(amxc_ts_compare(t1, t2) == -1, exit, WARNING, "T2 is equal/older than T1");
+
+    diff = (t2->sec - t1->sec) * 1000;
+    diff += (t2->nsec - t1->nsec) / 1000000;
+    if(t2->nsec - t1->nsec < 0) {
+        diff += 1000;
+    }
+
+exit:
+    return diff;
+}
+
 void init_queries(void) {
     query_add_listener(&query_listener, NULL);
     query_class_register("hasFlag");
@@ -244,6 +260,13 @@ void cleanup_queries(void) {
 }
 
 void update_queries(const amxc_set_t* set, enum query_update_reason reason) {
+    netmodel_stats_t* stats = nm_get_stats();
+    amxc_ts_t time_start;
+    amxc_ts_t time_stop;
+
+    SAH_TRACEZ_INFO(ME, "Retriggering queries because of %s", query_update_reason_to_str(reason));
+    amxc_ts_now(&time_start);
+
     for(query_class_t* cl = query_class_first(); cl != NULL; cl = query_class_next(cl)) {
         for(query_t* q = query_first(cl); q != NULL; q = query_next(q)) {
             traverse_mode_t traverse;
@@ -256,6 +279,7 @@ void update_queries(const amxc_set_t* set, enum query_update_reason reason) {
             case REASON_LINK:
                 if(( traverse != traverse_mode_this) && ( traverse != traverse_mode_all)) {
                     query_invalidate(q);
+                    stats->queries_retriggered[REASON_LINK]++;
                 }
                 break;
             case REASON_FLAG:
@@ -266,11 +290,13 @@ void update_queries(const amxc_set_t* set, enum query_update_reason reason) {
                    (amxc_set_has_flag(set, "up") &&
                     ( strcmp(query_class_function(query_class(q))->name, "isUp") == 0))) {
                     query_invalidate(q);
+                    stats->queries_retriggered[REASON_FLAG]++;
                 }
                 break;
             case REASON_INTF:
                 if(traverse == traverse_mode_all) {
                     query_invalidate(q);
+                    stats->queries_retriggered[REASON_INTF]++;
                 }
                 break;
             case REASON_PARAM:
@@ -279,36 +305,48 @@ void update_queries(const amxc_set_t* set, enum query_update_reason reason) {
                 if((strstr(query_class_function(query_class(q))->name, "Parameter") != NULL) &&
                    amxc_set_has_flag(set, GET_CHAR(query_args(q), "name"))) {
                     query_invalidate(q);
+                    stats->queries_retriggered[REASON_PARAM]++;
                 }
                 break;
             case REASON_MIB:
                 if(strstr(query_class_function(query_class(q))->name, "Parameter") != NULL) {
                     query_invalidate(q);
+                    stats->queries_retriggered[REASON_MIB]++;
                 }
                 break;
             case REASON_ADDR:
                 if(strstr(query_class_function(query_class(q))->name, "Addr") != NULL) {
                     query_invalidate(q);
+                    stats->queries_retriggered[REASON_ADDR]++;
                 }
                 break;
             case REASON_PATH:
                 if(strcmp(query_class_function(query_class(q))->name, "resolvePath") == 0) {
                     query_invalidate(q);
+                    stats->queries_retriggered[REASON_PATH]++;
                 }
                 break;
             case REASON_DHCP:
                 if(strcmp(query_class_function(query_class(q))->name, "getDHCPOption") == 0) {
                     query_invalidate(q);
+                    stats->queries_retriggered[REASON_DHCP]++;
                 }
                 break;
             case REASON_PREFIX:
                 if(strstr(query_class_function(query_class(q))->name, "IPv6Prefix") != NULL) {
                     query_invalidate(q);
+                    stats->queries_retriggered[REASON_PREFIX]++;
                 }
+                break;
+            default:
+                SAH_TRACEZ_ERROR(ME, "Invalid query update reason");
                 break;
             }
         }
     }
+    amxc_ts_now(&time_stop);
+    stats->query_time_spent[reason] += amxc_ts_diff_in_ms(&time_start, &time_stop);
+    SAH_TRACEZ_INFO(ME, "Retriggering queries done");
 }
 
 amxd_status_t _openQuery(amxd_object_t* object,

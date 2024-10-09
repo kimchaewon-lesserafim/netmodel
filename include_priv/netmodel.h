@@ -86,11 +86,25 @@ extern "C"
 #include <amxo/amxo_save.h>
 #include <amxo/amxo_mibs.h>
 
+enum query_update_reason {
+    REASON_FLAG,
+    REASON_LINK,
+    REASON_INTF,
+    REASON_PARAM,
+    REASON_MIB,
+    REASON_ADDR,
+    REASON_PATH,
+    REASON_DHCP,
+    REASON_PREFIX,
+    REASON_MAX
+};
+
 typedef struct {
     uint32_t queries_opened;
     uint32_t queries_closed;
-    uint32_t queries_retriggered;
     uint32_t events_received;
+    uint32_t queries_retriggered[REASON_MAX];
+    uint32_t query_time_spent[REASON_MAX];
 } netmodel_stats_t;
 
 typedef struct {

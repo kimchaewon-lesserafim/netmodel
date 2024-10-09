@@ -472,10 +472,11 @@ void query_invalidate(query_t* q) {
     amxc_var_t args;
     amxd_status_t status = amxd_status_unknown_error;
     int result = -1;
-    netmodel_stats_t* stats = nm_get_stats();
 
     amxc_var_init(&ret);
     amxc_var_init(&args);
+
+    SAH_TRACEZ_INFO(ME, "Retriggering query %u", q->id);
 
     // Invoking the function takes the arguments from the args variable, make a copy
     amxc_var_copy(&args, &q->args);
@@ -484,7 +485,6 @@ void query_invalidate(query_t* q) {
         SAH_TRACEZ_ERROR(ME, "Failed to execute query function %s, return value: %d", q->query_class->function->name, status);
         goto exit;
     }
-    stats->queries_retriggered++;
 
     when_true(amxc_var_is_null(&ret) && amxc_var_is_null(&q->result), exit);
     if((amxc_var_compare(&ret, &q->result, &result) != 0) ||
