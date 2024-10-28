@@ -335,9 +335,11 @@ void test_query_dhcp_compare(UNUSED void** state) {
     amxd_object_t* query_obj = NULL;
     amxc_var_t ret;
     uint32_t id = 0;
+    amxc_set_t set;
 
     assert_non_null(intf_obj);
     amxc_var_init(&ret);
+    amxc_set_init(&set, false);
 
     // Open query
     assert_int_equal(open_dhcp_query(intf_obj, "req", 1, "this", "me", &ret), 0);
@@ -348,7 +350,9 @@ void test_query_dhcp_compare(UNUSED void** state) {
     assert_non_null(query_obj);
 
     // open the same query, arguments will be compared
-    update_queries(NULL, REASON_DHCP);
+    amxc_set_parse(&set, "1 req");
+    update_queries((intf_t*) intf_obj->priv, &set, REASON_DHCP);
+    amxc_set_clean(&set);
     assert_int_equal(open_dhcp_query(intf_obj, "req", 1, "this", "me", &ret), 0);
     check_query_open(&ret, intf_obj);
     id = amxc_var_constcast(uint32_t, &ret);
