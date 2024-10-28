@@ -79,6 +79,12 @@ typedef enum {
     QUERY_CLOSE
 } query_op_t;
 
+typedef struct {
+    enum query_update_reason reason;
+    const amxc_set_t* set;
+    traverse_mode_t traverse_mode;
+} query_ctx_t;
+
 static void query_emit_updated(amxd_object_t* obj, query_t* q) {
     amxc_var_t sig_data;
     amxc_var_t* data = NULL;
@@ -230,6 +236,197 @@ exit:
     return diff;
 }
 
+static void update_query_single(query_t* q,
+                                const amxc_set_t* set,
+                                enum query_update_reason reason) {
+    traverse_mode_t traverse = traverse_mode_this;
+    netmodel_stats_t* stats = nm_get_stats();
+    const char* str = GET_CHAR(query_args(q), "traverse");
+    if(str == NULL) {
+        str = "this";
+    }
+    traverse_mode_parse(&traverse, str);
+
+    switch(reason) {
+    case REASON_LINK:
+        if(( traverse != traverse_mode_this) && ( traverse != traverse_mode_all)) {
+            query_invalidate(q);
+            stats->queries_retriggered[REASON_LINK]++;
+        }
+        break;
+    case REASON_FLAG:
+        // If any of the changed flags is present in the flag or condition args, retrigger
+        // If the "up" flag has changed and the query class is isUp, also retrigger
+        if((query_argument_contains_flags(set, GET_CHAR(query_args(q), "flag"))) ||
+           (query_argument_contains_flags(set, GET_CHAR(query_args(q), "condition"))) ||
+           (amxc_set_has_flag(set, "up") &&
+            ( strcmp(query_class_function(query_class(q))->name, "isUp") == 0))) {
+            query_invalidate(q);
+            stats->queries_retriggered[REASON_FLAG]++;
+        }
+        break;
+    case REASON_INTF:
+        if(traverse == traverse_mode_all) {
+            query_invalidate(q);
+            stats->queries_retriggered[REASON_INTF]++;
+        }
+        break;
+    case REASON_PARAM:
+        // If the query class is getParameters or getFirstParameter
+        // and any of the changed parameters is present in the name arg, retrigger
+        if((strstr(query_class_function(query_class(q))->name, "Parameter") != NULL) &&
+           amxc_set_has_flag(set, GET_CHAR(query_args(q), "name"))) {
+            query_invalidate(q);
+            stats->queries_retriggered[REASON_PARAM]++;
+        }
+        break;
+    case REASON_MIB:
+        if(strstr(query_class_function(query_class(q))->name, "Parameter") != NULL) {
+            query_invalidate(q);
+            stats->queries_retriggered[REASON_MIB]++;
+        }
+        break;
+    case REASON_ADDR:
+        if(strstr(query_class_function(query_class(q))->name, "Addr") != NULL) {
+            query_invalidate(q);
+            stats->queries_retriggered[REASON_ADDR]++;
+        }
+        break;
+    case REASON_PATH:
+        if(strcmp(query_class_function(query_class(q))->name, "resolvePath") == 0) {
+            query_invalidate(q);
+            stats->queries_retriggered[REASON_PATH]++;
+        }
+        break;
+    case REASON_DHCP:
+        if((strcmp(query_class_function(query_class(q))->name, "getDHCPOption") == 0) &&
+           (amxc_set_has_flag(set, GET_CHAR(query_args(q), "type")))) {
+            char* tag_str = amxc_var_dyncast(cstring_t, GET_ARG(query_args(q), "tag"));
+            if(amxc_set_has_flag(set, tag_str)) {
+                query_invalidate(q);
+                stats->queries_retriggered[REASON_DHCP]++;
+            }
+            free(tag_str);
+        }
+        break;
+    case REASON_PREFIX:
+        if(strstr(query_class_function(query_class(q))->name, "IPv6Prefix") != NULL) {
+            query_invalidate(q);
+            stats->queries_retriggered[REASON_PREFIX]++;
+        }
+        break;
+    default:
+        SAH_TRACEZ_ERROR(ME, "Invalid query update reason");
+        break;
+    }
+}
+
+static void update_queries_traverse_all(const amxc_set_t* set, enum query_update_reason reason) {
+    for(query_class_t* cl = query_class_first(); cl != NULL; cl = query_class_next(cl)) {
+        for(query_t* q = query_first(cl); q != NULL; q = query_next(q)) {
+            const char* str = GET_CHAR(query_args(q), "traverse");
+            if((str != NULL) && (strcmp(str, "all") == 0)) {
+                update_query_single(q, set, reason);
+            }
+        }
+    }
+}
+
+static void update_queries_rp(const amxc_set_t* set) {
+    netmodel_stats_t* stats = nm_get_stats();
+    query_class_t* cl = query_class_find("resolvePath");
+    query_t* q = NULL;
+    char* path = amxc_set_to_string(set);
+    amxc_string_t path_str;
+
+    amxc_string_init(&path_str, 0);
+    amxc_string_set(&path_str, path);
+    for(q = query_first(cl); q != NULL; q = query_next(q)) {
+        // Check if changed paths (to and from) are in the argument list of the query
+        if(amxc_string_search(&path_str, GET_CHAR(query_args(q), "path"), 0) != -1) {
+            query_invalidate(q);
+            stats->queries_retriggered[REASON_PATH]++;
+        }
+    }
+
+    free(path);
+    amxc_string_clean(&path_str);
+}
+
+// Check if the traverse mode of the query includes the given traverse mode.
+// The given traverse mode is starting from the interface which was changed.
+// E.g. if that is "up exclusive", the query scope matches if it's down
+// because from the query perspective the changed interface is lower in the hierarchy.
+// Assumption: traverse will be only one of: this, down_exclusive, up_exclusive
+static bool check_valid_traverse(query_t* q, traverse_mode_t traverse) {
+    bool ret = false;
+    traverse_mode_t q_traverse = traverse_mode_this;
+    const char* str = GET_CHAR(query_args(q), "traverse");
+
+    when_null(str, exit);
+    when_false_trace(traverse_mode_parse(&q_traverse, str), exit, ERROR,
+                     "Invalid traverse mode given");
+
+    switch(traverse) {
+    case traverse_mode_up_exclusive:
+        if((q_traverse == traverse_mode_down) ||
+           (q_traverse == traverse_mode_down_exclusive) ||
+           (q_traverse == traverse_mode_one_level_down)) {
+            ret = true;
+        }
+        break;
+    case traverse_mode_down_exclusive:
+        if((q_traverse == traverse_mode_up) ||
+           (q_traverse == traverse_mode_up_exclusive) ||
+           (q_traverse == traverse_mode_one_level_up)) {
+            ret = true;
+        }
+        break;
+    case traverse_mode_this:
+        if((q_traverse == traverse_mode_up) ||
+           (q_traverse == traverse_mode_down) ||
+           (q_traverse == traverse_mode_this)) {
+            ret = true;
+        }
+        break;
+    default:
+        break;
+    }
+
+exit:
+    return ret;
+}
+
+static bool query_step(intf_t* intf, void* data) {
+    bool ret = false;
+    query_ctx_t* ctx = (query_ctx_t*) data;
+
+    amxc_llist_iterate(it, intf_queries(intf)) {
+        query_t* q = amxc_container_of(it, query_t, intf_it);
+        if(check_valid_traverse(q, ctx->traverse_mode)) {
+            update_query_single(q, ctx->set, ctx->reason);
+        }
+    }
+
+    return ret;
+}
+
+static void update_queries_hierarchy(intf_t* intf,
+                                     const amxc_set_t* set,
+                                     enum query_update_reason reason,
+                                     traverse_mode_t traverse) {
+    traverse_tree_t* tree = NULL;
+    query_ctx_t ctx;
+
+    ctx.reason = reason;
+    ctx.set = set;
+    ctx.traverse_mode = traverse;
+
+    tree = traverse_tree_create(traverse, intf);
+    traverse_tree_walk(tree, query_step, &ctx);
+    traverse_tree_destroy(tree);
+}
+
 void init_queries(void) {
     query_add_listener(&query_listener, NULL);
     query_class_register("hasFlag");
@@ -259,7 +456,9 @@ void cleanup_queries(void) {
     }
 }
 
-void update_queries(const amxc_set_t* set, enum query_update_reason reason) {
+void update_queries(intf_t* intf,
+                    const amxc_set_t* set,
+                    enum query_update_reason reason) {
     netmodel_stats_t* stats = nm_get_stats();
     amxc_ts_t time_start;
     amxc_ts_t time_stop;
@@ -267,86 +466,46 @@ void update_queries(const amxc_set_t* set, enum query_update_reason reason) {
     SAH_TRACEZ_INFO(ME, "Retriggering queries because of %s", query_update_reason_to_str(reason));
     amxc_ts_now(&time_start);
 
-    for(query_class_t* cl = query_class_first(); cl != NULL; cl = query_class_next(cl)) {
-        for(query_t* q = query_first(cl); q != NULL; q = query_next(q)) {
-            traverse_mode_t traverse;
-            const char* str = GET_CHAR(query_args(q), "traverse");
-            if(str == NULL) {
-                str = "this"; // In case a query does not have a traverse arg (resolvePath)
-            }
-            traverse_mode_parse(&traverse, str);
-            switch(reason) {
-            case REASON_LINK:
-                if(( traverse != traverse_mode_this) && ( traverse != traverse_mode_all)) {
-                    query_invalidate(q);
-                    stats->queries_retriggered[REASON_LINK]++;
-                }
-                break;
-            case REASON_FLAG:
-                // If any of the changed flags is present in the flag or condition args, retrigger
-                // If the "up" flag has changed and the query class is isUp, also retrigger
-                if((query_argument_contains_flags(set, GET_CHAR(query_args(q), "flag"))) ||
-                   (query_argument_contains_flags(set, GET_CHAR(query_args(q), "condition"))) ||
-                   (amxc_set_has_flag(set, "up") &&
-                    ( strcmp(query_class_function(query_class(q))->name, "isUp") == 0))) {
-                    query_invalidate(q);
-                    stats->queries_retriggered[REASON_FLAG]++;
-                }
-                break;
-            case REASON_INTF:
-                if(traverse == traverse_mode_all) {
-                    query_invalidate(q);
-                    stats->queries_retriggered[REASON_INTF]++;
-                }
-                break;
-            case REASON_PARAM:
-                // If the query class is getParameters or getFirstParameter
-                // and any of the changed parameters is present in the name arg, retrigger
-                if((strstr(query_class_function(query_class(q))->name, "Parameter") != NULL) &&
-                   amxc_set_has_flag(set, GET_CHAR(query_args(q), "name"))) {
-                    query_invalidate(q);
-                    stats->queries_retriggered[REASON_PARAM]++;
-                }
-                break;
-            case REASON_MIB:
-                if(strstr(query_class_function(query_class(q))->name, "Parameter") != NULL) {
-                    query_invalidate(q);
-                    stats->queries_retriggered[REASON_MIB]++;
-                }
-                break;
-            case REASON_ADDR:
-                if(strstr(query_class_function(query_class(q))->name, "Addr") != NULL) {
-                    query_invalidate(q);
-                    stats->queries_retriggered[REASON_ADDR]++;
-                }
-                break;
-            case REASON_PATH:
-                if(strcmp(query_class_function(query_class(q))->name, "resolvePath") == 0) {
-                    query_invalidate(q);
-                    stats->queries_retriggered[REASON_PATH]++;
-                }
-                break;
-            case REASON_DHCP:
-                if(strcmp(query_class_function(query_class(q))->name, "getDHCPOption") == 0) {
-                    query_invalidate(q);
-                    stats->queries_retriggered[REASON_DHCP]++;
-                }
-                break;
-            case REASON_PREFIX:
-                if(strstr(query_class_function(query_class(q))->name, "IPv6Prefix") != NULL) {
-                    query_invalidate(q);
-                    stats->queries_retriggered[REASON_PREFIX]++;
-                }
-                break;
-            default:
-                SAH_TRACEZ_ERROR(ME, "Invalid query update reason");
-                break;
-            }
-        }
+    // Check for resolve path queries first, they don't use hierarchies
+    if(reason == REASON_PATH) {
+        update_queries_rp(set);
+        goto exit;
     }
+
+    // Update the queries with traverse all, they must always be checked
+    update_queries_traverse_all(set, reason);
+
+    // In case of REASON_INTF, traverse_all is enough
+    if(reason == REASON_INTF) {
+        goto exit;
+    }
+
+    // In case of a link/unlink event
+    // intf will be the upper link
+    // in case of unlink, set will contain the name of the lower link
+    if((reason == REASON_LINK) && (set != NULL)) {
+        // If unlink -> extra hierarchy to check
+        char* str = amxc_set_to_string(set);
+        intf_t* llintf = intf_find(str);
+        free(str);
+
+        when_null_trace(llintf, exit, ERROR, "Could not find lower layer interface");
+
+        update_queries_hierarchy(llintf, set, reason, traverse_mode_up_exclusive);
+        update_queries_hierarchy(llintf, set, reason, traverse_mode_down_exclusive);
+        update_queries_hierarchy(llintf, set, reason, traverse_mode_this);
+    }
+
+    // Retrigger queries found in the hierarchy of the changed intf
+    update_queries_hierarchy(intf, set, reason, traverse_mode_up_exclusive);
+    update_queries_hierarchy(intf, set, reason, traverse_mode_down_exclusive);
+    update_queries_hierarchy(intf, set, reason, traverse_mode_this);
+
+exit:
     amxc_ts_now(&time_stop);
     stats->query_time_spent[reason] += amxc_ts_diff_in_ms(&time_start, &time_stop);
     SAH_TRACEZ_INFO(ME, "Retriggering queries done");
+    return;
 }
 
 amxd_status_t _openQuery(amxd_object_t* object,

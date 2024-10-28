@@ -79,7 +79,9 @@ void init_queries(void);
 void cleanup_queries(void);
 
 const char* query_update_reason_to_str(enum query_update_reason reason);
-void update_queries(const amxc_set_t* flags, enum query_update_reason reason);
+void update_queries(intf_t* intf,
+                    const amxc_set_t* set,
+                    enum query_update_reason reason);
 void update_mibs(amxd_object_t* object);
 
 intf_t* intf_get_priv(amxd_object_t* obj);

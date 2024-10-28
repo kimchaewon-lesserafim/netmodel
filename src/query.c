@@ -65,34 +65,17 @@
 #include <stdio.h>
 
 #include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 
 #include "query.h"
 
 #define ME "netmodel"
 
-struct _query_class {
-    amxc_llist_it_t it;
-    amxd_function_t* function;
-    amxc_llist_t queries;
-};
-
-struct _query {
-    amxc_llist_it_t it;
-    unsigned int id;
-    amxd_object_t* intf;
-    query_class_t* query_class;
-    amxc_set_t* subscribers;
-    amxc_var_t result;
-    amxc_var_t args;
-};
-
-typedef struct _listener_list listener_list_t;
-
-struct _listener_list {
+typedef struct _listener_list {
     amxc_llist_it_t it;
     query_listener_t* listener;
     void* userdata;
-};
+} listener_list_t;
 
 static amxc_llist_t classes = {NULL, NULL};
 static amxc_llist_t listeners = {NULL, NULL};
@@ -136,17 +119,21 @@ static void query_notify_triggered(query_t* q) {
 }
 
 static query_t* query_new(query_class_t* cl,
-                          amxd_object_t* intf,
+                          amxd_object_t* obj,
                           amxc_var_t* args) {
     query_t* q = NULL;
+    intf_t* intf = NULL;
+
+    when_null_trace(cl, exit, ERROR, "Query class is NULL");
+    when_null_trace(obj, exit, ERROR, "Interface object is NULL");
+
+    intf = (intf_t*) obj->priv;
+    when_null_trace(intf, exit, ERROR, "Interface object private data is NULL");
 
     q = (query_t*) calloc(1, sizeof(query_t));
-    if(q == NULL) {
-        SAH_TRACEZ_ERROR(ME, "Calloc failed");
-        goto exit;
-    }
+    when_null_trace(q, exit, ERROR, "Failed to allocate query structure");
 
-    q->intf = intf;
+    q->intf = obj;
     q->query_class = cl;
     q->id = ++query_count;
     amxc_var_init(&q->args);
@@ -154,11 +141,10 @@ static query_t* query_new(query_class_t* cl,
     amxc_var_init(&q->result);
 
     amxc_set_new(&q->subscribers, true);
-    if(q->subscribers == NULL) {
-        SAH_TRACEZ_ERROR(ME, "Failed to create flagset");
-        goto error;
-    }
+    when_null_trace(q->subscribers, error, ERROR, "Failed to create flagset");
+
     amxc_llist_append(&cl->queries, &q->it);
+    amxc_llist_append(intf_queries(intf), &q->intf_it);
 
     return q;
 
@@ -306,6 +292,7 @@ void query_destroy(query_t* q) {
     amxc_var_clean(&q->args);
     amxc_set_delete(&q->subscribers);
     amxc_llist_it_take(&q->it);
+    amxc_llist_it_take(&q->intf_it);
     free(q);
     stats->queries_closed++;
 

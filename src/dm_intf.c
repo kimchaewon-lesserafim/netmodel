@@ -160,6 +160,7 @@ exit:
 
 static void intf_link_handler(intf_t* ulintf, intf_t* llintf, bool value, UNUSED void* userdata) {
     amxd_trans_t trans;
+    amxc_set_t set;
     amxd_status_t status = amxd_status_unknown_error;
     const char* ulintf_str = intf_name(ulintf);
     const char* llintf_str = intf_name(llintf);
@@ -167,6 +168,7 @@ static void intf_link_handler(intf_t* ulintf, intf_t* llintf, bool value, UNUSED
     SAH_TRACEZ_INFO(ME, "%s dependency %s -> %s", value ? "Added" : "Removed", ulintf_str, llintf_str);
     amxd_trans_init(&trans);
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxc_set_init(&set, false);
 
     update_link_intf(&trans, "NetModel.Intf.%s.LLIntf.", ulintf_str, llintf_str, value);
     update_link_intf(&trans, "NetModel.Intf.%s.ULIntf.", llintf_str, ulintf_str, value);
@@ -178,9 +180,11 @@ static void intf_link_handler(intf_t* ulintf, intf_t* llintf, bool value, UNUSED
 
     send_link_event(ulintf_str, llintf_str, value ? "nm:link" : "nm:unlink");
 
-    update_queries(NULL, REASON_LINK);
+    amxc_set_parse(&set, llintf_str);
+    update_queries(ulintf, &set, REASON_LINK);
 
     amxd_trans_clean(&trans);
+    amxc_set_clean(&set);
 }
 
 static void intf_update_flag(amxd_object_t* obj, const char* flag, bool add) {
@@ -332,7 +336,7 @@ void _interface_added(UNUSED const char* const sig_name,
     amxc_set_union(intf_flagset(intf), &set);
 
     update_mibs(inst);
-    update_queries(NULL, REASON_INTF);
+    update_queries(NULL, NULL, REASON_INTF);
 
 exit:
     amxc_set_clean(&set);
@@ -379,7 +383,7 @@ void _interface_removed(UNUSED const char* const sig_name,
         intf_destroy(intf);
     }
 
-    update_queries(NULL, REASON_INTF);
+    update_queries(NULL, NULL, REASON_INTF);
 }
 
 void _ulintf_added(UNUSED const char* const sig_name,
@@ -412,6 +416,11 @@ void _intf_flags_changed(UNUSED const char* const sig_name,
     amxc_set_t from;
     amxc_set_t to;
     amxd_object_t* object = amxd_dm_signal_get_object(nm_get_dm(), data);
+    intf_t* intf = NULL;
+
+    when_null_trace(object, exit, ERROR, "Object is NULL");
+    intf = (intf_t*) object->priv;
+    when_null_trace(intf, exit, ERROR, "Intf is NULL");
 
     // Update mibs
     update_mibs(object);
@@ -423,10 +432,13 @@ void _intf_flags_changed(UNUSED const char* const sig_name,
     amxc_set_parse(&to, GETP_CHAR(data, "parameters.Flags.to"));
     amxc_set_symmetric_difference(&from, &to);
 
-    update_queries(&from, REASON_FLAG);
+    update_queries(intf, &from, REASON_FLAG);
 
     amxc_set_clean(&to);
     amxc_set_clean(&from);
+
+exit:
+    return;
 }
 
 void _intf_status_changed(UNUSED const char* const sig_name,
@@ -478,9 +490,11 @@ void _intf_changed(UNUSED const char* const sig_name,
                    UNUSED void* const priv) {
     amxd_object_t* event_obj = amxd_dm_signal_get_object(nm_get_dm(), data);
     amxd_object_t* intf_obj = amxd_dm_findf(nm_get_dm(), "NetModel.Intf.");
+    amxd_object_t* obj = NULL;
     amxc_var_t* params = GET_ARG(data, "parameters");
     amxc_string_t str;
     amxc_set_t set;
+    intf_t* intf = NULL;
 
     amxc_string_init(&str, 0);
     amxc_set_init(&set, false);
@@ -491,7 +505,7 @@ void _intf_changed(UNUSED const char* const sig_name,
 
     amxc_var_for_each(param, params) {
         amxc_string_set(&str, amxc_var_key(param));
-        amxd_object_t* obj = event_obj;
+        obj = event_obj;
         while(amxd_object_get_parent(obj) != intf_obj) {
             amxc_string_prependf(&str, "%s.", amxd_object_get_name(obj, AMXD_OBJECT_NAMED));
             obj = amxd_object_get_parent(obj);
@@ -499,41 +513,155 @@ void _intf_changed(UNUSED const char* const sig_name,
         amxc_set_add_flag(&set, amxc_string_get(&str, 0));
     }
 
-    update_queries(&set, REASON_PARAM);
+    // It is possible that this event is sent by a subobject of a NetModel.Intf. instance
+    // Find the NetModel.Intf. instance object, the correct intf_t structure is linked to this
+    obj = event_obj;
+    while(amxd_object_get_parent(obj) != intf_obj) {
+        obj = amxd_object_get_parent(obj);
+    }
+    intf = (intf_t*) obj->priv;
+    when_null_trace(intf, exit, ERROR, "Intf is NULL");
+
+    update_queries(intf, &set, REASON_PARAM);
 
 exit:
     amxc_string_clean(&str);
     amxc_set_clean(&set);
 }
 
+static intf_t* get_intf_from_event_data(const amxc_var_t* data) {
+    amxd_object_t* obj = amxd_dm_signal_get_object(nm_get_dm(), data);
+    amxd_object_t* intf_obj = amxd_dm_findf(nm_get_dm(), "NetModel.Intf.");
+    intf_t* intf = NULL;
+
+    when_null_trace(obj, exit, ERROR, "Object is NULL");
+    when_null_trace(intf_obj, exit, ERROR, "Intf_object is NULL");
+
+    // It is possible that this event is sent by a subobject of a NetModel.Intf. instance
+    // Find the NetModel.Intf. instance object, the correct intf_t structure is linked to this
+    while(amxd_object_get_parent(obj) != intf_obj) {
+        obj = amxd_object_get_parent(obj);
+    }
+
+    intf = (intf_t*) obj->priv;
+    when_null_trace(intf, exit, ERROR, "Intf is NULL");
+
+exit:
+    return intf;
+}
+
 void _mib_changed(UNUSED const char* const sig_name,
-                  UNUSED const amxc_var_t* const data,
+                  const amxc_var_t* const data,
                   UNUSED void* const priv) {
-    update_queries(NULL, REASON_MIB);
+    intf_t* intf = get_intf_from_event_data(data);
+    when_null(intf, exit);
+
+    update_queries(intf, NULL, REASON_MIB);
+
+exit:
+    return;
 }
 
 void _addr_changed(UNUSED const char* const sig_name,
-                   UNUSED const amxc_var_t* const data,
+                   const amxc_var_t* const data,
                    UNUSED void* const priv) {
-    update_queries(NULL, REASON_ADDR);
+    intf_t* intf = get_intf_from_event_data(data);
+    when_null(intf, exit);
+
+    update_queries(intf, NULL, REASON_ADDR);
+
+exit:
+    return;
 }
 
-void _path_changed(UNUSED const char* const sig_name,
-                   UNUSED const amxc_var_t* const data,
+void _path_changed(const char* const sig_name,
+                   const amxc_var_t* const data,
                    UNUSED void* const priv) {
-    update_queries(NULL, REASON_PATH);
+    amxc_set_t set;
+    amxc_set_init(&set, false);
+
+    when_str_empty_trace(sig_name, exit, ERROR, "Event has no valid signal name");
+
+    if(strcmp(sig_name, "dm:instance-added") == 0) {
+        amxc_set_parse(&set, GETP_CHAR(data, "parameters.InterfacePath"));
+    } else {
+        amxc_set_parse(&set, GETP_CHAR(data, "parameters.InterfacePath.from"));
+        amxc_set_add_flag(&set, GETP_CHAR(data, "parameters.InterfacePath.to"));
+    }
+
+    update_queries(NULL, &set, REASON_PATH);
+
+exit:
+    amxc_set_clean(&set);
+    return;
 }
 
-void _dhcp_changed(UNUSED const char* const sig_name,
-                   UNUSED const amxc_var_t* const data,
+static const char* dhcp_obj_name_to_type(const char* name) {
+    const char* type = "invalid";
+
+    when_null(name, exit);
+
+    if(strcmp(name, "ReqOption") == 0) {
+        type = "req";
+    } else if(strcmp(name, "ReceivedOption") == 0) {
+        type = "req6";
+    } else if(strcmp(name, "Option") == 0) {
+        type = "ra";
+    }
+
+exit:
+    return type;
+}
+
+void _dhcp_changed(const char* const sig_name,
+                   const amxc_var_t* const data,
                    UNUSED void* const priv) {
-    update_queries(NULL, REASON_DHCP);
+    amxd_object_t* obj = amxd_dm_signal_get_object(nm_get_dm(), data);
+    intf_t* intf = get_intf_from_event_data(data);
+    const amxc_var_t* tag = NULL;
+    const char* type = NULL;
+    amxc_set_t set;
+    char* tag_str = NULL;
+
+    amxc_set_init(&set, false);
+
+    when_str_empty_trace(sig_name, exit, ERROR, "Signal name is empty");
+    when_null_trace(obj, exit, ERROR, "Object is NULL");
+    when_null_trace(intf, exit, ERROR, "Intf is NULL");
+
+    if(strcmp(sig_name, "dm:object-changed") == 0) {
+        // This is an instance object
+        tag = amxd_object_get_param_value(obj, "Tag");
+        type = amxd_object_get_name(amxd_object_get_parent(obj), AMXD_OBJECT_NAMED);
+    } else {
+        // This is a template object
+        tag = GETP_ARG(data, "parameters.Tag");
+        type = amxd_object_get_name(obj, AMXD_OBJECT_NAMED);
+    }
+
+    // Get the tag and type of the changed dhcp option
+    amxc_set_parse(&set, dhcp_obj_name_to_type(type));
+    tag_str = amxc_var_dyncast(cstring_t, tag);
+    amxc_set_add_flag(&set, tag_str);
+
+    update_queries(intf, &set, REASON_DHCP);
+
+exit:
+    amxc_set_clean(&set);
+    free(tag_str);
+    return;
 }
 
 void _prefix_changed(UNUSED const char* const sig_name,
-                     UNUSED const amxc_var_t* const data,
+                     const amxc_var_t* const data,
                      UNUSED void* const priv) {
-    update_queries(NULL, REASON_PREFIX);
+    intf_t* intf = get_intf_from_event_data(data);
+    when_null(intf, exit);
+
+    update_queries(intf, NULL, REASON_PREFIX);
+
+exit:
+    return;
 }
 
 void update_mibs(amxd_object_t* object) {

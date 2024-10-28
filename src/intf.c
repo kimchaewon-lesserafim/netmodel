@@ -64,8 +64,10 @@
 #include <stdio.h>
 
 #include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 
 #include "intf.h"
+#include "query.h"
 
 #define ME "netmodel"
 
@@ -76,6 +78,7 @@ struct _intf {
     amxc_llist_t ulintfs;
     amxc_set_t* flagset;
     amxd_object_t* object;
+    amxc_llist_t queries;
 };
 
 struct _intf_link {
@@ -94,6 +97,12 @@ typedef struct _linklistener {
 static amxc_llist_t intfs = {NULL, NULL};
 
 static amxc_llist_t linklisteners = {NULL, NULL};
+
+static void intf_close_query(amxc_llist_it_t* it) {
+    query_t* q = amxc_container_of(it, query_t, intf_it);
+
+    query_destroy(q);
+}
 
 intf_t* intf_create(const char* name) {
     intf_t* intf = NULL;
@@ -146,6 +155,8 @@ void intf_destroy(intf_t* intf) {
             free(ll);
         }
     }
+
+    amxc_llist_clean(&intf->queries, intf_close_query);
 
     obj = intf_object(intf);
     if(obj != NULL) {
@@ -419,4 +430,15 @@ void intf_del_linklistener(intf_t* ulintf, intf_t* llintf, intf_linklistener l, 
 
 error:
     return;
+}
+
+amxc_llist_t* intf_queries(intf_t* intf) {
+    amxc_llist_t* list = NULL;
+
+    when_null_trace(intf, exit, ERROR, "Intf is NULL");
+
+    list = &intf->queries;
+
+exit:
+    return list;
 }

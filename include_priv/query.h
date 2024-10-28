@@ -71,10 +71,22 @@
 
 #include "intf.h"
 
-typedef struct _query_class query_class_t; /**< @brief Opaque object holding a query class. A query class is a function with
-                                                       registered query support. */
-typedef struct _query query_t;             /**< @brief Opaque object holding a single opened query*/
+typedef struct _query_class {
+    amxc_llist_it_t it;
+    amxd_function_t* function;
+    amxc_llist_t queries;
+} query_class_t;
 
+typedef struct _query {
+    amxc_llist_it_t it;        // Iterator for the query class list
+    amxc_llist_it_t intf_it;   // Iterator for the intf on which the query is creatd
+    unsigned int id;
+    amxd_object_t* intf;
+    query_class_t* query_class;
+    amxc_set_t* subscribers;
+    amxc_var_t result;
+    amxc_var_t args;
+} query_t;
 
 /**
    @brief

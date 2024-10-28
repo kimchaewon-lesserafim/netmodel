@@ -281,6 +281,15 @@ void intf_add_linklistener(intf_t* ulintf, intf_t* llintf, intf_linklistener l, 
 void intf_del_linklistener(intf_t* ulintf, intf_t* llintf, intf_linklistener l, void* userdata, bool teardown);
 
 /**
+   @brief
+   Get the list of queries created on this intf.
+
+   @param intf The Intf to get the object of.
+   @return A pointer to the list
+ */
+amxc_llist_t* intf_queries(intf_t* intf);
+
+/**
    @}
  */
 
