@@ -1,3 +1,9 @@
+netmodel (2.17.7) unstable; urgency=medium
+
+  * [NetModel] Extend query statistics
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 28 Oct 2024 16:34:57 +0000
+
 netmodel (2.17.6) unstable; urgency=medium
 
   * [NetModel] Sync Status_ext parameter to Status
