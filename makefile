@@ -34,6 +34,9 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_caps.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl
+ifeq ($(CONFIG_SAH_AMX_NETMODEL_DIRECT_SOCKET),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_direct_socket.odl $(DEST)/etc/amx/$(COMPONENT)/extensions/$(COMPONENT)_direct_socket.odl
+endif
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_functions.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_functions.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/query_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)/query_definition.odl
@@ -51,6 +54,9 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_caps.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl
+ifeq ($(CONFIG_SAH_AMX_NETMODEL_DIRECT_SOCKET),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_direct_socket.odl $(PKGDIR)/etc/amx/$(COMPONENT)/extensions/$(COMPONENT)_direct_socket.odl
+endif
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/interface_functions.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_functions.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)/query_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)/query_definition.odl

@@ -40,16 +40,8 @@
     };
 
     pcb = {
-        register-on-start-event = true,
-        owner = {
-            uid = "$(own_uid)",
-            gid = "$(tr181_app_gid)"
-        }
+        register-on-start-event = true
     };
-
-    listen = [
-        "pcb:/var/run/nemo"
-    ];
 }
 
 #include "netmodel_caps.odl";

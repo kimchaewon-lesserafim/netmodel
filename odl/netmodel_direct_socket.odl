@@ -1,0 +1,10 @@
+%config {
+    %global pcb.owner = {
+            uid = "$(own_uid)",
+            gid = "$(tr181_app_gid)"
+    };
+
+    %global listen = [
+        "pcb:/var/run/nemo"
+    ];
+}
