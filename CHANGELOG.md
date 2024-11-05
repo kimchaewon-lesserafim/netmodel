@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.17.8 - 2024-11-05(08:16:30 +0000)
+
+### Other
+
+- [NetModel] NetModel not starting if pcb bus is not
+
 ## Release v2.17.7 - 2024-10-28(16:34:56 +0000)
 
 ### Other
