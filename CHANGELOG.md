@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.17.10 - 2024-11-08(14:05:55 +0000)
+
+### Other
+
+- Reduce regex usage in signal handling
+
 ## Release v2.17.9 - 2024-11-05(15:43:21 +0000)
 
 ### Other
