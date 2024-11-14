@@ -135,13 +135,22 @@ include "netmodel/interface_functions.odl";
         filter 'path matches "NetModel\.Intf\.[0-9]+"';
 
     on event "dm:instance-removed" call addr_changed
-        filter 'path matches "NetModel\.Intf\.[0-9]+\.IPv[4,6]Address\.$"';
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.IPv4Address\.$"';
 
     on event "dm:instance-added" call addr_changed
-        filter 'path matches "NetModel\.Intf\.[0-9]+\.IPv[4,6]Address\.$"';
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.IPv4Address\.$"';
 
     on event "dm:object-changed" call addr_changed
-        filter 'path matches "NetModel\.Intf\.[0-9]+\.IPv[4,6]Address\."';
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.IPv4Address\."';
+
+    on event "dm:instance-removed" call addr6_changed
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.IPv6Address\.$"';
+
+    on event "dm:instance-added" call addr6_changed
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.IPv6Address\.$"';
+
+    on event "dm:object-changed" call addr6_changed
+        filter 'path matches "NetModel\.Intf\.[0-9]+\.IPv6Address\."';
 
     on event "dm:object-changed" call path_changed
         filter 'path matches "NetModel\.Intf\.[0-9]+\.$" &&

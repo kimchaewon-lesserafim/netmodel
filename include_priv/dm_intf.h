@@ -250,6 +250,10 @@ void _addr_changed(const char* const sig_name,
                    const amxc_var_t* const data,
                    void* const priv);
 
+void _addr6_changed(const char* const sig_name,
+                    const amxc_var_t* const data,
+                    void* const priv);
+
 void _path_changed(const char* const sig_name,
                    const amxc_var_t* const data,
                    void* const priv);

@@ -574,6 +574,23 @@ exit:
     return;
 }
 
+void _addr6_changed(UNUSED const char* const sig_name,
+                    const amxc_var_t* const data,
+                    UNUSED void* const priv) {
+    intf_t* intf = get_intf_from_event_data(data);
+    amxc_set_t set;
+
+    amxc_set_init(&set, false);
+    when_null(intf, exit);
+
+    amxc_set_add_flag(&set, "ipv6");
+
+    update_queries(intf, &set, REASON_ADDR);
+
+exit:
+    amxc_set_clean(&set);
+    return;
+}
 void _path_changed(const char* const sig_name,
                    const amxc_var_t* const data,
                    UNUSED void* const priv) {

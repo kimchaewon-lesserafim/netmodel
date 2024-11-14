@@ -218,26 +218,18 @@ exit:
 
 static bool get_addr_step(intf_t* intf, void* data) {
     intf_addr_ctx_t* ctx = (intf_addr_ctx_t*) data;
-    amxd_object_t* obj = NULL;
+    amxd_object_t* obj = intf_object(intf);
     amxd_object_t* addr_obj = NULL;
 
-    obj = intf_object(intf);
     when_null(obj, exit);
 
     if(str_not_empty(ctx->family->delegate)) {
-        amxc_var_t obj_params;
-        const char* delegate_interface = NULL;
-
-        amxc_var_init(&obj_params);
-        /* Search for a delegate */
-        amxd_object_get_params(obj, &obj_params, amxd_dm_access_protected);
-        delegate_interface = GET_CHAR(&obj_params, ctx->family->delegate);
-        if(str_not_empty(delegate_interface)) {
-            bool result = get_delegate_addr_step(delegate_interface, ctx);
-            amxc_var_clean(&obj_params);
+        // Search for a delegate
+        const char* delegate = GET_CHAR(amxd_object_get_param_value(obj, ctx->family->delegate), NULL);
+        if(str_not_empty(delegate)) {
+            bool result = get_delegate_addr_step(delegate, ctx);
             return result;
         }
-        amxc_var_clean(&obj_params);
     }
 
     addr_obj = amxd_object_findf(obj, "%s.", ctx->family->obj_name);

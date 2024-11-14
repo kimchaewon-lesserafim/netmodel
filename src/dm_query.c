@@ -353,6 +353,18 @@ static void update_queries_rp(const amxc_set_t* set) {
     amxc_string_clean(&path_str);
 }
 
+static void update_queries_addr(void) {
+    for(query_class_t* cl = query_class_first(); cl != NULL; cl = query_class_next(cl)) {
+        if(strstr(query_class_function(cl)->name, "Addr") == NULL) {
+            continue;
+        }
+
+        for(query_t* q = query_first(cl); q != NULL; q = query_next(q)) {
+            update_query_single(q, NULL, REASON_ADDR);
+        }
+    }
+}
+
 // Check if the traverse mode of the query includes the given traverse mode.
 // The given traverse mode is starting from the interface which was changed.
 // E.g. if that is "up exclusive", the query scope matches if it's down
@@ -477,6 +489,13 @@ void update_queries(intf_t* intf,
 
     // In case of REASON_INTF, traverse_all is enough
     if(reason == REASON_INTF) {
+        goto exit;
+    }
+
+    // Check address queries in case of IPv6,
+    // they can affect multiple hierarchies if addressDelegates are used
+    if((reason == REASON_ADDR) && (set != NULL)) {
+        update_queries_addr();
         goto exit;
     }
 
