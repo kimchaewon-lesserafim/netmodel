@@ -1,0 +1,18 @@
+/*expr: test_ip */
+%define
+{
+    mib test_ip {
+        string IPv6AddressDelegate = "";
+
+        object IPv6Address[] {
+            string Scope = "Scopev6";
+            string Flags = "Flagsv6";
+            string Peer = "Peerv6";
+            uint8 PrefixLen = 6;
+            bool Enable = true;
+            string IPAddress = "abcd::1";
+            string Status = "Enabled";
+            string TypeFlags = "@gua";
+        }
+    }
+}

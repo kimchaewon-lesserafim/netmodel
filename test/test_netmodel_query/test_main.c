@@ -75,6 +75,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_query_dhcp_compare, test_query_setup, test_query_teardown),
         cmocka_unit_test_setup_teardown(test_query_nonexistent_getFirstParameter_update, test_query_setup, test_query_teardown),
         cmocka_unit_test_setup_teardown(test_query_getFirstParameter_multiple_params_update, test_query_setup, test_query_teardown),
+        cmocka_unit_test_setup_teardown(test_query_getAddrs_with_delegate_update, test_query_setup, test_query_teardown),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

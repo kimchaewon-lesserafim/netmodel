@@ -104,6 +104,7 @@ int test_query_setup(UNUSED void** state) {
     retval = amxo_parser_parse_file(&parser, odl_defs, root_obj);
     printf("PARSER MESSAGE = %s\n", amxc_string_get(&parser.msg, 0));
     assert_int_equal(retval, 0);
+    assert_int_equal(amxo_parser_scan_mib_dir(&parser, "./"), 0);
 
     handle_events();
 
@@ -445,4 +446,73 @@ void test_query_getFirstParameter_multiple_params_update(UNUSED void** state) {
 
     amxd_trans_clean(&trans);
     amxc_var_clean(&ret);
+}
+
+void test_query_getAddrs_with_delegate_update(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxd_object_t* intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.1.");
+    amxd_object_t* query_obj = NULL;
+    amxc_var_t ret;
+    amxc_var_t result_1;
+    amxc_var_t result_2;
+    int cmp = 0;
+
+    assert_non_null(intf_obj);
+    amxc_var_init(&ret);
+    amxc_var_init(&result_1);
+    amxc_var_init(&result_2);
+    amxd_trans_init(&trans);
+
+    // Create a new Intf with the test_ip mib
+    amxd_trans_select_pathf(&trans, "NetModel.Intf.");
+    amxd_trans_add_inst(&trans, 0, "intf_1");
+    amxd_trans_set_value(cstring_t, &trans, "Flags", "test_ip");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    handle_events();
+
+    // Add test_ip mib to Intf 1
+    assert_int_equal(invoke_query_func(intf_obj, "setFlag", "test_ip", "", "this", NULL, NULL, &ret), 0);
+    handle_events();
+
+    // Add an IPv6 address to Intf 1
+    amxd_trans_clean(&trans);
+    amxd_trans_select_pathf(&trans, "NetModel.Intf.1.IPv6Address.");
+    amxd_trans_add_inst(&trans, 1, "");
+    amxd_trans_set_value(cstring_t, &trans, "IPAddress", "1:abcd::1");
+    // Set InterfacePath for Intf 1
+    amxd_trans_select_pathf(&trans, "NetModel.Intf.1.");
+    amxd_trans_set_value(cstring_t, &trans, "InterfacePath", "Device.IP.Interface.3.");
+    // Set the addressDelegate for Intf 2
+    amxd_trans_select_pathf(&trans, "NetModel.Intf.2.");
+    amxd_trans_set_value(cstring_t, &trans, "IPv6AddressDelegate", "Device.IP.Interface.3.");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    handle_events();
+
+    // Open a query on the Intf with the addressDelegate
+    intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.2.");
+    assert_non_null(intf_obj);
+    assert_int_equal(invoke_query_func(intf_obj, "openQuery", "", "", "down", "me", "getAddrs", &ret), 0);
+    check_query_open(&ret, intf_obj);
+
+    // Store the current query result
+    query_obj = amxd_object_findf(intf_obj, "Query.%d.", GET_UINT32(&ret, NULL));
+    assert_non_null(query_obj);
+    assert_int_equal(amxd_object_get_param(query_obj, "ResultString", &result_1), amxd_status_ok);
+
+    // Update the IP address
+    amxd_trans_clean(&trans);
+    amxd_trans_select_pathf(&trans, "NetModel.Intf.1.IPv6Address.1.");
+    amxd_trans_set_value(cstring_t, &trans, "IPAddress", "1:abcd::2");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    handle_events();
+
+    // Verify that the query has been updated
+    assert_int_equal(amxd_object_get_param(query_obj, "ResultString", &result_2), amxd_status_ok);
+    assert_int_equal(amxc_var_compare(&result_1, &result_2, &cmp), 0);
+    assert_int_not_equal(cmp, 0);
+
+    amxc_var_clean(&ret);
+    amxc_var_clean(&result_1);
+    amxc_var_clean(&result_2);
+    amxd_trans_clean(&trans);
 }
