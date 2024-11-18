@@ -1,3 +1,9 @@
+netmodel (2.17.11) unstable; urgency=medium
+
+  * [netmodel][dslite] - DSLite status remains in Error after EndpointName is updated
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 18 Nov 2024 12:33:59 +0000
+
 netmodel (2.17.10) unstable; urgency=medium
 
   * Reduce regex usage in signal handling

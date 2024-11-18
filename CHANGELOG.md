@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.17.11 - 2024-11-18(12:33:58 +0000)
+
+### Other
+
+- [netmodel][dslite] - DSLite status remains in Error after EndpointName is updated
+
 ## Release v2.17.10 - 2024-11-08(14:05:55 +0000)
 
 ### Other
