@@ -77,6 +77,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_unlinked_after_ulintf_removed, test_intf_setup, test_intf_teardown),
         cmocka_unit_test_setup_teardown(test_unlinked_after_llintf_removed, test_intf_setup, test_intf_teardown),
         cmocka_unit_test_setup_teardown(test_linked_events, test_intf_setup, test_intf_teardown),
+        cmocka_unit_test_setup_teardown(test_link_unlink_toggle, test_intf_setup, test_intf_teardown),
         cmocka_unit_test_setup_teardown(test_new_intf_from_odl, test_intf_setup, test_intf_teardown),
         cmocka_unit_test_setup_teardown(test_status_param_sync, test_intf_setup, test_intf_teardown),
     };

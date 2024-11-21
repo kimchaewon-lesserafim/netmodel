@@ -354,6 +354,15 @@ void test_linked_events(UNUSED void** state) {
     assert_int_equal(unlink_count, 1);
 }
 
+void test_link_unlink_toggle(UNUSED void** state) {
+    const char* ulintf = "intf_0";
+    const char* llintf = "intf_1";
+
+    link_intfs(ulintf, llintf);
+    unlink_intfs(ulintf, llintf);
+    handle_events();
+}
+
 void test_new_intf_from_odl(UNUSED void** state) {
     amxc_var_t params;
     amxd_object_t* obj = NULL;
