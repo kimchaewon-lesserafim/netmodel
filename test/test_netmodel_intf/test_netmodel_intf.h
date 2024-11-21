@@ -67,12 +67,8 @@ int test_intf_setup(void** state);
 int test_intf_teardown(void** state);
 
 void test_linked_after_linkintfs_call(void** state);
-void test_linked_after_ulintf_addition(void** state);
-void test_linked_after_llintf_addition(void** state);
 void test_unlinked_after_unlinkintfs_call(void** state);
 void test_unlinked_after_intf_removed(void** state);
-void test_unlinked_after_ulintf_removed(void** state);
-void test_unlinked_after_llintf_removed(void** state);
 void test_linked_events(void** state);
 void test_link_unlink_toggle(void** state);
 void test_new_intf_from_odl(void** state);

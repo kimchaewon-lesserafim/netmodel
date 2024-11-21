@@ -82,10 +82,6 @@ static void test_init_function_resolvers(amxo_parser_t* parser) {
     amxo_resolver_ftab_add(parser, "interface_instance_added", AMXO_FUNC(_interface_instance_added));
     amxo_resolver_ftab_add(parser, "interface_added", AMXO_FUNC(_interface_added));
     amxo_resolver_ftab_add(parser, "interface_removed", AMXO_FUNC(_interface_removed));
-    amxo_resolver_ftab_add(parser, "ulintf_added", AMXO_FUNC(_ulintf_added));
-    amxo_resolver_ftab_add(parser, "ulintf_removed", AMXO_FUNC(_ulintf_removed));
-    amxo_resolver_ftab_add(parser, "llintf_added", AMXO_FUNC(_llintf_added));
-    amxo_resolver_ftab_add(parser, "llintf_removed", AMXO_FUNC(_llintf_removed));
     amxo_resolver_ftab_add(parser, "linkIntfs", AMXO_FUNC(_linkIntfs));
     amxo_resolver_ftab_add(parser, "unlinkIntfs", AMXO_FUNC(_unlinkIntfs));
     amxo_resolver_ftab_add(parser, "scanMibDir", AMXO_FUNC(_scanMibDir));

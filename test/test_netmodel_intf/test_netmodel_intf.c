@@ -251,10 +251,6 @@ static void modify_instance(const char* template_format,
     amxd_trans_clean(&trans);
 }
 
-static void add_instance(const char* template_format, const char* template_name, const char* instance) {
-    modify_instance(template_format, template_name, instance, true);
-}
-
 static void del_instance(const char* template_format, const char* template_name, const char* instance) {
     modify_instance(template_format, template_name, instance, false);
 }
@@ -271,24 +267,6 @@ void test_linked_after_linkintfs_call(UNUSED void** state) {
     const char* llintf = "intf_1";
 
     link_intfs(ulintf, llintf);
-    assert_true(is_linked(ulintf, llintf));
-}
-
-void test_linked_after_ulintf_addition(UNUSED void** state) {
-    const char* ulintf = "intf_0";
-    const char* llintf = "intf_1";
-
-    add_instance("NetModel.Intf.%s.ULIntf.", llintf, ulintf);
-
-    assert_true(is_linked(ulintf, llintf));
-}
-
-void test_linked_after_llintf_addition(UNUSED void** state) {
-    const char* ulintf = "intf_0";
-    const char* llintf = "intf_1";
-
-    add_instance("NetModel.Intf.%s.LLIntf.", ulintf, llintf);
-
     assert_true(is_linked(ulintf, llintf));
 }
 
@@ -311,28 +289,6 @@ void test_unlinked_after_intf_removed(UNUSED void** state) {
     assert_true(is_linked(ulintf, llintf));
 
     del_instance("NetModel.Intf.", "", llintf);
-    assert_true(is_unlinked(ulintf, llintf));
-}
-
-void test_unlinked_after_ulintf_removed(UNUSED void** state) {
-    const char* ulintf = "intf_0";
-    const char* llintf = "intf_1";
-
-    link_intfs(ulintf, llintf);
-    assert_true(is_linked(ulintf, llintf));
-
-    del_instance("NetModel.Intf.%s.ULIntf.", llintf, ulintf);
-    assert_true(is_unlinked(ulintf, llintf));
-}
-
-void test_unlinked_after_llintf_removed(UNUSED void** state) {
-    const char* ulintf = "intf_0";
-    const char* llintf = "intf_1";
-
-    link_intfs(ulintf, llintf);
-    assert_true(is_linked(ulintf, llintf));
-
-    del_instance("NetModel.Intf.%s.LLIntf.", ulintf, llintf);
     assert_true(is_unlinked(ulintf, llintf));
 }
 
