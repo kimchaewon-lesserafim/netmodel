@@ -233,36 +233,6 @@ static bool nm_intf_matches(amxd_object_t* intf,
     return amxp_expr_evaluate(expression, nm_custom_field_fetcher, intf, NULL);
 }
 
-static void ul_ll_updated(const amxc_var_t* data,
-                          enum link_layer layer,
-                          enum link_action action) {
-    amxd_object_t* obj = NULL;
-    const char* ulintf = NULL;
-    const char* llintf = NULL;
-    intf_t* ul = NULL;
-    intf_t* ll = NULL;
-
-    obj = amxd_dm_signal_get_object(nm_get_dm(), data);
-    when_null(obj, exit);
-
-    ulintf = layer == UPPER ? amxd_object_get_name(amxd_object_get_parent(obj), AMXD_OBJECT_NAMED) : GET_CHAR(data, "name");
-    llintf = layer == UPPER ? GET_CHAR(data, "name") : amxd_object_get_name(amxd_object_get_parent(obj), AMXD_OBJECT_NAMED);
-
-    ul = intf_find(ulintf);
-    ll = intf_find(llintf);
-    when_null(ul, exit);
-    when_null(ll, exit);
-
-    if(action == LINK) {
-        intf_link(ul, ll);
-    } else {
-        intf_unlink(ul, ll);
-    }
-
-exit:
-    return;
-}
-
 void init_intf(void) {
     intf_add_linklistener(NULL, NULL, intf_link_handler, NULL, true);
 }
@@ -384,30 +354,6 @@ void _interface_removed(UNUSED const char* const sig_name,
     }
 
     update_queries(NULL, NULL, REASON_INTF);
-}
-
-void _ulintf_added(UNUSED const char* const sig_name,
-                   const amxc_var_t* const data,
-                   UNUSED void* const priv) {
-    ul_ll_updated(data, LOWER, LINK);
-}
-
-void _llintf_added(UNUSED const char* const sig_name,
-                   const amxc_var_t* const data,
-                   UNUSED void* const priv) {
-    ul_ll_updated(data, UPPER, LINK);
-}
-
-void _ulintf_removed(UNUSED const char* const sig_name,
-                     const amxc_var_t* const data,
-                     UNUSED void* const priv) {
-    ul_ll_updated(data, LOWER, UNLINK);
-}
-
-void _llintf_removed(UNUSED const char* const sig_name,
-                     const amxc_var_t* const data,
-                     UNUSED void* const priv) {
-    ul_ll_updated(data, UPPER, UNLINK);
 }
 
 void _intf_flags_changed(UNUSED const char* const sig_name,

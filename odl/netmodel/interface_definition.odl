@@ -97,18 +97,6 @@ include "netmodel/interface_functions.odl";
     on event "dm:instance-removed" call interface_removed
         filter 'path == "NetModel.Intf."';
 
-    on event "dm:instance-added" call ulintf_added
-        filter 'path matches "NetModel\.Intf\.[0-9]+\.ULIntf\.$"';
-
-    on event "dm:instance-added" call llintf_added
-        filter 'path matches "NetModel\.Intf\.[0-9]+\.LLIntf\.$"';
-
-    on event "dm:instance-removed" call ulintf_removed
-        filter 'path matches "NetModel\.Intf\.[0-9]+\.ULIntf\.$"';
-
-    on event "dm:instance-removed" call llintf_removed
-        filter 'path matches "NetModel\.Intf\.[0-9]+\.LLIntf\.$"';
-
     on event "dm:object-changed" call intf_flags_changed
         filter 'path matches "NetModel\.Intf\.[0-9]+\.$" &&
                 contains("parameters.Flags")';

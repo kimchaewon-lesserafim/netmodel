@@ -206,22 +206,6 @@ void _interface_removed(const char* const sig_name,
                         const amxc_var_t* const data,
                         void* const priv);
 
-void _ulintf_added(const char* const sig_name,
-                   const amxc_var_t* const data,
-                   void* const priv);
-
-void _llintf_added(const char* const sig_name,
-                   const amxc_var_t* const data,
-                   void* const priv);
-
-void _ulintf_removed(const char* const sig_name,
-                     const amxc_var_t* const data,
-                     void* const priv);
-
-void _llintf_removed(const char* const sig_name,
-                     const amxc_var_t* const data,
-                     void* const priv);
-
 void _intf_flags_changed(const char* const sig_name,
                          const amxc_var_t* const data,
                          void* const priv);
