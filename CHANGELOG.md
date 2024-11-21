@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.17.12 - 2024-11-21(15:18:15 +0000)
+
+### Other
+
+- [NetModel] Link/unlink sequence can result in an endless event toggle
+
 ## Release v2.17.11 - 2024-11-18(12:33:58 +0000)
 
 ### Other
