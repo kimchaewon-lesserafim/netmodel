@@ -40,6 +40,8 @@
             uint32 RelativeValidLifetime = 3600;
             string PreferredLifetime = "9999-12-31T23:59:59Z";
             string ValidLifetime = "9999-12-31T23:59:59Z";
+            bool Autonomous = true;
+            bool OnLink = true;
         }
     }
 }

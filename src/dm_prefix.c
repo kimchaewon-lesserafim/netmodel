@@ -152,6 +152,8 @@ static int get_prefix_info(amxc_var_t* info,
     amxc_var_set_key(info, "PreferredLifetime", GET_ARG(&params, "PreferredLifetime"), AMXC_VAR_FLAG_COPY);
     amxc_var_set_key(info, "RelativeValidLifetime", GET_ARG(&params, "RelativeValidLifetime"), AMXC_VAR_FLAG_COPY);
     amxc_var_set_key(info, "RelativePreferredLifetime", GET_ARG(&params, "RelativePreferredLifetime"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(info, "Autonomous", GET_ARG(&params, "Autonomous"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(info, "OnLink", GET_ARG(&params, "OnLink"), AMXC_VAR_FLAG_COPY);
     amxc_var_add_key(uint32_t, info, "Index", prefix_instance->index);
 
     ret = 0;

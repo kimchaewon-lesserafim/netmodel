@@ -234,6 +234,16 @@
              * @version 1.0
              */
             uint32 RelativePreferredLifetime = 0;
+
+            /**
+             * @version 1.0
+             */
+            bool Autonomous = 0;
+
+            /**
+             * @version 1.0
+             */
+            bool OnLink = 0;
         }
     }
 }
