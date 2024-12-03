@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.17.13 - 2024-12-03(11:00:33 +0000)
+
+### Other
+
+- - [routeradvertisement] A and L flags must be set by default
+
 ## Release v2.17.12 - 2024-11-21(15:18:15 +0000)
 
 ### Other
