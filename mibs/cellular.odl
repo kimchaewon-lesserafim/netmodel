@@ -28,6 +28,12 @@
         string IPAddress;
 
         /**
+        * maps TR181 "GatewayIPAddress"
+        * @version 1.0
+        */
+        string GatewayIPAddress;
+
+        /**
         * maps TR181 "SubnetMask"
         * @version 1.0
         */
