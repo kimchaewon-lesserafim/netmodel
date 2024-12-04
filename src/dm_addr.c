@@ -163,24 +163,24 @@ static int get_addr_info(amxc_var_t* info,
     amxc_var_t* param = NULL;
     amxc_string_t str;
     int ret = -1;
-    char* status = amxd_object_get_value(cstring_t, ip_addr, "Status", NULL);
-    char* scope = NULL;
-    char* flags = NULL;
-    char* type_flags = NULL;
+    const char* status = GET_CHAR(amxd_object_get_param_value(ip_addr, "Status"), NULL);
+    const char* scope = NULL;
+    const char* flags = NULL;
+    const char* type_flags = NULL;
     char* netdev_name = NULL;
 
     amxc_string_init(&str, 0);
     amxc_set_init(&flagset, false);
 
-    when_false(amxd_object_get_value(bool, ip_addr, "Enable", NULL), exit);
+    when_false(GET_BOOL(amxd_object_get_param_value(ip_addr, "Enable"), NULL), exit);
     when_str_empty(status, exit);
     when_false((strcmp(status, "Enabled") == 0), exit);
 
-    scope = amxd_object_get_value(cstring_t, ip_addr, "Scope", NULL);
+    scope = GET_CHAR(amxd_object_get_param_value(ip_addr, "Scope"), NULL);
     when_null(scope, exit);
-    flags = amxd_object_get_value(cstring_t, ip_addr, "Flags", NULL);
+    flags = GET_CHAR(amxd_object_get_param_value(ip_addr, "Flags"), NULL);
     when_null(flags, exit);
-    type_flags = amxd_object_get_value(cstring_t, ip_addr, "TypeFlags", NULL);
+    type_flags = GET_CHAR(amxd_object_get_param_value(ip_addr, "TypeFlags"), NULL);
     when_null(type_flags, exit);
     amxc_string_setf(&str, "%s %s %s %s", ctx->family->flag, scope, flags, type_flags);
     amxc_set_parse(&flagset, amxc_string_get(&str, 0));
@@ -190,12 +190,9 @@ static int get_addr_info(amxc_var_t* info,
     amxc_var_add_key(cstring_t, info, "NetDevName", netdev_name);
     amxc_var_add_key(cstring_t, info, "NetModelIntf", intf_name);
     amxc_var_add_key(cstring_t, info, "Family", ctx->family->flag);
-    param = amxc_var_add_new_key(info, "Scope");
-    amxd_object_get_param(ip_addr, "Scope", param);
-    param = amxc_var_add_new_key(info, "Flags");
-    amxd_object_get_param(ip_addr, "Flags", param);
-    param = amxc_var_add_new_key(info, "TypeFlags");
-    amxd_object_get_param(ip_addr, "TypeFlags", param);
+    amxc_var_add_key(cstring_t, info, "Scope", scope);
+    amxc_var_add_key(cstring_t, info, "Flags", flags);
+    amxc_var_add_key(cstring_t, info, "TypeFlags", type_flags);
     param = amxc_var_add_new_key(info, "Peer");
     amxd_object_get_param(ip_addr, "Peer", param);
     param = amxc_var_add_new_key(info, "PrefixLen");
@@ -208,10 +205,6 @@ static int get_addr_info(amxc_var_t* info,
 exit:
     amxc_set_clean(&flagset);
     amxc_string_clean(&str);
-    free(status);
-    free(scope);
-    free(flags);
-    free(type_flags);
     free(netdev_name);
     return ret;
 }
@@ -232,7 +225,7 @@ static bool get_addr_step(intf_t* intf, void* data) {
         }
     }
 
-    addr_obj = amxd_object_findf(obj, "%s.", ctx->family->obj_name);
+    addr_obj = amxd_object_get(obj, ctx->family->obj_name);
     when_null(addr_obj, exit);
 
     amxd_object_iterate(instance, it, addr_obj) {
