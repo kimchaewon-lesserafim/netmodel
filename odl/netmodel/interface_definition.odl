@@ -97,30 +97,13 @@ include "netmodel/interface_functions.odl";
     on event "dm:instance-removed" call interface_removed
         filter 'path == "NetModel.Intf."';
 
-    on event "dm:object-changed" call intf_flags_changed
-        filter 'path matches "NetModel\.Intf\.[0-9]+\.$" &&
-                contains("parameters.Flags")';
-
-    on event "dm:object-changed" call intf_status_changed
-        filter 'path matches "NetModel\.Intf\.[0-9]+\.$" &&
-                contains("parameters.Status")';
-
-    on event "dm:object-changed" call intf_status_ext_changed
-        filter 'path matches "NetModel\.Intf\.[0-9]+\.$" &&
-                contains("parameters.Status_ext")';
-
-    on event "dm:object-changed" call intf_enable_changed
-        filter 'path matches "NetModel\.Intf\.[0-9]+\.$" &&
-                contains("parameters.Enable")';
-
-    on event "dm:object-changed" call intf_changed
-        filter 'path matches "NetModel\.Intf\.[0-9]+"';
+    on event "dm:object-changed" call intf_changed;
 
     on event "dm:mib-added" call mib_changed
-        filter 'path matches "NetModel\.Intf\.[0-9]+"';
+        filter 'path matches "NetModel\.Intf\.[0-9]+\."';
 
     on event "dm:mib-removed" call mib_changed
-        filter 'path matches "NetModel\.Intf\.[0-9]+"';
+        filter 'path matches "NetModel\.Intf\.[0-9]+\."';
 
     on event "dm:instance-removed" call addr_changed
         filter 'path matches "NetModel\.Intf\.[0-9]+\.IPv4Address\.$"';
@@ -139,10 +122,6 @@ include "netmodel/interface_functions.odl";
 
     on event "dm:object-changed" call addr6_changed
         filter 'path matches "NetModel\.Intf\.[0-9]+\.IPv6Address\."';
-
-    on event "dm:object-changed" call path_changed
-        filter 'path matches "NetModel\.Intf\.[0-9]+\.$" &&
-                contains("parameters.InterfacePath")';
 
     on event "dm:instance-added" call path_changed
         filter 'path == "NetModel.Intf." &&

@@ -92,7 +92,7 @@ static void update_link_intf(amxd_trans_t* trans,
     amxd_object_t* instance = NULL;
 
     object = amxd_dm_findf(nm_get_dm(), obj_path, me);
-    instance = amxd_object_findf(object, "%s", target);
+    instance = amxd_object_get(object, target);
     if(added) {
         if(instance == NULL) {
             amxd_trans_select_object(trans, object);
@@ -328,7 +328,7 @@ amxd_status_t _interface_instance_added(amxd_object_t* object,
     status = amxd_action_object_add_inst(object, param, reason, args, retval, priv);
     when_failed_trace(status, exit, ERROR, "Failed to create interface instance");
 
-    inst = amxd_object_findf(object, "%s", GET_CHAR(args, "name"));
+    inst = amxd_object_get(object, GET_CHAR(args, "name"));
     when_null_trace(inst, exit, ERROR, "Could not find instance");
 
     intf = intf_get_priv(inst);
@@ -356,9 +356,7 @@ void _interface_removed(UNUSED const char* const sig_name,
     update_queries(NULL, NULL, REASON_INTF);
 }
 
-void _intf_flags_changed(UNUSED const char* const sig_name,
-                         const amxc_var_t* const data,
-                         UNUSED void* const priv) {
+static void intf_flags_changed(const amxc_var_t* const data) {
     amxc_set_t from;
     amxc_set_t to;
     amxd_object_t* object = amxd_dm_signal_get_object(nm_get_dm(), data);
@@ -387,18 +385,14 @@ exit:
     return;
 }
 
-void _intf_status_changed(UNUSED const char* const sig_name,
-                          const amxc_var_t* const data,
-                          UNUSED void* const priv) {
+static void intf_status_changed(const amxc_var_t* const data) {
     amxd_object_t* obj = amxd_dm_signal_get_object(nm_get_dm(), data);
     bool status = GETP_BOOL(data, "parameters.Status.to");
 
     intf_update_flag(obj, "up", status);
 }
 
-void _intf_status_ext_changed(UNUSED const char* const sig_name,
-                              const amxc_var_t* const data,
-                              UNUSED void* const priv) {
+static void intf_status_ext_changed(const amxc_var_t* const data) {
     amxd_object_t* obj = amxd_dm_signal_get_object(nm_get_dm(), data);
     const char* status_ext = GETP_CHAR(data, "parameters.Status_ext.to");
     bool up = false;
@@ -422,9 +416,7 @@ exit:
     return;
 }
 
-void _intf_enable_changed(UNUSED const char* const sig_name,
-                          const amxc_var_t* const data,
-                          UNUSED void* const priv) {
+static void intf_enable_changed(const amxc_var_t* const data) {
     amxd_object_t* obj = amxd_dm_signal_get_object(nm_get_dm(), data);
     bool enable = GETP_BOOL(data, "parameters.Enable.to");
 
@@ -448,6 +440,24 @@ void _intf_changed(UNUSED const char* const sig_name,
     when_null(params, exit);
     when_null(intf_obj, exit);
     when_null(event_obj, exit);
+
+    if(amxd_object_get_parent(event_obj) == intf_obj) {
+        if(GET_ARG(params, "Flags") != NULL) {
+            intf_flags_changed(data);
+        }
+        if(GET_ARG(params, "Status") != NULL) {
+            intf_status_changed(data);
+        }
+        if(GET_ARG(params, "Status_ext") != NULL) {
+            intf_status_ext_changed(data);
+        }
+        if(GET_ARG(params, "Enable") != NULL) {
+            intf_enable_changed(data);
+        }
+        if(GET_ARG(params, "InterfacePath") != NULL) {
+            _path_changed(sig_name, data, priv);
+        }
+    }
 
     amxc_var_for_each(param, params) {
         amxc_string_set(&str, amxc_var_key(param));

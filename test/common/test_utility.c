@@ -85,7 +85,6 @@ static void test_init_function_resolvers(amxo_parser_t* parser) {
     amxo_resolver_ftab_add(parser, "linkIntfs", AMXO_FUNC(_linkIntfs));
     amxo_resolver_ftab_add(parser, "unlinkIntfs", AMXO_FUNC(_unlinkIntfs));
     amxo_resolver_ftab_add(parser, "scanMibDir", AMXO_FUNC(_scanMibDir));
-    amxo_resolver_ftab_add(parser, "intf_flags_changed", AMXO_FUNC(_intf_flags_changed));
     amxo_resolver_ftab_add(parser, "setFlag", AMXO_FUNC(_setFlag));
     amxo_resolver_ftab_add(parser, "clearFlag", AMXO_FUNC(_clearFlag));
     amxo_resolver_ftab_add(parser, "hasFlag", AMXO_FUNC(_hasFlag));
@@ -94,9 +93,6 @@ static void test_init_function_resolvers(amxo_parser_t* parser) {
     amxo_resolver_ftab_add(parser, "closeQuery", AMXO_FUNC(_closeQuery));
     amxo_resolver_ftab_add(parser, "query_removed", AMXO_FUNC(_query_removed));
     amxo_resolver_ftab_add(parser, "isUp", AMXO_FUNC(_isUp));
-    amxo_resolver_ftab_add(parser, "intf_status_changed", AMXO_FUNC(_intf_status_changed));
-    amxo_resolver_ftab_add(parser, "intf_enable_changed", AMXO_FUNC(_intf_enable_changed));
-    amxo_resolver_ftab_add(parser, "intf_status_ext_changed", AMXO_FUNC(_intf_status_ext_changed));
     amxo_resolver_ftab_add(parser, "isLinkedTo", AMXO_FUNC(_isLinkedTo));
     amxo_resolver_ftab_add(parser, "getIntfs", AMXO_FUNC(_getIntfs));
     amxo_resolver_ftab_add(parser, "luckyIntf", AMXO_FUNC(_luckyIntf));
