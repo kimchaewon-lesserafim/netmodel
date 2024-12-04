@@ -221,7 +221,7 @@ static bool get_dhcp_step(intf_t* intf, void* data) {
     obj = intf_object(intf);
     when_null(obj, exit);
 
-    dhcp_obj = amxd_object_findf(obj, "%s.", ctx->type->obj_name);
+    dhcp_obj = amxd_object_get(obj, ctx->type->obj_name);
     when_null(dhcp_obj, exit);
 
     amxd_object_iterate(instance, it, dhcp_obj) {

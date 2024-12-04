@@ -108,9 +108,9 @@ static amxd_status_t query_update_dm(query_t* q, query_op_t op) {
 
     amxd_trans_init(&trans);
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
-    obj = amxd_object_findf(query_intf(q), "Query.");
+    obj = amxd_object_get(query_intf(q), "Query.");
     when_null(obj, exit);
-    instance = amxd_object_findf(obj, "%d", query_id(q));
+    instance = amxd_object_get_instance(obj, NULL, query_id(q));
     amxd_trans_select_object(&trans, obj);
 
     switch(op) {

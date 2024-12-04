@@ -176,7 +176,7 @@ static bool get_prefix_step(intf_t* intf, void* data) {
     obj = intf_object(intf);
     when_null(obj, exit);
 
-    prefix_obj = amxd_object_findf(obj, "IPv6Prefix");
+    prefix_obj = amxd_object_get(obj, "IPv6Prefix");
     when_null(prefix_obj, exit);
 
     amxd_object_iterate(instance, it, prefix_obj) {
