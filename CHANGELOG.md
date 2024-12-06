@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.17.14 - 2024-12-06(15:06:49 +0000)
+
+### Other
+
+- [NetModel] Further cpu load optimizations
+
 ## Release v2.17.13 - 2024-12-03(11:00:33 +0000)
 
 ### Other

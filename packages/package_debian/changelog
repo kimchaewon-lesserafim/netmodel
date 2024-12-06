@@ -1,3 +1,9 @@
+netmodel (2.17.14) unstable; urgency=medium
+
+  * [NetModel] Further cpu load optimizations
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 06 Dec 2024 15:06:50 +0000
+
 netmodel (2.17.13) unstable; urgency=medium
 
   * - [routeradvertisement] A and L flags must be set by default
