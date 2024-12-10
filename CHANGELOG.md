@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.17.15 - 2024-12-10(10:36:36 +0000)
+
+### Other
+
+- [NetModel] getDHCPOption query for RA does not work
+
 ## Release v2.17.14 - 2024-12-06(15:06:49 +0000)
 
 ### Other

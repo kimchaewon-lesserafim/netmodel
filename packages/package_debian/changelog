@@ -1,3 +1,9 @@
+netmodel (2.17.15) unstable; urgency=medium
+
+  * [NetModel] getDHCPOption query for RA does not work
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 10 Dec 2024 10:36:37 +0000
+
 netmodel (2.17.14) unstable; urgency=medium
 
   * [NetModel] Further cpu load optimizations
