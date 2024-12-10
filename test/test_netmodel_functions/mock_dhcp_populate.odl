@@ -3,8 +3,9 @@
         instance add("dhcp") {
             extend using mib 'dhcpv4';
             extend using mib 'dhcpv6';
+            extend using mib 'iprouter';
             parameter Name = "dhcp";
-            parameter Flags = "dhcpv4 dhcpv6";
+            parameter Flags = "dhcpv4 dhcpv6 iprouter";
             object ReqOption {
                 instance add (1) {
                     parameter Tag = 1;
@@ -59,6 +60,12 @@
                 instance add (8) {
                     parameter Tag = 31;
                     parameter Value = "2A021802009437F0DAFB5EFFFE5CE090";
+                }
+            }
+            object IPv6Router.Option {
+                instance add (1) {
+                    parameter Tag = 3;
+                    parameter Value = "030440C000278D0000093A80000000002A021802009400990000000000000000";
                 }
             }
         }

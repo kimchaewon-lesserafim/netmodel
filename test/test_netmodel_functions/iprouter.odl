@@ -1,0 +1,69 @@
+/*expr: iprouter */
+%define
+{
+    /**
+     * MIB is loaded on all network devices that have (or had) router advertisement information
+     *
+     * All devices matching expression: "iprouter" are extended with this MIB
+     *
+     * @version 1.0
+     */
+    mib iprouter {
+        /**
+         * @version 1.0
+         */
+        object IPv6Router {
+            /**
+             * maps "Managed"
+             * @version 1.0
+             */
+            bool Managed;
+
+            /**
+             * maps "Other"
+             * @version 1.0
+             */
+            bool Other;
+
+            /**
+             * maps "RouterLifetime"
+             * @version 1.0
+             */
+            uint32 RouterLifetime;
+
+            /**
+             * maps "SourceRouter"
+             * @version 1.0
+             */
+            string SourceRouter;
+
+            /**
+             * maps "Option"
+             * @version 1.0
+             */
+            object Option[] {
+                /**
+                 * @version 1.0
+                 */
+                %unique %key string Alias;
+
+                /**
+                 * maps TR181 "Tag"
+                 * @version 1.0
+                 */
+                uint8 Tag;
+
+                /**
+                 * maps TR181 "Value"
+                 * @version 1.0
+                 */
+                string Value;
+                /**
+                 * maps "LastUpdate"
+                 * @version 1.0
+                 */
+                datetime LastUpdate;
+            }
+        }
+    }
+}
