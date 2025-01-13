@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.17.16 - 2025-01-13(09:36:42 +0000)
+
+### Other
+
+- - [Cellular] Add GatewayIPAddress parameter
+- adapt synt to prpl-foundation
+
 ## Release v2.17.15 - 2024-12-10(10:36:36 +0000)
 
 ### Other
