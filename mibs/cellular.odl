@@ -46,6 +46,38 @@
         string DNSServers;
 
         /**
+        * maps TR181 "MTU"
+        * @version 1.0
+        */
+        string MTU;
+
+        object IPv6 {
+            /**
+            * maps TR181 "IPAddress"
+            * @version 1.0
+            */
+            string IPAddress;
+
+            /**
+            * maps TR181 "NextHop"
+            * @version 1.0
+            */
+            string NextHop;
+
+            /**
+            * maps TR181 "Prefix"
+            * @version 1.0
+            */
+            string Prefix;
+
+            /**
+            * maps TR181 "MTU"
+            * @version 1.0
+            */
+            string MTU;
+        }
+
+        /**
          * maps TR181 "Upstream"
          * @version 1.0
          */
