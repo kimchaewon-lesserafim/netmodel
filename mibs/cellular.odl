@@ -22,34 +22,36 @@
         uint32 DownstreamMaxBitRateEnabled;
 
         /**
-        * maps TR181 "IPAddress"
-        * @version 1.0
-        */
-        string IPAddress;
-
-        /**
-        * maps TR181 "GatewayIPAddress"
-        * @version 1.0
-        */
-        string GatewayIPAddress;
-
-        /**
-        * maps TR181 "SubnetMask"
-        * @version 1.0
-        */
-        string SubnetMask;
-
-        /**
         * maps TR181 "DNSServers"
         * @version 1.0
         */
         string DNSServers;
 
-        /**
-        * maps TR181 "MTU"
-        * @version 1.0
-        */
-        string MTU;
+        object IPv4 {
+            /**
+            * maps TR181 "IPAddress"
+            * @version 1.0
+            */
+            string IPAddress;
+
+            /**
+            * maps TR181 "GatewayIPAddress"
+            * @version 1.0
+            */
+            string GatewayIPAddress;
+
+            /**
+            * maps TR181 "SubnetMask"
+            * @version 1.0
+            */
+            string SubnetMask;
+
+            /**
+            * maps TR181 "MTU"
+            * @version 1.0
+            */
+            string MTU;
+        }
 
         object IPv6 {
             /**
