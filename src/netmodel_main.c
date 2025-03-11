@@ -86,6 +86,10 @@ static void nm_init(amxd_dm_t* dm,
     app.parser = parser;
     memset(&app.stats, 0x0, sizeof(app.stats));
 
+    // Set the priority of the datamodel signal manager to high
+    // This ensures the correct re-evaluation of queries
+    amxp_sigmngr_set_priority(&dm->sigmngr, amxp_sigmngr_high);
+
     if(amxo_parser_scan_mib_dir(parser, nm_get_default_mib_dir()) != 0) {
         SAH_TRACEZ_WARNING(ME, "Failed to parse mib directory");
     }
