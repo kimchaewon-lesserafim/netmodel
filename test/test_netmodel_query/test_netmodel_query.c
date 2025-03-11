@@ -87,6 +87,7 @@ static amxo_parser_t parser;
 static const char* odl_defs = "../../odl/netmodel_definition.odl";
 
 static const int nr_of_intfs = 1;
+static int query_cbs = 0;
 
 int test_query_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
@@ -515,4 +516,86 @@ void test_query_getAddrs_with_delegate_update(UNUSED void** state) {
     amxc_var_clean(&result_1);
     amxc_var_clean(&result_2);
     amxd_trans_clean(&trans);
+}
+
+static void test_nm_cb(UNUSED const char* const sig_name,
+                       const amxc_var_t* const data,
+                       UNUSED void* const priv) {
+    amxd_trans_t trans;
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "NetModel.Intf.1.");
+    amxd_trans_set_value(cstring_t, &trans, "Name", GET_CHAR(data, NULL));
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    amxd_trans_clean(&trans);
+}
+
+static void test_verify_query_cb(UNUSED const char* const sig_name,
+                                 const amxc_var_t* const data,
+                                 UNUSED void* const priv) {
+    const char* value = GET_CHAR(data, "Result");
+
+    assert_non_null(value);
+
+    switch(query_cbs) {
+    case 0:
+        assert_string_equal(value, "");
+        break;
+    case 1:
+        assert_string_equal(value, "new_name");
+        break;
+    case 2:
+        assert_string_equal(value, "");
+        break;
+    default:
+        assert_non_null(NULL);
+        break;
+    }
+    query_cbs++;
+}
+
+void test_query_event_priority(UNUSED void** state) {
+    amxd_object_t* intf_obj = amxd_dm_findf(&dm, "NetModel.Intf.1.");
+    amxc_var_t var;
+    amxc_var_t ret;
+
+    assert_non_null(intf_obj);
+    amxc_var_init(&var);
+    amxc_var_init(&ret);
+
+    // Amount of query callbacks should be 0
+    assert_int_equal(query_cbs, 0);
+
+    // Register new event on global sigmngr
+    assert_int_equal(amxp_sigmngr_add_signal(NULL, "test_nm"), 0);
+    // Add a slot to this event
+    amxp_slot_connect(NULL, "test_nm", NULL, test_nm_cb, NULL);
+
+    // Listen for query updates
+    amxp_slot_connect(&dm.sigmngr, "query", NULL, test_verify_query_cb, NULL);
+
+    // Open a getFirstParameter query
+    assert_int_equal(open_getFirstParameter_query(intf_obj, "Name", "down", "me", &ret), 0);
+    check_query_open(&ret, intf_obj);
+
+    // Amount of query callbacks should be 1
+    assert_int_equal(query_cbs, 1);
+
+    // Create an event on a different signal mngr than the one in the datamodel
+    // Resulting in an internal event being sent
+    amxc_var_set(cstring_t, &var, "new_name");
+    amxp_sigmngr_emit_signal(NULL, "test_nm", &var);
+
+    // Queue this event twice, toggling the value
+    amxc_var_set(cstring_t, &var, "");
+    amxp_sigmngr_emit_signal(NULL, "test_nm", &var);
+
+    // Handle events
+    handle_events();
+
+    // Amount of query callbacks should be 3
+    assert_int_equal(query_cbs, 3);
+
+    amxc_var_clean(&var);
+    amxc_var_clean(&ret);
 }
