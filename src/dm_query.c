@@ -71,6 +71,7 @@
 #include "traverse.h"
 
 #define ME "netmodel"
+#define str_empty(x) ((x == NULL) || (*x == '\0'))
 
 typedef enum {
     QUERY_OPEN,
@@ -84,6 +85,44 @@ typedef struct {
     const amxc_set_t* set;
     traverse_mode_t traverse_mode;
 } query_ctx_t;
+
+static void check_active_condition(query_t* q) {
+    amxd_object_t* intf = query_intf(q);
+    const char* ac = GET_CHAR(query_args(q), "active_condition");
+    const char* ac_traverse = GET_CHAR(query_args(q), "ac_traverse");
+    amxc_var_t args;
+    amxc_var_t ret;
+    amxd_status_t status = amxd_status_unknown_error;
+
+    amxc_var_init(&ret);
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+
+    when_null_trace(intf, exit, ERROR, "Could not find Intf object for query");
+
+    when_str_empty(ac, exit);
+    if(str_empty(ac_traverse)) {
+        ac_traverse = "this";
+    }
+
+    amxc_var_add_key(cstring_t, &args, "flag", ac);
+    amxc_var_add_key(cstring_t, &args, "condition", "");
+    amxc_var_add_key(cstring_t, &args, "traverse", ac_traverse);
+
+    status = _hasFlag(intf, NULL, &args, &ret);
+    when_failed_trace(status, exit, ERROR, "Failed to execute hasFlag function");
+
+    if(q->active && !GET_BOOL(&ret, NULL)) {
+        query_disable(q);
+    } else if(!q->active && GET_BOOL(&ret, NULL)) {
+        query_enable(q);
+    }
+
+exit:
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+    return;
+}
 
 static void query_emit_updated(amxd_object_t* obj, query_t* q) {
     amxc_var_t sig_data;
@@ -146,6 +185,10 @@ static amxd_status_t query_update_dm(query_t* q, query_op_t op) {
         SAH_TRACEZ_ERROR(ME, "Failed to update query object, status = %d", status);
     }
     free(str);
+
+    if(op == QUERY_OPEN) {
+        check_active_condition(q);
+    }
 
 exit:
     amxd_trans_clean(&trans);
@@ -249,6 +292,7 @@ static void update_query_single(query_t* q,
 
     switch(reason) {
     case REASON_LINK:
+        check_active_condition(q);
         if(( traverse != traverse_mode_this) && ( traverse != traverse_mode_all)) {
             query_invalidate(q);
             stats->queries_retriggered[REASON_LINK]++;
@@ -257,10 +301,11 @@ static void update_query_single(query_t* q,
     case REASON_FLAG:
         // If any of the changed flags is present in the flag or condition args, retrigger
         // If the "up" flag has changed and the query class is isUp, also retrigger
+        check_active_condition(q);
         if((query_argument_contains_flags(set, GET_CHAR(query_args(q), "flag"))) ||
            (query_argument_contains_flags(set, GET_CHAR(query_args(q), "condition"))) ||
            (amxc_set_has_flag(set, "up") &&
-            ( strcmp(query_class_function(query_class(q))->name, "isUp") == 0))) {
+            (strcmp(query_class_function(query_class(q))->name, "isUp") == 0))) {
             query_invalidate(q);
             stats->queries_retriggered[REASON_FLAG]++;
         }
@@ -324,7 +369,13 @@ static void update_query_single(query_t* q,
 static void update_queries_traverse_all(const amxc_set_t* set, enum query_update_reason reason) {
     for(query_class_t* cl = query_class_first(); cl != NULL; cl = query_class_next(cl)) {
         for(query_t* q = query_first(cl); q != NULL; q = query_next(q)) {
-            const char* str = GET_CHAR(query_args(q), "traverse");
+            const char* str = GET_CHAR(query_args(q), "ac_traverse");
+
+            if((str != NULL) && (strcmp(str, "all") == 0)) {
+                check_active_condition(q);
+            }
+
+            str = GET_CHAR(query_args(q), "traverse");
             if((str != NULL) && (strcmp(str, "all") == 0)) {
                 update_query_single(q, set, reason);
             }
@@ -365,19 +416,8 @@ static void update_queries_addr(void) {
     }
 }
 
-// Check if the traverse mode of the query includes the given traverse mode.
-// The given traverse mode is starting from the interface which was changed.
-// E.g. if that is "up exclusive", the query scope matches if it's down
-// because from the query perspective the changed interface is lower in the hierarchy.
-// Assumption: traverse will be only one of: this, down_exclusive, up_exclusive
-static bool check_valid_traverse(query_t* q, traverse_mode_t traverse) {
+static bool traverse_matches(traverse_mode_t q_traverse, traverse_mode_t traverse) {
     bool ret = false;
-    traverse_mode_t q_traverse = traverse_mode_this;
-    const char* str = GET_CHAR(query_args(q), "traverse");
-
-    when_null(str, exit);
-    when_false_trace(traverse_mode_parse(&q_traverse, str), exit, ERROR,
-                     "Invalid traverse mode given");
 
     switch(traverse) {
     case traverse_mode_up_exclusive:
@@ -404,6 +444,35 @@ static bool check_valid_traverse(query_t* q, traverse_mode_t traverse) {
     default:
         break;
     }
+
+    return ret;
+}
+
+// Check if the traverse mode of the query includes the given traverse mode.
+// The given traverse mode is starting from the interface which was changed.
+// E.g. if that is "up exclusive", the query scope matches if it's down
+// because from the query perspective the changed interface is lower in the hierarchy.
+// Assumption: traverse will be only one of: this, down_exclusive, up_exclusive
+static bool check_valid_traverse(query_t* q, traverse_mode_t traverse) {
+    bool ret = false;
+    traverse_mode_t q_traverse = traverse_mode_this;
+    const char* str = GET_CHAR(query_args(q), "traverse");
+
+    when_null(str, exit);
+    when_false_trace(traverse_mode_parse(&q_traverse, str), exit, ERROR,
+                     "Invalid traverse mode given");
+
+    // Check query traverse
+    ret = traverse_matches(q_traverse, traverse);
+    when_true(ret, exit);
+
+    // If the query traverse mode does not match, check the ac traverse as well
+    str = GET_CHAR(query_args(q), "ac_traverse");
+    when_str_empty(str, exit);
+    when_false_trace(traverse_mode_parse(&q_traverse, str), exit, ERROR,
+                     "Invalid ac_traverse mode given");
+
+    ret = traverse_matches(q_traverse, traverse);
 
 exit:
     return ret;

@@ -136,6 +136,7 @@ static query_t* query_new(query_class_t* cl,
     q->intf = obj;
     q->query_class = cl;
     q->id = ++query_count;
+    q->active = true;
     amxc_var_init(&q->args);
     amxc_var_copy(&q->args, args);
     amxc_var_init(&q->result);
@@ -245,7 +246,6 @@ query_t* query_open(const char* subscriber,
                     amxd_object_t* intf,
                     amxc_var_t* args) {
     query_t* q = NULL;
-    amxd_status_t status = amxd_status_unknown_error;
     int ret = -1;
     netmodel_stats_t* stats = nm_get_stats();
 
@@ -263,12 +263,12 @@ query_t* query_open(const char* subscriber,
         when_null(q, exit);
         query_notify_opened(q);
         stats->queries_opened++;
-        status = amxd_object_invoke_function(intf, cl->function->name, args, &q->result);
-        if(status != amxd_status_ok) {
-            SAH_TRACEZ_ERROR(ME, "Failed to execute query function %s, return value: %d", q->query_class->function->name, status);
-            goto exit;
+        if(q->active) {
+            amxd_status_t status = amxd_object_invoke_function(intf, cl->function->name, args, &q->result);
+            when_failed_trace(status, exit, ERROR, "Failed to execute query function %s, return value: %d",
+                              q->query_class->function->name, status);
+            query_notify_triggered(q);
         }
-        query_notify_triggered(q);
     } else {
         // Amx returns unused arguments in the return variant
         // Normally, the query function arguments are taken out when invoking the query function
@@ -427,7 +427,12 @@ const amxc_var_t* query_result(query_t* q) {
         SAH_TRACEZ_ERROR(ME, "q is NULL");
         return NULL;
     }
-    return &q->result;
+
+    if(q->active) {
+        return &q->result;
+    } else {
+        return NULL;
+    }
 }
 
 const amxc_var_t* query_args(query_t* q) {
@@ -463,6 +468,9 @@ void query_invalidate(query_t* q) {
     amxc_var_init(&ret);
     amxc_var_init(&args);
 
+    when_null(q, exit);
+    when_false(q->active, exit);
+
     SAH_TRACEZ_INFO(ME, "Retriggering query %u", q->id);
 
     // Invoking the function takes the arguments from the args variable, make a copy
@@ -483,6 +491,29 @@ void query_invalidate(query_t* q) {
 exit:
     amxc_var_clean(&ret);
     amxc_var_clean(&args);
+}
+
+void query_disable(query_t* q) {
+    when_null(q, exit);
+    when_false(q->active, exit);
+
+    q->active = false;
+    amxc_var_clean(&q->result);
+    query_notify_triggered(q);
+
+exit:
+    return;
+}
+
+void query_enable(query_t* q) {
+    when_null(q, exit);
+    when_true(q->active, exit);
+
+    q->active = true;
+    query_invalidate(q);
+
+exit:
+    return;
 }
 
 void query_add_listener(query_listener_t* l, void* userdata) {

@@ -45,20 +45,30 @@
          * Open a query to get the result of a query function and get notified when the result changes.
          * @param subscriber An arbitrary subscriber name.
          * @param class The name of the query function.
+         * @param active_condition Flag expression which must evaluate to true in order to show the query
+                                   result in the datamodel or via the query event.
+         * @param ac_traverse Traverse mode to build the traverse tree for the active_condition. Default is "this".
          * @param ... The remainder of the argument list contains the arguments for the query function.
          * @return A non-zero query ID. This ID is the index of the query object that contains the query result and which can be subscriber for.
          * @version 1.0
          */
         uint32 openQuery(%in %mandatory string subscriber,
-                         %in %mandatory string class);
+                         %in %mandatory string class,
+                         %in string active_condition,
+                         %in string ac_traverse = "this");
         /*
          * Close a previously opened query. The argument list must match the openQuery() call.
          * @param subscriber An arbitrary subscriber name.
          * @param class The name of the query function.
+         * @param active_condition Flag expression which must evaluate to true in order to show the query
+                                   result in the datamodel or via the query event.
+         * @param ac_traverse Traverse mode to build the traverse tree for the active_condition. Default is "this".
          * @param ... The remainder of the argument list contains the arguments for the query function.
          * @version 1.0
          */
         void closeQuery(%in %mandatory string subscriber,
-                        %in %mandatory string class);
+                        %in %mandatory string class,
+                        %in string active_condition,
+                        %in string ac_traverse = "this");
     }
 }

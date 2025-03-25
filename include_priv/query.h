@@ -78,14 +78,15 @@ typedef struct _query_class {
 } query_class_t;
 
 typedef struct _query {
-    amxc_llist_it_t it;        // Iterator for the query class list
-    amxc_llist_it_t intf_it;   // Iterator for the intf on which the query is creatd
-    unsigned int id;
-    amxd_object_t* intf;
-    query_class_t* query_class;
-    amxc_set_t* subscribers;
-    amxc_var_t result;
-    amxc_var_t args;
+    amxc_llist_it_t it;         // Iterator for the query class list
+    amxc_llist_it_t intf_it;    // Iterator for the intf (intf_t structure) on which the query is creatd
+    unsigned int id;            // Unique numerical ID for this query
+    amxd_object_t* intf;        // Amxd interface object under which this query is created
+    query_class_t* query_class; // Query class (function)
+    amxc_set_t* subscribers;    // Counted set of subcribers for this query
+    amxc_var_t result;          // Most recently calculated result for this query
+    amxc_var_t args;            // Arguments given when opening this query
+    bool active;                // Flag to indicate whether this query should be active or not
 } query_t;
 
 /**
@@ -346,6 +347,9 @@ query_class_t* query_class(query_t* q);
  */
 void query_invalidate(query_t* q);
 
+void query_enable(query_t* q);
+
+void query_disable(query_t* q);
 
 /**
    @brief
