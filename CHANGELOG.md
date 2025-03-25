@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.19.1 - 2025-03-25(09:13:07 +0000)
+
+### Other
+
+- [TR181 Bridging manager ] Ports are not found in the guest bridge on Linux for Safran
+
 ## Release v2.19.0 - 2025-03-07(09:07:28 +0000)
 
 ### Other
