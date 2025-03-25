@@ -1,0 +1,144 @@
+name: netmodel
+
+short_description: "Network Model plugin"
+long_description: ""
+
+type: plugin
+category: amx
+
+urls:
+  opensource: "https://gitlab.com/prpl-foundation/components/core/plugins/netmodel"
+
+licenses:
+- name: "BSD-2-Clause-Patent"
+
+configs:
+  CONFIG_SAH_AMX_NETMODEL:
+    super: True
+    default: y
+    type: bool
+    description: "Build the Network Model plugin"
+  CONFIG_SAH_AMX_NETMODEL_ORDER:
+    depends: CONFIG_SAH_AMX_NETMODEL
+    default: 20
+    type: int
+    description: "Network Model plugin startup order"
+  CONFIG_SAH_AMX_NETMODEL_RUN_AS_USER:
+    depends_on:
+      - CONFIG_SAH_AMX_NETMODEL
+    default: "tr181_app"
+    type: string
+    description: "User will be used for the NETMODEL plugin"
+  CONFIG_SAH_AMX_NETMODEL_RUN_AS_GROUP:
+    depends_on:
+      - CONFIG_SAH_AMX_NETMODEL
+    default: "tr181_app"
+    type: string
+    description: "Group will be used for the NETMODEL plugin"
+  CONFIG_SAH_AMX_NETMODEL_DIRECT_SOCKET:
+    default: n
+    type: bool
+    description: "Enable the usage of direct socket communication via PCB"
+
+makefiles:
+  compile:
+    - directory: "src"
+    - directory: "odl"
+  clean:
+    - directory: "src"
+    - directory: "odl"
+    - directory: "test"
+  test:
+    - directory: "test"
+      target: "run"
+    - directory: "test"
+      target: "coverage"
+
+doc:
+  parser: "amx"
+  odl:
+    - "odl/$(COMPONENT)_definition.odl"
+  doxygen: "doc/netmodel.doxy"
+
+artifacts:
+- source: "output/$(MACHINE)/*.so"
+  destination: "/usr/lib/amx/$(COMPONENT)/"
+  permissions: "0755"
+  version: False
+
+- source: "odl/$(COMPONENT).odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT).odl"
+  permissions: "0644"
+- source: "odl/$(COMPONENT)_definition.odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl"
+  permissions: "0644"
+- source: "odl/$(COMPONENT)_caps.odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl"
+  permissions: "0644"
+- source: "odl/$(COMPONENT)_direct_socket.odl"
+  destination: "/etc/amx/$(COMPONENT)/extensions/$(COMPONENT)_direct_socket.odl"
+  permissions: "0644"
+  only: CONFIG_SAH_AMX_NETMODEL_DIRECT_SOCKET
+
+- source: "odl/$(COMPONENT)/interface_definition.odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_definition.odl"
+  permissions: "0644"
+- source: "odl/$(COMPONENT)/interface_functions.odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)/interface_functions.odl"
+  permissions: "0644"
+- source: "odl/$(COMPONENT)/query_definition.odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)/query_definition.odl"
+  permissions: "0644"
+
+- source: "odl/$(COMPONENT)_defaults/*.odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/"
+  permissions: "0644"
+
+- source: "mibs/*.odl"
+  destination: "/etc/amx/$(COMPONENT)/mibs/"
+  permissions: "0644"
+
+- source: "$(BINDIR)/amxrt"
+  destination: "$(BINDIR)/$(COMPONENT)"
+  symbolic: "True"
+
+- source: "scripts/$(COMPONENT).sh"
+  destination: "$(INITDIR)/$(COMPONENT)"
+  permissions: "0755"
+  debug:
+    order: $(CONFIG_SAH_AMX_NETMODEL_ORDER)
+  init:
+    start: $(CONFIG_SAH_AMX_NETMODEL_ORDER)
+    stop: $(CONFIG_SAH_AMX_NETMODEL_ORDER)
+
+dependencies:
+  compile:
+  - name: "libamxc"
+    min: "*"
+  - name: "libamxp"
+    min: "*"
+  - name: "libamxd"
+    min: "*"
+  - name: "libamxb"
+    min: "*"
+  - name: "libamxo"
+    min: "*"
+  - name: "libsahtrace"
+    min: "*"
+  - name: "libdhcpoptions"
+    min: "*"
+  - name: "mod-dmext"
+    min: "*"
+
+  runtime:
+  - name: "libamxc"
+  - name: "libamxp"
+  - name: "libamxd"
+  - name: "libamxb"
+  - name: "libamxo"
+  - name: "libsahtrace"
+  - name: "libdhcpoptions"
+  - name: "amxrt"
+  - name: "mod-dmext"
+  - name: "libpcb"
+    only: CONFIG_SAH_AMX_NETMODEL_DIRECT_SOCKET
