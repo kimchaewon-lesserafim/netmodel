@@ -1,6 +1,2 @@
-variables:
-  BUILD_DEPS: libamxc libamxj libamxd libamxp libamxb libamxo libdhcpoptions sah-lib-sahtrace-dev
-  BUILD_TARGET: netmodel
-
 include:
-  - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/main/ambiorix-default-pipeline.yml'
+  - remote: 'https://gitlab.com/prpl-foundation/tooling/yml-templates/raw/main/.component-pipeline.yml'
