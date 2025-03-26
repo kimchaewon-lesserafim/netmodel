@@ -80,10 +80,6 @@ doc:
 	VERSION=$(VERSION) doxygen doc/netmodel.doxy
 
 	$(eval ODLFILES += odl/$(COMPONENT)_definition.odl)
-	$(eval ODLFILES += odl/$(COMPONENT)_caps.odl)
-	$(eval ODLFILES += odl/$(COMPONENT)/interface_definition.odl)
-	$(eval ODLFILES += odl/$(COMPONENT)/interface_functions.odl)
-	$(eval ODLFILES += odl/$(COMPONENT)/query_definition.odl)
 
 	mkdir -p output/xml
 	mkdir -p output/html
