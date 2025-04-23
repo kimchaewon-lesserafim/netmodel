@@ -50,7 +50,7 @@
             * maps TR181 "MTU"
             * @version 1.0
             */
-            string MTU;
+            uint32 MTU;
         }
 
         object IPv6 {
@@ -76,7 +76,7 @@
             * maps TR181 "MTU"
             * @version 1.0
             */
-            string MTU;
+            uint32 MTU;
         }
 
         /**
