@@ -66,6 +66,7 @@
 #include <cmocka.h>
 
 #include "test_netmodel_query.h"
+#include "test_netmodel_query_ext.h"
 
 int main(void) {
     const struct CMUnitTest tests[] = {
@@ -77,6 +78,11 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_query_getFirstParameter_multiple_params_update, test_query_setup, test_query_teardown),
         cmocka_unit_test_setup_teardown(test_query_getAddrs_with_delegate_update, test_query_setup, test_query_teardown),
         cmocka_unit_test_setup_teardown(test_query_event_priority, test_query_setup, test_query_teardown),
+        cmocka_unit_test_setup_teardown(test_query_ext_empty_ac, test_query_ext_setup, test_query_ext_teardown),
+        cmocka_unit_test_setup_teardown(test_query_ext_ac_this, test_query_ext_setup, test_query_ext_teardown),
+        cmocka_unit_test_setup_teardown(test_query_ext_ac_down, test_query_ext_setup, test_query_ext_teardown),
+        cmocka_unit_test_setup_teardown(test_query_ext_ac_up, test_query_ext_setup, test_query_ext_teardown),
+        cmocka_unit_test_setup_teardown(test_query_ext_duplicate, test_query_ext_setup, test_query_ext_teardown),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }
