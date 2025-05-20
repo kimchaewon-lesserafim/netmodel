@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.20.0 - 2025-05-20(20:04:01 +0000)
+
+### Other
+
+- [AppAmor][netmodel] AppAmor profile should be created for netmodel
+
 ## Release v2.19.1 - 2025-03-25(09:13:07 +0000)
 
 ### Other
