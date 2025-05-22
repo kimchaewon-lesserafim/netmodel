@@ -1,3 +1,9 @@
+netmodel (2.21.0) unstable; urgency=medium
+
+  * [NetModel] implement a generic solution to handle IPv6 wait time mechanism
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 22 May 2025 19:42:10 +0000
+
 netmodel (2.20.0) unstable; urgency=medium
 
   * [AppAmor][netmodel] AppAmor profile should be created for netmodel

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.21.0 - 2025-05-22(19:42:10 +0000)
+
+### Other
+
+- [NetModel] implement a generic solution to handle IPv6 wait time mechanism
+
 ## Release v2.20.0 - 2025-05-20(20:04:01 +0000)
 
 ### Other
