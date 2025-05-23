@@ -1,3 +1,9 @@
+netmodel (2.21.1) unstable; urgency=medium
+
+  * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 23 May 2025 15:23:58 +0000
+
 netmodel (2.21.0) unstable; urgency=medium
 
   * [NetModel] implement a generic solution to handle IPv6 wait time mechanism
