@@ -16,7 +16,7 @@
          */
         string IPv6AddressDelegate {
             on action validate call check_maximum_length 1024;
-            on action validate call matches_regexp "^Device\.IP\.Interface\.[0-9]+\.$";
+            on action validate call matches_regexp "^Device\.IP\.Interface\.[0-9]+";
         }
 
         /**

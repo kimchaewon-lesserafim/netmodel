@@ -261,15 +261,21 @@ exit:
 static bool get_delegate_addr_step(const char* delegate_interface, intf_addr_ctx_t* ctx) {
     amxc_llist_t nm_list;
     amxd_path_t path;
+    amxc_string_t delegate_path;
     bool result = false;
 
     amxc_llist_init(&nm_list);
+    amxc_string_init(&delegate_path, 0);
 
-    when_failed_status(amxd_path_init(&path, delegate_interface), exit, amxd_path_clean(&path); );
+    amxc_string_set(&delegate_path, delegate_interface);
+    if(delegate_interface[strlen(delegate_interface) - 1] != '.') {
+        amxc_string_appendf(&delegate_path, ".");
+    }
+    when_failed(amxd_path_init(&path, amxc_string_get(&delegate_path, 0)), exit);
 
     /* Found delegate, get corresponding NetModel Intf */
-    amxd_dm_resolve_pathf(nm_get_dm(), &nm_list, "NetModel.Intf.['Device.%s' in InterfacePath]", skip_prefix(&path));
-    amxd_path_clean(&path);
+    amxd_dm_resolve_pathf(nm_get_dm(), &nm_list, "NetModel.Intf.[InterfacePath == 'Device.%s']", skip_prefix(&path));
+
     amxc_llist_iterate(list_item, &nm_list) {
         amxd_object_t* nm_obj = amxd_dm_findf(nm_get_dm(), "%s", amxc_string_get(amxc_string_from_llist_it(list_item), 0));
 
@@ -279,7 +285,10 @@ static bool get_delegate_addr_step(const char* delegate_interface, intf_addr_ctx
             break;
         }
     }
+
 exit:
+    amxc_string_clean(&delegate_path);
+    amxd_path_clean(&path);
     amxc_llist_clean(&nm_list, amxc_string_list_it_free);
     return result;
 }

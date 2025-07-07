@@ -486,7 +486,7 @@ void test_addr_getAddrs_with_delegate(UNUSED void** state) {
     amxd_trans_clean(&trans);
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "NetModel.Intf.2.");
-    amxd_trans_set_value(cstring_t, &trans, "IPv6AddressDelegate", "Device.IP.Interface.3.");
+    amxd_trans_set_value(cstring_t, &trans, "IPv6AddressDelegate", "Device.IP.Interface.3");
     amxd_trans_select_pathf(&trans, "NetModel.Intf.2.IPv4Address.");
     amxd_trans_add_inst(&trans, 1, "");
     amxd_trans_select_pathf(&trans, "NetModel.Intf.2.IPv6Address.");
