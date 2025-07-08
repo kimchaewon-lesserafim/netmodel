@@ -1,3 +1,9 @@
+netmodel (2.21.2) unstable; urgency=medium
+
+  * - IPv6AddressDelegate parameter should not be dot terminated
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 08 Jul 2025 09:40:21 +0000
+
 netmodel (2.21.1) unstable; urgency=medium
 
   * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies

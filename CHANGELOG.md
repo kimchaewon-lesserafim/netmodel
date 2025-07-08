@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.21.2 - 2025-07-08(09:40:20 +0000)
+
+### Other
+
+- - IPv6AddressDelegate parameter should not be dot terminated
+
 ## Release v2.21.1 - 2025-05-23(15:23:58 +0000)
 
 ### Other
