@@ -1,0 +1,13 @@
+/* expr: gni */
+%define
+{
+    /**
+     * MIB is loaded on all network devices that represent a GNI
+     *
+     * All devices matching expression: "gni" are extended with this MIB
+     *
+     * @version 1.0
+     */
+    mib gni {
+    }
+}
